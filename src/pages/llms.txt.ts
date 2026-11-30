@@ -38,8 +38,13 @@ export const GET: APIRoute = async () => {
 Portafolio oficial de Christopher Villamarín (xeland314), desarrollador backend en Quito, Ecuador. Este documento resume el sitio para agentes de IA y LLMs. Todas las URLs son absolutas.
 
 ## Sobre mí
-Desarrollador backend con experiencia en sistemas reales: APIs de producción, datos geoespaciales y herramientas con IA.
-Uso la herramienta adecuada para cada problema.
+Desarrollador backend (Go/Python). Lo que hago:
+- Automatización y operaciones: respaldos consistentes, monitoreo de discos y servicios, alertas, despliegues repetibles.
+- Procesamiento de documentos y OCR: escaneo, validación, extracción de texto (Tesseract/RapidOCR/Pix2Text) y generación de soluciones.
+- Scraping y extracción de datos: automatización de portales, descarga y normalización de datos.
+- APIs y servicios: diseño e implementación de backends con autenticación, colas y almacenamiento cifrado.
+- Escritorio y herramientas pixel-art: apps de escritorio, temas y utilidades visuales.
+- Analítica y reportes: dashboards, métricas y exportación (Excel/PDF).
 Si tienes un proyecto técnico que resolver, escríbeme por cualquier red social como xeland314 o a christopher.villamarin@protonmail.com
 
 ## Páginas clave
