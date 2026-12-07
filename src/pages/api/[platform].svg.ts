@@ -88,8 +88,12 @@ export const GET: APIRoute = async ({ params }) => {
       >
         <span style="font-family: 'Press Start 2P'; font-size: 22px; line-height: 30px; color: ${C.cream};">CHRISTOPHER</span>
         <span style="font-family: 'Press Start 2P'; font-size: 22px; line-height: 30px; color: ${C.cream};">VILLAMARÍN</span>
-        <div style="display: flex; align-items: center; margin-top: 12px; font-family: 'VT323'; font-size: 22px; color: ${C.ok};">
+        <div style="display: flex; align-items: center; margin-top: 8px; font-family: 'VT323'; font-size: 22px; line-height: 22px; color: ${C.ok};">
           <span style="display: flex; width: 8px; height: 8px; background-color: ${C.ok}; margin-right: 10px;"></span>
+          <span>$ applied AI developer</span>
+        </div>
+        <div style="display: flex; align-items: center; font-family: 'VT323'; font-size: 22px; line-height: 22px; color: ${C.sage};">
+          <span style="display: flex; width: 8px; height: 8px; margin-right: 10px;"></span>
           <span>$ backend developer_</span>
         </div>
       </div>
