@@ -1,9 +1,10 @@
 ---
 import ProjectLayout from "../../../layouts/ProjectLayout.astro";
+import CodeBlock from "../../../components/common/CodeBlock";
 
 const title = "WindowsDiagnosis: diagnóstico y auditoría de Windows con PowerShell";
 const description =
-  "Scripts de PowerShell sin dependencias que generan reportes HTML portables: salud del equipo, persistencia y amenazas, cumplimiento LOPDP, Office y compatibilidad con Windows 11.";
+  "Scripts de PowerShell sin dependencias que generan reportes HTML portables: salud del equipo, persistencia y amenazas, evidencia de seguridad para la LOPDP y compatibilidad con Windows 11.";
 const keywords =
   "PowerShell, diagnóstico de Windows, auditoría, LOPDP, persistencia, Windows 11, reporte HTML, soporte técnico";
 const author = "Christopher Villamarín";
@@ -17,8 +18,8 @@ const canonical = "https://xeland314.github.io/es/projects/windows-diagnosis/";
 const features = [
   { title: "Diagnóstico del equipo", desc: "Doce bloques: CPU, memoria, controladores, batería, discos y estado S.M.A.R.T., red, eventos críticos, antivirus, actualizaciones y software desactualizado." },
   { title: "Persistencia y amenazas", desc: "Diez bloques para revisar el autoarranque, suscripciones WMI, exclusiones de Defender, conexiones de red, extensiones del navegador, IFEO y AppInit_DLLs. Detecta binarios firmados que están en una ubicación que no les corresponde." },
-  { title: "Cumplimiento LOPDP", desc: "Controles de la Ley Orgánica de Protección de Datos Personales de Ecuador (artículos 10 y 38): cifrado de disco, puertos abiertos, firewall, antivirus, administradores locales y más, con semáforo y mitigación sugerida." },
-  { title: "Office y portapapeles", desc: "Diagnostica cuando Excel se cuelga al copiar o el portapapeles queda bloqueado, con un monitor en tiempo real y una reparación reversible con -WhatIf." },
+  { title: "Evidencia para la LOPDP", desc: "Medidas técnicas que contribuyen a la seguridad que pide la Ley Orgánica de Protección de Datos Personales de Ecuador (Art. 10 lit. j y Art. 37): cifrado de disco, puertos abiertos, firewall, antivirus, administradores locales y más, con semáforo y mitigación sugerida. Es evidencia técnica de un equipo, no una certificación de cumplimiento." },
+  { title: "Menú y permisos", desc: "Un lanzador con menú descarga y ejecuta la herramienta elegida. Si faltan permisos de administrador, el script pregunta si reabrirse con UAC." },
   { title: "Compatibilidad con Windows 11", desc: "Indica si cada PC es compatible de forma nativa, con bypass o imposible (TPM, Secure Boot, CPU, RAM, GPT) y puede exportar JSON para inventario." },
   { title: "Reportes portables", desc: "HTML con CSS en línea, sin CDN ni JavaScript, que funciona desde un USB. El código es ASCII puro para que PowerShell 5.1 no rompa los textos." },
 ];
@@ -42,7 +43,7 @@ const features = [
       Windows<span class="text-blue-500">Diagnosis</span>
     </h1>
     <p class="text-xl text-gray-700 dark:text-gray-300 max-w-2xl mx-auto">
-      Siete scripts de PowerShell que revisan un equipo Windows y entregan un reporte HTML que se abre en cualquier navegador. Sin instalar nada y sin conexión a internet.
+      Cuatro scripts de PowerShell que revisan un equipo Windows y entregan un reporte HTML responsive que se abre en cualquier navegador. Sin instalar nada.
     </p>
   </header>
 
@@ -73,7 +74,13 @@ const features = [
   <section class="mb-12">
     <h2 class="text-3xl font-bold mb-6">Cómo se usa</h2>
     <p class="text-lg text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
-      Cada script se ejecuta por separado según lo que se necesite revisar: no hace falta instalar módulos ni tener internet. Los scripts se generan a partir de constructores en Python, lo que mantiene el código en un formato consistente. Funcionan con Windows 10 21H2 o superior, Windows 11, PowerShell 5.1 y PowerShell 7.
+      Abre PowerShell en el equipo Windows y ejecuta esta línea. Aparece un menú para elegir la herramienta:
+    </p>
+    <div class="mb-6">
+      <CodeBlock code={`irm xeland314.github.io/win | iex`} language="powershell" client:visible />
+    </div>
+    <p class="text-lg text-gray-700 dark:text-gray-300 leading-relaxed mb-6">
+      También se puede descargar cada script y ejecutarlo por separado, incluso sin internet desde un USB. No hace falta instalar módulos. Funcionan con Windows 10 21H2 o superior, Windows 11, PowerShell 5.1 y PowerShell 7.
     </p>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
       <div class="p-6 bg-blue-50 dark:bg-blue-900/10 rounded-2xl border border-blue-200 dark:border-blue-800">

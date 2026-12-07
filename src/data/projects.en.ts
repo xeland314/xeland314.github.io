@@ -30,7 +30,7 @@ export const projectDataEN = [
     title: "WindowsDiagnosis: Diagnostics and Auditing with PowerShell",
     slug: "windows-diagnosis",
     description:
-      "A set of dependency-free PowerShell scripts that generate portable HTML reports: machine health, persistence and threat hunting, LOPDP compliance auditing (Ecuador), Office and clipboard diagnostics, and Windows 11 compatibility. Works on PowerShell 5.1 and 7.",
+      "A set of dependency-free PowerShell scripts that generate portable HTML reports: machine health, persistence and threat hunting, security evidence for Ecuador's LOPDP, and Windows 11 compatibility. Launch it from a menu: irm xeland314.github.io/win | iex. Works on PowerShell 5.1 and 7.",
     shortDescription:
       "HTML diagnostic, security and compliance reports for Windows using PowerShell scripts, with nothing to install.",
     githubLink: "https://github.com/xeland314/WindowsDiagnosis",
