@@ -124,8 +124,28 @@ const canonicalUrl = /noindex/i.test(robots) ? undefined : normalizeUrl(canonica
     <slot name="head" />
 
     {
-      crossOriginIsolated && (
-        <script is:inline src="/coi-serviceworker.js" />
+      /* Aislamiento (COOP/COEP) para SharedArrayBuffer. En producción lo pone /sw.js; esta
+         página lo registra y recarga una vez cuando está activo. En dev /sw.js se desregistra,
+         así que se usa coi-serviceworker. */
+      crossOriginIsolated && import.meta.env.DEV && <script is:inline src="/coi-serviceworker.js" />
+    }
+    {
+      crossOriginIsolated && !import.meta.env.DEV && (
+        <script is:inline>
+          (async () => {
+            const KEY = "swIsolationReload";
+            if (window.crossOriginIsolated) { sessionStorage.removeItem(KEY); return; }
+            if (!("serviceWorker" in navigator) || !window.isSecureContext || sessionStorage.getItem(KEY)) return;
+            const reg = await navigator.serviceWorker.register("/sw.js");
+            await reg.update().catch(() => {}); // por si hay una versión anterior sin las cabeceras
+            const sw = reg.installing || reg.waiting || reg.active;
+            if (sw && sw.state !== "activated") {
+              await new Promise((ok) => sw.addEventListener("statechange", () => sw.state === "activated" && ok()));
+            }
+            sessionStorage.setItem(KEY, "1");
+            location.reload();
+          })();
+        </script>
       )
     }
 

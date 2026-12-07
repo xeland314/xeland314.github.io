@@ -311,7 +311,7 @@ async function setupTerminal() {
   if (!container) return;
 
   if (typeof SharedArrayBuffer === "undefined" || !self.crossOriginIsolated) {
-    // coi-serviceworker recarga la página una vez para activar el aislamiento;
+    // /sw.js (o coi-serviceworker en dev) recarga la página una vez para activar el aislamiento;
     // si aun así no hay SharedArrayBuffer, el navegador no lo permite.
     container.innerHTML = `
       <div class="p-4 text-red-400 font-mono text-sm">

@@ -1,6 +1,38 @@
 // v2: purga cachés con respuestas redirigidas (/ruta -> /ruta/) guardadas por v1
 // v3: purga el HTML viejo; las páginas ahora van primero a la red (ver fetch)
-const CACHE_NAME = 'xeland-portfolio-v3';
+// v4: añade las cabeceras de aislamiento (COOP/COEP) que antes ponía coi-serviceworker
+const CACHE_NAME = 'xeland-portfolio-v4';
+
+// Páginas que necesitan cross-origin isolation (SharedArrayBuffer para la terminal WASM).
+// Antes lo resolvía coi-serviceworker, pero dos service workers no pueden compartir el
+// scope "/": este reemplazaba al otro y el worker de la terminal fallaba ("Error del
+// worker"). Ahora este service worker pone las cabeceras él mismo.
+const ISOLATED_PATHS = ['/terminal'];
+const isIsolatedPath = (path) => ISOLATED_PATHS.some((p) => path === p || path.startsWith(p + '/'));
+
+const withHeaders = (response, set) => {
+  if (!response || response.status === 0 || response.type === 'opaque') return response;
+  const headers = new Headers(response.headers);
+  for (const [k, v] of Object.entries(set)) headers.set(k, v);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+};
+
+// Páginas aisladas: COOP + COEP. Recursos del mismo origen: CORP, y COEP en los scripts de
+// workers (un worker de una página aislada también debe declararlo).
+const isolate = (request, response) => {
+  const path = new URL(request.url).pathname;
+  if (request.mode === 'navigate' && isIsolatedPath(path)) {
+    return withHeaders(response, {
+      'Cross-Origin-Opener-Policy': 'same-origin',
+      'Cross-Origin-Embedder-Policy': 'credentialless',
+    });
+  }
+  const extra = { 'Cross-Origin-Resource-Policy': 'cross-origin' };
+  if (request.destination === 'worker' || request.destination === 'sharedworker') {
+    extra['Cross-Origin-Embedder-Policy'] = 'credentialless';
+  }
+  return withHeaders(response, extra);
+};
 
 // Recursos mínimos para que la app cargue offline
 const ASSETS_TO_CACHE = [
@@ -53,6 +85,7 @@ self.addEventListener('fetch', (event) => {
         }
         return networkResponse;
       }).catch(() => caches.match(event.request).then((cached) => cached || caches.match('/')))
+        .then((response) => isolate(event.request, response))
     );
     return;
   }
@@ -83,6 +116,6 @@ self.addEventListener('fetch', (event) => {
       // Por si quedó alguna redirigida en caché: ir a la red
       if (cachedResponse && cachedResponse.redirected) return fetchPromise;
       return cachedResponse || fetchPromise;
-    })
+    }).then((response) => isolate(event.request, response))
   );
 });
