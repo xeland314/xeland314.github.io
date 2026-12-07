@@ -40,9 +40,11 @@ export const GET: APIRoute = async ({ params }) => {
   // pared como la de pixel-desk. En LinkedIn la foto de perfil tapa la esquina
   // inferior izquierda: el texto se corre a la derecha y la pantalla se achica.
   const crop = isLinkedIn
-    ? { left: 72, top: 24, width: 310, height: 176 } // gato + tocadiscos
-    : { left: 20, top: 24, width: 440, height: 176 }; // laptop + gato + tocadiscos
-  const shotH = 116; // la pantalla termina justo sobre la franja del piso
+    ? { left: 112, top: 22, width: 514, height: 232 } // gato + tocadiscos
+    : { left: 24, top: 22, width: 600, height: 232 }; // laptop + gato + tocadiscos
+  // La pantalla termina justo sobre la franja del piso. 232 → 116 es justo la
+  // mitad: con "nearest" cada píxel de la escena (6 px en el GIF) queda en 3.
+  const shotH = 116;
   const shotW = Math.round((crop.width * shotH) / crop.height);
   const shot = await sharp("public/images/pixel-desk/gato.gif", { page: 0 })
     .extract(crop)
