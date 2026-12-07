@@ -458,6 +458,7 @@ async function setupTerminal() {
       "2 + 3 * 4", "rom(4500)", "hex(255)",
       "f(x) => x^2", "f(12)", "sin(30º)",
       'b"1011" + h"FF"', "convertir(42)", "tabla_de_valores",
+      "deriv(sin, 0)", "plot(sin, -3, 3)", "sum(f, 1, 10)",
     ];
     // Tantas columnas como quepan (en móvil, una o dos).
     const perRow = Math.max(1, Math.min(3, Math.floor((term.cols - 2) / 17)));
