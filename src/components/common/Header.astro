@@ -1,6 +1,6 @@
 ---
-import LanguageSwitcher from "./LanguageSwitcher";
-import ThemedToggleIconButton from "../themes/ThemedToggleIconButton";
+import LanguageSwitcher from "./LanguageSwitcher.astro";
+import ThemedToggleIconButton from "../themes/ThemedToggleIconButton.astro";
 
 const currentPath = Astro.url.pathname;
 const lang = currentPath.startsWith("/en") ? "en" : "es";
@@ -92,9 +92,9 @@ const isActive = (link: NavLink) => {
     </a>
 
     <div class="flex items-center gap-1">
-      <LanguageSwitcher client:idle />
+      <LanguageSwitcher />
 
-      <ThemedToggleIconButton client:idle />
+      <ThemedToggleIconButton />
 
       <button
         id="menu-toggle"

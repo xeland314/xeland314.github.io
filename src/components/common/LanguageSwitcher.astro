@@ -1,0 +1,147 @@
+---
+/**
+ * Selector de idioma sin React. Se renderiza en el servidor con las URLs
+ * calculadas a partir de la ruta de build y un script vanilla las recalcula
+ * en el cliente con `window.location` (pathname real + hash), igual que hacía
+ * la versión React original.
+ *
+ * Rutas válidas: `/`, `/en...` y `/es...`. En cualquier otra ruta el selector
+ * no se renderiza.
+ */
+interface Props {
+  dynamic?: boolean;
+}
+
+const { dynamic = false } = Astro.props;
+
+interface LangTargets {
+  currentLang: "es" | "en";
+  otherLang: "es" | "en";
+  currentUrl: string;
+  otherUrl: string;
+}
+
+// Misma lógica que computeTargets() del script de cliente.
+function computeTargets(path: string): LangTargets | null {
+  const isEnglish = path.startsWith("/en");
+  const isSpanishExplicit = path.startsWith("/es");
+  const isRoot = path === "/";
+
+  if (isEnglish) {
+    const otherPath =
+      path === "/en" || path === "/en/" ? "/" : path.replace("/en", "/es");
+    return { currentLang: "en", otherLang: "es", currentUrl: path, otherUrl: otherPath };
+  }
+  if (isSpanishExplicit || isRoot) {
+    const otherPath = isRoot ? "/en" : path.replace("/es", "/en");
+    return { currentLang: "es", otherLang: "en", currentUrl: path, otherUrl: otherPath };
+  }
+  return null;
+}
+
+const targets = computeTargets(Astro.url.pathname);
+
+const selectClasses = dynamic
+  ? "bg-transparent text-gray-600 dark:text-gray-400 cursor-pointer focus:outline-none"
+  : "bg-gray-900 text-white rounded-md p-2 cursor-pointer";
+
+const optionClasses = "bg-white dark:bg-gray-900 text-gray-900 dark:text-white";
+---
+
+{
+  targets && (
+    <div class="relative inline-block">
+      <select
+        data-lang-switcher
+        autocomplete="off"
+        class={`${selectClasses} appearance-none uppercase text-sm font-thin`}
+        aria-label="Change language"
+      >
+        <option data-lang-current value={targets.currentUrl} class={optionClasses} selected>
+          {targets.currentLang}
+        </option>
+        <option data-lang-other value={targets.otherUrl} class={optionClasses}>
+          {targets.otherLang}
+        </option>
+      </select>
+    </div>
+  )
+}
+
+<script>
+  type Targets = {
+    currentLang: string;
+    otherLang: string;
+    currentUrl: string;
+    otherUrl: string;
+  };
+
+  // Réplica exacta de la lógica del antiguo LanguageSwitcher.tsx.
+  function computeTargets(path: string, hash: string): Targets | null {
+    const isEnglish = path.startsWith("/en");
+    const isSpanishExplicit = path.startsWith("/es");
+    const isRoot = path === "/";
+
+    if (isEnglish) {
+      const otherPath =
+        path === "/en" || path === "/en/" ? "/" : path.replace("/en", "/es");
+      return { currentLang: "en", otherLang: "es", currentUrl: path, otherUrl: otherPath + hash };
+    }
+    if (isSpanishExplicit || isRoot) {
+      const otherPath = isRoot ? "/en" : path.replace("/es", "/en");
+      return { currentLang: "es", otherLang: "en", currentUrl: path, otherUrl: otherPath + hash };
+    }
+    return null;
+  }
+
+  function sync(select: HTMLSelectElement): void {
+    const targets = computeTargets(window.location.pathname, window.location.hash);
+    if (!targets) return;
+    const current = select.querySelector<HTMLOptionElement>("[data-lang-current]");
+    const other = select.querySelector<HTMLOptionElement>("[data-lang-other]");
+    if (current) {
+      current.value = targets.currentUrl;
+      current.textContent = targets.currentLang;
+    }
+    if (other) {
+      other.value = targets.otherUrl;
+      other.textContent = targets.otherLang;
+    }
+    // Select "controlado": siempre muestra el idioma actual.
+    select.selectedIndex = 0;
+  }
+
+  function setupLanguageSwitcher(warn = true): void {
+    const selects = document.querySelectorAll<HTMLSelectElement>("[data-lang-switcher]");
+
+    if (selects.length === 0) {
+      if (!warn) return;
+      const path = window.location.pathname;
+      if (!computeTargets(path, "")) {
+        console.warn(`Ruta no válida para el Language Switcher: ${path}`);
+      }
+      return;
+    }
+
+    selects.forEach((select) => {
+      sync(select);
+      if (select.dataset.langReady) return;
+      select.dataset.langReady = "true";
+      select.addEventListener("change", () => {
+        const value = select.value;
+        // Vuelve al idioma actual por si la página se restaura desde bfcache.
+        select.selectedIndex = 0;
+        window.location.assign(value);
+      });
+    });
+  }
+
+  setupLanguageSwitcher();
+  document.addEventListener("astro:after-swap", () => setupLanguageSwitcher());
+  // El hash puede cambiar sin recargar (anclas): mantenerlo en la URL destino.
+  window.addEventListener("hashchange", () => setupLanguageSwitcher(false));
+  // Restauración desde bfcache: el select debe mostrar el idioma actual.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) setupLanguageSwitcher(false);
+  });
+</script>

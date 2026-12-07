@@ -1,0 +1,93 @@
+---
+/**
+ * Botón de cambio de tema claro/oscuro sin React.
+ *
+ * El tema inicial lo aplica el script inline anti-parpadeo de BaseLayout
+ * (clase `dark` en <html> según localStorage "theme" o prefers-color-scheme).
+ * Aquí solo se lee esa clase: el icono se muestra con la variante `dark:` de
+ * Tailwind (sin esperar a JS) y el script sincroniza el aria-label y gestiona
+ * el clic, persistiendo la elección en localStorage("theme").
+ */
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  aria-label="Cambiar a modo oscuro"
+  class="p-2 rounded-lg text-gray-200 dark:text-gray-300 cursor-pointer"
+>
+  <svg
+    class="w-6 h-6 hidden dark:inline"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+  >
+    <path
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="2"
+      d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+    ></path>
+  </svg>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    class="w-6 h-6 lucide lucide-sun-icon lucide-sun inline dark:hidden"
+  >
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2"></path>
+    <path d="M12 20v2"></path>
+    <path d="m4.93 4.93 1.41 1.41"></path>
+    <path d="m17.66 17.66 1.41 1.41"></path>
+    <path d="M2 12h2"></path>
+    <path d="M20 12h2"></path>
+    <path d="m6.34 17.66-1.41 1.41"></path>
+    <path d="m19.07 4.93-1.41 1.41"></path>
+  </svg>
+</button>
+
+<script>
+  const LABEL_TO_LIGHT = "Cambiar a modo claro";
+  const LABEL_TO_DARK = "Cambiar a modo oscuro";
+
+  const isDark = () => document.documentElement.classList.contains("dark");
+
+  function syncLabels(): void {
+    const label = isDark() ? LABEL_TO_LIGHT : LABEL_TO_DARK;
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")
+      .forEach((btn) => btn.setAttribute("aria-label", label));
+  }
+
+  function toggleTheme(): void {
+    if (isDark()) {
+      document.documentElement.classList.remove("dark");
+      localStorage.setItem("theme", "light");
+    } else {
+      document.documentElement.classList.add("dark");
+      localStorage.setItem("theme", "dark");
+    }
+    syncLabels();
+  }
+
+  function setupThemeToggle(): void {
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")
+      .forEach((btn) => {
+        if (btn.dataset.themeReady) return;
+        btn.dataset.themeReady = "true";
+        btn.addEventListener("click", toggleTheme);
+      });
+    syncLabels();
+  }
+
+  setupThemeToggle();
+  document.addEventListener("astro:after-swap", setupThemeToggle);
+</script>
