@@ -1,10 +1,11 @@
 ---
+import { BookOpen, Calculator, ChartColumn, Layers, ListOrdered, Ruler, Search, SquareTerminal, Target, Wrench } from "lucide-react";
 import CodeBlock from "../../../components/common/CodeBlock";
 import ProjectLayout from "../../../layouts/ProjectLayout.astro";
 
 // Los metadatos se definen en el frontmatter
 const title =
-  "🧮 Reconocedor de Expresiones Matemáticas - Christopher Villamarín Projects";
+  "Reconocedor de Expresiones Matemáticas - Christopher Villamarín Projects";
 const description =
   "Descubre el Reconocedor de Expresiones Matemáticas, un analizador léxico diseñado para procesar y manejar operaciones matemáticas complejas. Integra C y Zig para extender funcionalidades avanzadas.";
 const keywords = [
@@ -42,9 +43,7 @@ const author = "xeland314";
   lang="es"
 >
   <header>
-    <h1 class="text-4xl font-bold mb-4">
-      🧮 Reconocedor de Expresiones Matemáticas
-    </h1>
+    <h1 class="text-4xl font-bold mb-4 flex items-center gap-3"><Calculator className="h-8 w-8 shrink-0" aria-hidden="true" />Reconocedor de Expresiones Matemáticas</h1>
     <p class="text-lg">
       Un proyecto enfocado en el desarrollo de un analizador léxico para
       reconocer, procesar y manejar operaciones matemáticas complejas.
@@ -52,7 +51,7 @@ const author = "xeland314";
   </header>
 
   <section class="mb-8">
-    <h2 class="text-3xl font-semibold mb-4">📘 Introducción</h2>
+    <h2 class="text-3xl font-semibold mb-4 flex items-center gap-3"><BookOpen className="h-7 w-7 shrink-0" aria-hidden="true" />Introducción</h2>
     <p class="mb-4">
       El analizador léxico representa la primera etapa de un compilador,
       encargado de identificar errores y procesar los datos para avanzar a las
@@ -63,7 +62,7 @@ const author = "xeland314";
   </section>
 
   <section class="mb-8">
-    <h2 class="text-3xl font-semibold mb-4">🎯 Objetivos</h2>
+    <h2 class="text-3xl font-semibold mb-4 flex items-center gap-3"><Target className="h-7 w-7 shrink-0" aria-hidden="true" />Objetivos</h2>
     <ul class="list-disc pl-6 space-y-2">
       <li>Reconocer valores numéricos de distintos sistemas de numeración.</li>
       <li>Realizar conversiones entre sistemas numéricos.</li>
@@ -80,7 +79,7 @@ const author = "xeland314";
   </section>
 
   <section class="mb-8">
-    <h2 class="text-3xl font-semibold mb-4">🔍 Descripción del problema</h2>
+    <h2 class="text-3xl font-semibold mb-4 flex items-center gap-3"><Search className="h-7 w-7 shrink-0" aria-hidden="true" />Descripción del problema</h2>
     <p class="mb-4">
       El usuario puede ingresar números que pertenecen a diferentes sistemas
       numéricos. El programa reconoce dichos sistemas, traduce las bases
@@ -90,7 +89,7 @@ const author = "xeland314";
   </section>
 
   <section class="mb-8">
-    <h2 class="text-3xl font-semibold mb-4">📋 Sistemas Numéricos</h2>
+    <h2 class="text-3xl font-semibold mb-4 flex items-center gap-3"><ListOrdered className="h-7 w-7 shrink-0" aria-hidden="true" />Sistemas Numéricos</h2>
     <table class="table-auto border-collapse w-full text-center">
       <thead>
         <tr>
@@ -176,9 +175,7 @@ const author = "xeland314";
   </section>
 
   <section class="mb-8">
-    <h2 class="text-3xl font-semibold mb-4">
-      📐 Extensión de los Números romanos
-    </h2>
+    <h2 class="text-3xl font-semibold mb-4 flex items-center gap-3"><Ruler className="h-7 w-7 shrink-0" aria-hidden="true" />Extensión de los Números romanos</h2>
     <table class="table-auto border-collapse w-full text-center">
       <thead>
         <tr>
@@ -257,14 +254,14 @@ const author = "xeland314";
   </section>
 
   <section class="mb-8">
-    <h2 class="text-3xl font-semibold mb-4">📚 Zig & C</h2>
+    <h2 class="text-3xl font-semibold mb-4 flex items-center gap-3"><Layers className="h-7 w-7 shrink-0" aria-hidden="true" />Zig & C</h2>
     <p class="mb-4">
       El proyecto utiliza Zig como orquestador principal, integrándose con código C generado por Flex y Bison. Zig proporciona seguridad de memoria y compilación fácil a WASM, permitiendo que la calculadora se ejecute en el navegador.
     </p>
   </section>
 
   <section class="mb-8">
-    <h2 class="text-3xl font-semibold mb-4">🔧 Ejecución del programa</h2>
+    <h2 class="text-3xl font-semibold mb-4 flex items-center gap-3"><Wrench className="h-7 w-7 shrink-0" aria-hidden="true" />Ejecución del programa</h2>
     <p class="mb-4">
       El proyecto utiliza Zig como sistema de construcción. Primero, genera los analizadores léxico y sintáctico con Flex y Bison, luego compila con Zig:
     </p>
@@ -279,7 +276,7 @@ const author = "xeland314";
   </section>
 
   <section class="mb-8">
-    <h2 class="text-3xl font-semibold mb-4">�️ Prueba la Calculadora</h2>
+    <h2 class="text-3xl font-semibold mb-4 flex items-center gap-3"><SquareTerminal className="h-7 w-7 shrink-0" aria-hidden="true" />Prueba la Calculadora</h2>
     <p class="mb-4">
       Puedes probar la calculadora directamente en tu navegador usando nuestra terminal interactiva impulsada por WebAssembly.
     </p>
@@ -292,7 +289,7 @@ const author = "xeland314";
   </section>
 
   <section class="mb-8">
-    <h2 class="text-3xl font-semibold mb-4">�📊 Ejemplos de ejecución</h2>
+    <h2 class="text-3xl font-semibold mb-4 flex items-center gap-3"><ChartColumn className="h-7 w-7 shrink-0" aria-hidden="true" />Ejemplos de ejecución</h2>
     <p class="mb-4">
       Para preparar operaciones, utiliza la entrada y salida en archivos:
     </p>
