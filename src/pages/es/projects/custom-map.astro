@@ -1,0 +1,61 @@
+---
+import { Cpu, ExternalLink, FileCode, Info, MapPinned, Sparkles } from "lucide-react";
+import ProjectLayout from "../../../layouts/ProjectLayout.astro";
+
+const title = "Mapa Personalizado: Puntos Ilimitados con Leaflet - Christopher Villamarín";
+const description = "Creador de mapas con Leaflet y OpenStreetMap para marcar cientos de ubicaciones con íconos y colores distintos, buscarlas por dirección, arrastrarlas y rotar el mapa. Exporta a GeoJSON, CSV, imagen o PDF y comparte el mapa con un enlace y un código QR.";
+const keywords = "React, Leaflet, OpenStreetMap, TypeScript, GeoJSON, QR, Christopher Villamarín, xeland314";
+const author = "Christopher Alexander Villamarín Pila";
+const url = "https://xeland314.github.io/es/projects/custom-map/";
+const image = "https://xeland314.github.io/images/optimized/projects/custom-map/card.avif";
+const imageAlt = "Mapa personalizado";
+---
+
+<ProjectLayout title={title} description={description} keywords={keywords} author={author}
+  applicationName="Mapa personalizado" url={url} image={image} imageAlt={imageAlt}
+  robots="index, follow" canonical={url} lang="es">
+  <header class="mb-10">
+    <h1 class="text-4xl md:text-5xl font-black tracking-tighter mb-4 flex items-center gap-3"><MapPinned className="h-10 w-10 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Mapa personalizado</h1>
+    <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl leading-relaxed">Crea mapas con todos los puntos que necesites, con íconos y colores propios, y compártelos o expórtalos. Sin el límite de 10 marcadores de otras herramientas.</p>
+    <ul class="mt-5 flex flex-wrap gap-2" aria-label="Stack">
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">React</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">Leaflet</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">OpenStreetMap</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">TypeScript</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">GeoJSON</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">QR</li>
+    </ul>
+  </header>
+
+  <img src="/images/optimized/projects/custom-map/card.avif" alt="Mapa personalizado" width="800" height="500" class="mb-12 w-full rounded-2xl border border-gray-200 dark:border-gray-700 shadow-md" />
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Info className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />¿Por qué otra herramienta de mapas?</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">Algunas herramientas gratuitas limitan cuántos puntos puedes marcar o te piden una cuenta. Este mapa no tiene límite de marcadores, guarda todo en tu navegador y no necesita registro.</p>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Sparkles className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Qué puedes hacer</h2>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300 leading-relaxed list-disc pl-6 marker:text-blue-500">
+      <li>Buscar direcciones (Nominatim y Geoapify, con resultados combinados y sin duplicados) o hacer clic en el mapa para añadir puntos.</li>
+      <li>Elegir ícono y color por punto, arrastrarlos y editarlos desde la lista.</li>
+      <li><strong>Rotar el mapa</strong> con una perilla, para orientarlo como lo ves en la calle.</li>
+      <li>Exportar a <strong>GeoJSON</strong>, <strong>CSV</strong>, imagen o un <strong>PDF</strong> con la tabla de puntos paginada.</li>
+      <li>Compartir el mapa con un enlace y un <strong>código QR</strong>.</li>
+    </ul>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Cpu className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Detalles técnicos</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">React Leaflet sobre teselas de OpenStreetMap. La rotación se hace con CSS sobre un contenedor ampliado, por lo que los clics y el encuadre se corrigen con una rotación inversa para que caigan en el lugar correcto. Los datos se guardan en localStorage y la lógica (geocodificación, rotación, íconos, almacenamiento y exportación) está cubierta con tests de Vitest.</p>
+  </section>
+
+  <section class="mb-12 text-center p-10 rounded-3xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+    <h2 class="text-3xl font-bold mb-3">Abrir el mapa</h2>
+    <p class="mb-8 text-lg text-gray-600 dark:text-gray-400">Empieza buscando un lugar o haciendo clic en el mapa.</p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <a href="/mapa-personalizado/" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all hover:-translate-y-0.5 shadow-lg shadow-blue-600/20">Abrir el mapa<ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
+      <a href="https://github.com/xeland314/xeland314.github.io/tree/main/src/components/tools/map-maker" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-gray-300 dark:border-gray-600 font-bold text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"><FileCode className="h-4 w-4" aria-hidden="true" />Código fuente</a>
+    </div>
+  </section>
+</ProjectLayout>

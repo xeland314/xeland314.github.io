@@ -1,0 +1,61 @@
+---
+import { Cpu, ExternalLink, FileCode, Info, MapPinned, Sparkles } from "lucide-react";
+import ProjectLayout from "../../../layouts/ProjectLayout.astro";
+
+const title = "Custom Map: Unlimited Markers with Leaflet - Christopher Villamarín";
+const description = "Map maker built with Leaflet and OpenStreetMap to mark hundreds of locations with different icons and colors, search them by address, drag them and rotate the map. Exports to GeoJSON, CSV, image or PDF and shares the map with a link and a QR code.";
+const keywords = "React, Leaflet, OpenStreetMap, TypeScript, GeoJSON, QR, Christopher Villamarín, xeland314";
+const author = "Christopher Alexander Villamarín Pila";
+const url = "https://xeland314.github.io/en/projects/custom-map/";
+const image = "https://xeland314.github.io/images/optimized/projects/custom-map/card.avif";
+const imageAlt = "Custom map";
+---
+
+<ProjectLayout title={title} description={description} keywords={keywords} author={author}
+  applicationName="Custom map" url={url} image={image} imageAlt={imageAlt}
+  robots="index, follow" canonical={url} lang="en">
+  <header class="mb-10">
+    <h1 class="text-4xl md:text-5xl font-black tracking-tighter mb-4 flex items-center gap-3"><MapPinned className="h-10 w-10 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Custom map</h1>
+    <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl leading-relaxed">Create maps with as many markers as you need, with your own icons and colors, then share or export them. No 10-marker limit like other tools.</p>
+    <ul class="mt-5 flex flex-wrap gap-2" aria-label="Stack">
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">React</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">Leaflet</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">OpenStreetMap</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">TypeScript</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">GeoJSON</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">QR</li>
+    </ul>
+  </header>
+
+  <img src="/images/optimized/projects/custom-map/card.avif" alt="Custom map" width="800" height="500" class="mb-12 w-full rounded-2xl border border-gray-200 dark:border-gray-700 shadow-md" />
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Info className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Why another map tool?</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">Some free tools limit how many places you can mark or ask you to sign up. This map has no marker limit, keeps everything in your browser and needs no account.</p>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Sparkles className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />What you can do</h2>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300 leading-relaxed list-disc pl-6 marker:text-blue-500">
+      <li>Search addresses (Nominatim and Geoapify, with merged, de-duplicated results) or click the map to add markers.</li>
+      <li>Pick an icon and color per marker, drag them and edit them from the list.</li>
+      <li><strong>Rotate the map</strong> with a dial, to orient it the way you see the street.</li>
+      <li>Export to <strong>GeoJSON</strong>, <strong>CSV</strong>, an image or a <strong>PDF</strong> with a paginated table of markers.</li>
+      <li>Share the map with a link and a <strong>QR code</strong>.</li>
+    </ul>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Cpu className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Technical details</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">React Leaflet on OpenStreetMap tiles. Rotation is done with CSS on an enlarged container, so clicks and fitting are corrected with an inverse rotation to land in the right place. Data is stored in localStorage, and the logic (geocoding, rotation, icons, storage and export) is covered by Vitest tests.</p>
+  </section>
+
+  <section class="mb-12 text-center p-10 rounded-3xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+    <h2 class="text-3xl font-bold mb-3">Open the map</h2>
+    <p class="mb-8 text-lg text-gray-600 dark:text-gray-400">Start by searching a place or clicking on the map.</p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <a href="/mapa-personalizado/" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all hover:-translate-y-0.5 shadow-lg shadow-blue-600/20">Open the map<ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
+      <a href="https://github.com/xeland314/xeland314.github.io/tree/main/src/components/tools/map-maker" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-gray-300 dark:border-gray-600 font-bold text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"><FileCode className="h-4 w-4" aria-hidden="true" />Source code</a>
+    </div>
+  </section>
+</ProjectLayout>

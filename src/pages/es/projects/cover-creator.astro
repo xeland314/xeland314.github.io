@@ -1,0 +1,59 @@
+---
+import { Database, ExternalLink, FileCode, Info, Palette, Sparkles } from "lucide-react";
+import ProjectLayout from "../../../layouts/ProjectLayout.astro";
+
+const title = "Cover Creator: Portadas y Carruseles para Posts - Christopher Villamarín";
+const description = "Editor de portadas y carruseles para publicaciones técnicas: cada slide se escribe en Markdown, con bloques de código resaltados, imágenes y cinco temas de color. Guarda los proyectos en el navegador y exporta las slides en JPEG o PNG, sueltas o en un ZIP.";
+const keywords = "React, TypeScript, Markdown, html-to-image, IndexedDB, Christopher Villamarín, xeland314";
+const author = "Christopher Alexander Villamarín Pila";
+const url = "https://xeland314.github.io/es/projects/cover-creator/";
+const image = "https://xeland314.github.io/images/optimized/projects/cover-creator/card.avif";
+const imageAlt = "Cover Creator";
+---
+
+<ProjectLayout title={title} description={description} keywords={keywords} author={author}
+  applicationName="Cover Creator" url={url} image={image} imageAlt={imageAlt}
+  robots="index, follow" canonical={url} lang="es">
+  <header class="mb-10">
+    <h1 class="text-4xl md:text-5xl font-black tracking-tighter mb-4 flex items-center gap-3"><Palette className="h-10 w-10 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Cover Creator</h1>
+    <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl leading-relaxed">El editor con el que hago las portadas y los carruseles de mis posts: slides en Markdown, código con resaltado y temas de color, exportados como imágenes listas para redes.</p>
+    <ul class="mt-5 flex flex-wrap gap-2" aria-label="Stack">
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">React</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">TypeScript</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">Markdown</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">html-to-image</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">IndexedDB</li>
+    </ul>
+  </header>
+
+  <img src="/images/optimized/projects/cover-creator/card.avif" alt="Cover Creator" width="800" height="500" class="mb-12 w-full rounded-2xl border border-gray-200 dark:border-gray-700 shadow-md" />
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Info className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />¿Qué es?</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">Es la herramienta que uso para las portadas de los posts de este sitio y los carruseles de LinkedIn e Instagram. En lugar de arrastrar cajas en un editor gráfico, cada slide se escribe en Markdown y se ve al instante en el tamaño final.</p>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Sparkles className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Qué incluye</h2>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300 leading-relaxed list-disc pl-6 marker:text-blue-500">
+      <li><strong>Cuatro tipos de slide</strong>: portada, Markdown (con tablas y bloques de código con resaltado de sintaxis), imagen y cierre.</li>
+      <li><strong>Cinco temas</strong>: Catppuccin, Ambercat, Rose, Blue y Obsidian, y un estilo pixel-art con colores planos.</li>
+      <li><strong>Escala tipográfica</strong> ajustable por slide, al estilo de mi presentador slides.c.</li>
+      <li><strong>Exportación</strong> a JPEG o PNG de cada slide, o de todo el carrusel en un ZIP.</li>
+    </ul>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Database className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Proyectos guardados</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">Los proyectos se guardan en IndexedDB y se pueden duplicar, exportar e importar. Un migrador convierte automáticamente los proyectos del formato anterior (21 plantillas) al formato actual basado en Markdown.</p>
+  </section>
+
+  <section class="mb-12 text-center p-10 rounded-3xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+    <h2 class="text-3xl font-bold mb-3">Abrir Cover Creator</h2>
+    <p class="mb-8 text-lg text-gray-600 dark:text-gray-400">Crea tu primera portada en un minuto.</p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <a href="/cover-creator/" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all hover:-translate-y-0.5 shadow-lg shadow-blue-600/20">Abrir Cover Creator<ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
+      <a href="https://github.com/xeland314/xeland314.github.io/tree/main/src/components/tools/covers" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-gray-300 dark:border-gray-600 font-bold text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"><FileCode className="h-4 w-4" aria-hidden="true" />Código fuente</a>
+    </div>
+  </section>
+</ProjectLayout>

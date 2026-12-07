@@ -1,0 +1,74 @@
+---
+import { Calculator, Cpu, ExternalLink, FileCode, Info, Keyboard, SquareTerminal } from "lucide-react";
+import ProjectLayout from "../../../layouts/ProjectLayout.astro";
+
+const title = "Terminal WASM: Calculadora en el Navegador - Christopher Villamarín";
+const description = "Terminal interactiva en el navegador hecha con xterm.js que ejecuta, compilada a WebAssembly, la calculadora del analizador léxico (Flex, Bison y Zig). Incluye historial, edición de línea al estilo de Bash y zigfetch, un fastfetch escrito en Zig.";
+const keywords = "WebAssembly, Zig, Flex, Bison, xterm.js, JavaScript, Christopher Villamarín, xeland314";
+const author = "Christopher Alexander Villamarín Pila";
+const url = "https://xeland314.github.io/es/projects/web-terminal/";
+const image = "https://xeland314.github.io/images/optimized/projects/web-terminal/card.avif";
+const imageAlt = "Terminal WASM";
+---
+
+<ProjectLayout title={title} description={description} keywords={keywords} author={author}
+  applicationName="Terminal WASM" url={url} image={image} imageAlt={imageAlt}
+  robots="index, follow" canonical={url} lang="es">
+  <header class="mb-10">
+    <h1 class="text-4xl md:text-5xl font-black tracking-tighter mb-4 flex items-center gap-3"><SquareTerminal className="h-10 w-10 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Terminal WASM</h1>
+    <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl leading-relaxed">Una terminal real en el navegador que ejecuta la calculadora del analizador léxico, escrita con Flex, Bison y Zig y compilada a WebAssembly.</p>
+    <ul class="mt-5 flex flex-wrap gap-2" aria-label="Stack">
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">WebAssembly</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">Zig</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">Flex</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">Bison</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">xterm.js</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">JavaScript</li>
+    </ul>
+  </header>
+
+  <img src="/images/optimized/projects/web-terminal/card.avif" alt="Terminal WASM" width="800" height="500" class="mb-12 w-full rounded-2xl border border-gray-200 dark:border-gray-700 shadow-md" />
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Info className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />¿Qué es?</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">Es la otra mitad del <a class='text-blue-700 dark:text-blue-400 underline' href='/es/projects/lexical-analyzer/'>analizador léxico de expresiones matemáticas</a>: el mismo programa de consola, sin cambios en su lógica, ejecutándose dentro de una página web. Al escribir <code>calculadora</code> se abre el intérprete, que reconoce números en varias bases, números romanos, funciones y variables.</p>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Cpu className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Cómo funciona por dentro</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">El analizador se genera con Flex (léxico) y Bison (gramática) y se compila junto con Zig a un módulo WebAssembly. La página carga ese módulo y conecta su entrada y salida estándar con la terminal.</p>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300 leading-relaxed list-disc pl-6 marker:text-blue-500">
+      <li><strong>xterm.js</strong> dibuja la terminal y se carga de forma diferida para no bloquear la página.</li>
+      <li><strong>SharedArrayBuffer</strong> permite que el programa WASM espere la entrada del usuario como en una consola real. Para usarlo, la página necesita aislamiento entre orígenes (cabeceras COOP y COEP). Como GitHub Pages no deja configurar cabeceras, las añade el service worker del sitio.</li>
+      <li><strong>zigfetch</strong>, un fastfetch escrito en Zig y compilado a WASM, muestra la ficha del navegador al estilo de Linux.</li>
+    </ul>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Keyboard className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Edición de línea como en Bash</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">La línea de comandos imita a Readline: historial con ↑/↓ y atajos como Ctrl-A, Ctrl-E, Ctrl-W, Ctrl-U, Ctrl-K, Ctrl-L o Ctrl-D para salir de la calculadora y volver a la shell.</p>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Calculator className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Prueba estos ejemplos</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">Hay botones con ejemplos que se escriben solos en la terminal:</p>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300 leading-relaxed list-disc pl-6 marker:text-blue-500">
+      <li><code>2 + 3 * 4</code> — aritmética con precedencia</li>
+      <li><code>rom(4500)</code> — conversión a números romanos</li>
+      <li><code>hex(255)</code> — cambio de base</li>
+      <li><code>f(x) =&gt; x^2</code> y luego <code>f(12)</code> — funciones definidas por el usuario</li>
+      <li><code>sin(30º)</code> — trigonometría en grados</li>
+      <li><code>deriv(sin, 0)</code>, <code>sum(f, 1, 10)</code> y <code>plot(sin, -3, 3)</code> — derivadas, sumatorias y gráficas en la propia terminal</li>
+    </ul>
+  </section>
+
+  <section class="mb-12 text-center p-10 rounded-3xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+    <h2 class="text-3xl font-bold mb-3">Abrir la terminal</h2>
+    <p class="mb-8 text-lg text-gray-600 dark:text-gray-400">Funciona en cualquier navegador moderno, sin instalar nada.</p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <a href="/terminal/" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all hover:-translate-y-0.5 shadow-lg shadow-blue-600/20">Abrir la terminal<ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
+      <a href="https://github.com/xeland314/xeland314.github.io/tree/main/src/scripts/terminal.js" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-gray-300 dark:border-gray-600 font-bold text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"><FileCode className="h-4 w-4" aria-hidden="true" />Código de la terminal</a>
+      <a href="https://github.com/xeland314/Analizador-lexico" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-gray-300 dark:border-gray-600 font-bold text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"><FileCode className="h-4 w-4" aria-hidden="true" />Código de la calculadora</a>
+    </div>
+  </section>
+</ProjectLayout>

@@ -1,0 +1,60 @@
+---
+import { Cpu, ExternalLink, FileCode, FlaskConical, Info, RotateCw } from "lucide-react";
+import ProjectLayout from "../../../layouts/ProjectLayout.astro";
+
+const title = "Image Rotator: Animated Rotations with Tracing - Christopher Villamarín";
+const description = "Tool to chain rotations on an image (in degrees, clockwise or counterclockwise), watch the step-by-step animation with a trace of each turn and the resulting formula, and export it as a WebM video. Useful to explain rotations in class or in spatial reasoning exercises.";
+const keywords = "TypeScript, Canvas, MediaRecorder, Animation, Education, Christopher Villamarín, xeland314";
+const author = "Christopher Alexander Villamarín Pila";
+const url = "https://xeland314.github.io/en/projects/image-rotator/";
+const image = "https://xeland314.github.io/images/optimized/projects/image-rotator/card.avif";
+const imageAlt = "Image rotator";
+---
+
+<ProjectLayout title={title} description={description} keywords={keywords} author={author}
+  applicationName="Image rotator" url={url} image={image} imageAlt={imageAlt}
+  robots="index, follow" canonical={url} lang="en">
+  <header class="mb-10">
+    <h1 class="text-4xl md:text-5xl font-black tracking-tighter mb-4 flex items-center gap-3"><RotateCw className="h-10 w-10 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Image rotator</h1>
+    <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl leading-relaxed">Chain rotations on an image, watch the step-by-step animation with a trace of each turn, and export it as a video.</p>
+    <ul class="mt-5 flex flex-wrap gap-2" aria-label="Stack">
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">TypeScript</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">Canvas</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">MediaRecorder</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">Animation</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">Education</li>
+    </ul>
+  </header>
+
+  <img src="/images/optimized/projects/image-rotator/card.avif" alt="Image rotator" width="800" height="500" class="mb-12 w-full rounded-2xl border border-gray-200 dark:border-gray-700 shadow-md" />
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Info className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />What is it for?</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">Spatial reasoning exercises (“rotate the figure 90° right, then 180°…”) are easier to understand when you can see them. Load an image, add rotations and watch how it moves at each step, with the formula of the total rotation, e.g. <code>+90° − 45° = 45°</code>.</p>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Cpu className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />How it is built</h2>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300 leading-relaxed list-disc pl-6 marker:text-blue-500">
+      <li><strong>Canvas 2D</strong> draws the rotated image, each step's label and a trace layer with the arc covered.</li>
+      <li><strong>Step animation</strong>: each operation becomes a segment with its own duration and angle interpolation; the angle at any moment is resolved from the elapsed time.</li>
+      <li><strong>Video export</strong> with <code>MediaRecorder</code> on the canvas stream, as WebM.</li>
+      <li><strong>Export</strong> of the final result as PNG, or of every step in a ZIP.</li>
+      <li><strong>History</strong> stored in IndexedDB (image, operations and formula) to restore any previous work, with an entry limit.</li>
+    </ul>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><FlaskConical className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Tested logic</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">Angle math, normalization, the formula and the animation timeline are pure functions covered by Vitest tests.</p>
+  </section>
+
+  <section class="mb-12 text-center p-10 rounded-3xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+    <h2 class="text-3xl font-bold mb-3">Open the rotator</h2>
+    <p class="mb-8 text-lg text-gray-600 dark:text-gray-400">Upload an image and add your first rotation.</p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <a href="/rotador-imagenes/" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all hover:-translate-y-0.5 shadow-lg shadow-blue-600/20">Open the rotator<ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
+      <a href="https://github.com/xeland314/xeland314.github.io/tree/main/src/components/tools/rotador-imagenes" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-gray-300 dark:border-gray-600 font-bold text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"><FileCode className="h-4 w-4" aria-hidden="true" />Source code</a>
+    </div>
+  </section>
+</ProjectLayout>

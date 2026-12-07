@@ -1,0 +1,77 @@
+---
+import { Crop, ExternalLink, FileCode, FileText, FlaskConical, Minimize2, ShieldCheck, Stamp } from "lucide-react";
+import ProjectLayout from "../../../layouts/ProjectLayout.astro";
+
+const title = "Herramientas PDF Offline: Recortar, Comprimir y Marca de Agua - Christopher Villamarín";
+const description = "Tres herramientas para PDF que funcionan por completo en el navegador, sin subir archivos: recortar páginas (con recorte automático y corrección de perspectiva para fotos de documentos), comprimir en cuatro niveles y añadir una marca de agua. Aceptan PDFs sueltos o ZIPs con varios PDFs.";
+const keywords = "TypeScript, React, pdf.js, pdf-lib, Canvas, Offline, Christopher Villamarín, xeland314";
+const author = "Christopher Alexander Villamarín Pila";
+const url = "https://xeland314.github.io/es/projects/pdf-tools/";
+const image = "https://xeland314.github.io/images/optimized/projects/pdf-tools/card.avif";
+const imageAlt = "Herramientas PDF offline";
+---
+
+<ProjectLayout title={title} description={description} keywords={keywords} author={author}
+  applicationName="Herramientas PDF offline" url={url} image={image} imageAlt={imageAlt}
+  robots="index, follow" canonical={url} lang="es">
+  <header class="mb-10">
+    <h1 class="text-4xl md:text-5xl font-black tracking-tighter mb-4 flex items-center gap-3"><FileText className="h-10 w-10 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Herramientas PDF offline</h1>
+    <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl leading-relaxed">Tres herramientas para PDF que trabajan por completo en el navegador: recortar y reordenar páginas, comprimir y añadir una marca de agua. Ningún archivo sale de tu equipo.</p>
+    <ul class="mt-5 flex flex-wrap gap-2" aria-label="Stack">
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">TypeScript</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">React</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">pdf.js</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">pdf-lib</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">Canvas</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">Offline</li>
+    </ul>
+  </header>
+
+  <img src="/images/optimized/projects/pdf-tools/card.avif" alt="Herramientas PDF offline" width="800" height="500" class="mb-12 w-full rounded-2xl border border-gray-200 dark:border-gray-700 shadow-md" />
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><ShieldCheck className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Privacidad: todo ocurre en tu navegador</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">Los PDF suelen tener datos personales (contratos, cédulas, notas). Por eso ninguna de estas herramientas usa un servidor: pdf.js dibuja las páginas, pdf-lib escribe el PDF nuevo y el resultado se descarga directamente. Funcionan sin conexión una vez cargada la página.</p>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Crop className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Recortar PDF</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">Borra, extrae, rota y recorta páginas con una vista de cada hoja. Además:</p>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300 leading-relaxed list-disc pl-6 marker:text-blue-500">
+      <li><strong>Recorte automático</strong> de la barra lateral de los PDF exportados de Moodle, con visión por computador clásica sobre el <code>ImageData</code> del canvas (sin IA). El algoritmo se ajustó primero en Python y luego se llevó a TypeScript.</li>
+      <li><strong>Corrección de perspectiva</strong> para fotos de documentos hechas con el celular: detecta los bordes del papel, calcula una homografía y endereza la hoja con interpolación bilineal. Si la hoja ya está recta, usa el CropBox del PDF y no la rasteriza.</li>
+      <li><strong>Sesiones guardadas</strong> en IndexedDB, en binario y por partes, para retomar el trabajo con archivos grandes.</li>
+    </ul>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Minimize2 className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Comprimir PDF</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">Cuatro niveles, de “sin pérdida visible” a “máxima compresión”:</p>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300 leading-relaxed list-disc pl-6 marker:text-blue-500">
+      <li><strong>Baja:</strong> solo vuelve a escribir los objetos del PDF (5–15 % de ahorro, sin tocar la calidad).</li>
+      <li><strong>Media, Alta y Extrema:</strong> rasterizan cada página a 900, 750 o 600 px de ancho y la guardan como JPEG; la extrema además la pasa a escala de grises. Ideal para PDFs escaneados.</li>
+      <li>Vista previa hoja por hoja y procesamiento por lotes dentro de un ZIP.</li>
+    </ul>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Stamp className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Marca de agua PDF</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">Coloca un logo en cada hoja con opacidad, escala y posición ajustables. Si el logo tiene fondo blanco, ese fondo se vuelve transparente automáticamente, así que sirve una imagen cualquiera sin preparar.</p>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><FlaskConical className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Probado con tests</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">La lógica (recorte, compresión, operaciones de páginas y marca de agua) está separada de la interfaz y cubierta con tests de Vitest, incluidos casos de regresión con PDFs reales.</p>
+  </section>
+
+  <section class="mb-12 text-center p-10 rounded-3xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+    <h2 class="text-3xl font-bold mb-3">Elige una herramienta</h2>
+    <p class="mb-8 text-lg text-gray-600 dark:text-gray-400">Las tres aceptan PDFs sueltos o un ZIP con varios.</p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <a href="/recortar-pdf/" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all hover:-translate-y-0.5 shadow-lg shadow-blue-600/20">Recortar PDF<ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
+      <a href="/comprimir-pdf/" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all hover:-translate-y-0.5 shadow-lg shadow-blue-600/20">Comprimir PDF<ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
+      <a href="/marca-agua-pdf/" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all hover:-translate-y-0.5 shadow-lg shadow-blue-600/20">Marca de agua<ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
+      <a href="https://github.com/xeland314/xeland314.github.io/tree/main/src/components/tools/pdf-crop" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-gray-300 dark:border-gray-600 font-bold text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"><FileCode className="h-4 w-4" aria-hidden="true" />Código fuente</a>
+    </div>
+  </section>
+</ProjectLayout>

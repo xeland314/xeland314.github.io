@@ -1,0 +1,59 @@
+---
+import { Cpu, Eraser, ExternalLink, FileCode, Info, Layers } from "lucide-react";
+import ProjectLayout from "../../../layouts/ProjectLayout.astro";
+
+const title = "Remover Fondo: Blanco y Cuadriculado a PNG Transparente - Christopher Villamarín";
+const description = "Herramienta que quita fondos blancos o cuadriculados (la “falsa transparencia” de muchas imágenes descargadas) y devuelve un PNG transparente a la resolución original. Trabaja píxel a píxel en el navegador, con borde suavizado, recorte automático y procesamiento por lotes en ZIP.";
+const keywords = "TypeScript, React, Canvas, Procesamiento de imágenes, Offline, Christopher Villamarín, xeland314";
+const author = "Christopher Alexander Villamarín Pila";
+const url = "https://xeland314.github.io/es/projects/bg-remover/";
+const image = "https://xeland314.github.io/images/optimized/projects/bg-remover/card.avif";
+const imageAlt = "Remover fondo";
+---
+
+<ProjectLayout title={title} description={description} keywords={keywords} author={author}
+  applicationName="Remover fondo" url={url} image={image} imageAlt={imageAlt}
+  robots="index, follow" canonical={url} lang="es">
+  <header class="mb-10">
+    <h1 class="text-4xl md:text-5xl font-black tracking-tighter mb-4 flex items-center gap-3"><Eraser className="h-10 w-10 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Remover fondo</h1>
+    <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl leading-relaxed">Convierte imágenes con fondo blanco o con el típico cuadriculado de “falsa transparencia” en PNG transparentes, sin reducir la resolución y sin subirlas a ningún servidor.</p>
+    <ul class="mt-5 flex flex-wrap gap-2" aria-label="Stack">
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">TypeScript</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">React</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">Canvas</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">Procesamiento de imágenes</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">Offline</li>
+    </ul>
+  </header>
+
+  <img src="/images/optimized/projects/bg-remover/card.avif" alt="Remover fondo" width="800" height="500" class="mb-12 w-full rounded-2xl border border-gray-200 dark:border-gray-700 shadow-md" />
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Info className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />¿Qué problema resuelve?</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">Muchos logos e ilustraciones se descargan con fondo blanco o con un cuadriculado gris dibujado que imita la transparencia. Los removedores con IA suelen reescalar la imagen o cambiar los bordes; esta herramienta solo toca el fondo y conserva cada píxel del dibujo.</p>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Cpu className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Cómo funciona</h2>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300 leading-relaxed list-disc pl-6 marker:text-blue-500">
+      <li><strong>Dos modos:</strong> “global” vuelve transparente todo píxel parecido al color de fondo; “desde los bordes” hace un relleno por inundación desde el perímetro y solo borra el fondo conectado al borde, así no se pierden los blancos dentro del dibujo.</li>
+      <li><strong>Detección del cuadriculado</strong>: reconoce los grises típicos (~204 y ~221) y las líneas tenues de la cuadrícula.</li>
+      <li><strong>Tolerancia y suavizado</strong>: un control de tolerancia ajusta el umbral, y los píxeles de antialiasing reciben transparencia parcial para que el borde no quede dentado.</li>
+      <li><strong>Recorte automático</strong> al contenido, con 1 px de margen para no cortar el antialiasing.</li>
+    </ul>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Layers className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Por lotes y sin pérdida</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">Procesa la imagen en su resolución nativa y permite cargar varias a la vez y descargarlas juntas en un ZIP. La lógica está cubierta con tests de Vitest.</p>
+  </section>
+
+  <section class="mb-12 text-center p-10 rounded-3xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+    <h2 class="text-3xl font-bold mb-3">Abrir Remover Fondo</h2>
+    <p class="mb-8 text-lg text-gray-600 dark:text-gray-400">Arrastra tus imágenes y descarga los PNG al instante.</p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <a href="/remover-fondo/" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all hover:-translate-y-0.5 shadow-lg shadow-blue-600/20">Abrir Remover Fondo<ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
+      <a href="https://github.com/xeland314/xeland314.github.io/tree/main/src/components/tools/bg-remover" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-gray-300 dark:border-gray-600 font-bold text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"><FileCode className="h-4 w-4" aria-hidden="true" />Código fuente</a>
+    </div>
+  </section>
+</ProjectLayout>

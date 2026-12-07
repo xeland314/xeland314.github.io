@@ -1,0 +1,77 @@
+---
+import { Crop, ExternalLink, FileCode, FileText, FlaskConical, Minimize2, ShieldCheck, Stamp } from "lucide-react";
+import ProjectLayout from "../../../layouts/ProjectLayout.astro";
+
+const title = "Offline PDF Tools: Crop, Compress and Watermark - Christopher Villamarín";
+const description = "Three PDF tools that run entirely in the browser without uploading files: crop pages (with auto-crop and perspective correction for phone photos of documents), compress in four levels, and add a watermark. They accept single PDFs or ZIPs with several PDFs.";
+const keywords = "TypeScript, React, pdf.js, pdf-lib, Canvas, Offline, Christopher Villamarín, xeland314";
+const author = "Christopher Alexander Villamarín Pila";
+const url = "https://xeland314.github.io/en/projects/pdf-tools/";
+const image = "https://xeland314.github.io/images/optimized/projects/pdf-tools/card.avif";
+const imageAlt = "Offline PDF tools";
+---
+
+<ProjectLayout title={title} description={description} keywords={keywords} author={author}
+  applicationName="Offline PDF tools" url={url} image={image} imageAlt={imageAlt}
+  robots="index, follow" canonical={url} lang="en">
+  <header class="mb-10">
+    <h1 class="text-4xl md:text-5xl font-black tracking-tighter mb-4 flex items-center gap-3"><FileText className="h-10 w-10 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Offline PDF tools</h1>
+    <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl leading-relaxed">Three PDF tools that run entirely in the browser: crop and reorder pages, compress, and add a watermark. No file ever leaves your device.</p>
+    <ul class="mt-5 flex flex-wrap gap-2" aria-label="Stack">
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">TypeScript</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">React</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">pdf.js</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">pdf-lib</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">Canvas</li>
+      <li class="rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-1 font-mono text-xs text-gray-700 dark:text-gray-300">Offline</li>
+    </ul>
+  </header>
+
+  <img src="/images/optimized/projects/pdf-tools/card.avif" alt="Offline PDF tools" width="800" height="500" class="mb-12 w-full rounded-2xl border border-gray-200 dark:border-gray-700 shadow-md" />
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><ShieldCheck className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Privacy: everything happens in your browser</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">PDFs often hold personal data (contracts, IDs, grades). That is why none of these tools uses a server: pdf.js renders the pages, pdf-lib writes the new PDF, and the result is downloaded directly. They work offline once the page has loaded.</p>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Crop className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Crop PDF</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">Delete, extract, rotate and crop pages with a view of every sheet. Also:</p>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300 leading-relaxed list-disc pl-6 marker:text-blue-500">
+      <li><strong>Auto-crop</strong> of the sidebar in PDFs exported from Moodle, using classic computer vision on the canvas <code>ImageData</code> (no AI). The algorithm was tuned in Python first and then ported to TypeScript.</li>
+      <li><strong>Perspective correction</strong> for phone photos of documents: it detects the paper edges, computes a homography and straightens the page with bilinear interpolation. If the page is already straight, it uses the PDF CropBox instead of rasterizing.</li>
+      <li><strong>Saved sessions</strong> in IndexedDB, stored as chunked binary, to resume work on large files.</li>
+    </ul>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Minimize2 className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Compress PDF</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">Four levels, from “no visible loss” to “maximum compression”:</p>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300 leading-relaxed list-disc pl-6 marker:text-blue-500">
+      <li><strong>Low:</strong> only rewrites the PDF objects (5–15% savings, quality untouched).</li>
+      <li><strong>Medium, High and Extreme:</strong> rasterize each page at 900, 750 or 600 px wide and store it as JPEG; Extreme also converts it to grayscale. Ideal for scanned PDFs.</li>
+      <li>Page-by-page preview and batch processing inside a ZIP.</li>
+    </ul>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Stamp className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Watermark PDF</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">Places a logo on every page with adjustable opacity, scale and position. If the logo has a white background, it becomes transparent automatically, so any image works without preparing it.</p>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><FlaskConical className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />Covered by tests</h2>
+    <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">The logic (cropping, compression, page operations and watermarking) is separated from the UI and covered by Vitest tests, including regression cases with real PDFs.</p>
+  </section>
+
+  <section class="mb-12 text-center p-10 rounded-3xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+    <h2 class="text-3xl font-bold mb-3">Pick a tool</h2>
+    <p class="mb-8 text-lg text-gray-600 dark:text-gray-400">All three accept single PDFs or a ZIP with several.</p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <a href="/recortar-pdf/" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all hover:-translate-y-0.5 shadow-lg shadow-blue-600/20">Crop PDF<ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
+      <a href="/comprimir-pdf/" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all hover:-translate-y-0.5 shadow-lg shadow-blue-600/20">Compress PDF<ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
+      <a href="/marca-agua-pdf/" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all hover:-translate-y-0.5 shadow-lg shadow-blue-600/20">Watermark<ExternalLink className="h-4 w-4" aria-hidden="true" /></a>
+      <a href="https://github.com/xeland314/xeland314.github.io/tree/main/src/components/tools/pdf-crop" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-gray-300 dark:border-gray-600 font-bold text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"><FileCode className="h-4 w-4" aria-hidden="true" />Source code</a>
+    </div>
+  </section>
+</ProjectLayout>

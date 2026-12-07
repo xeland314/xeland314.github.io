@@ -327,4 +327,76 @@ export const projectData = [
     image: undefined,
     isVisible: true,
   },
+  {
+    title: "Terminal WASM: Calculadora en el Navegador",
+    slug: "web-terminal",
+    description:
+      "Terminal interactiva en el navegador hecha con xterm.js que ejecuta, compilada a WebAssembly, la calculadora del analizador léxico (Flex, Bison y Zig). Incluye historial, edición de línea al estilo de Bash y zigfetch, un fastfetch escrito en Zig.",
+    shortDescription:
+      "La calculadora del analizador léxico, compilada a WebAssembly y ejecutándose en una terminal dentro del navegador.",
+    githubLink: "https://github.com/xeland314/xeland314.github.io/tree/main/src/scripts/terminal.js",
+    demoLink: "https://xeland314.github.io/terminal/",
+    tags: ["WebAssembly", "Zig", "Flex", "Bison", "xterm.js", "JavaScript"],
+    image: "/images/optimized/projects/web-terminal/card.avif",
+  },
+  {
+    title: "Herramientas PDF Offline: Recortar, Comprimir y Marca de Agua",
+    slug: "pdf-tools",
+    description:
+      "Tres herramientas para PDF que funcionan por completo en el navegador, sin subir archivos: recortar páginas (con recorte automático y corrección de perspectiva para fotos de documentos), comprimir en cuatro niveles y añadir una marca de agua. Aceptan PDFs sueltos o ZIPs con varios PDFs.",
+    shortDescription:
+      "Recorta, comprime y pon marca de agua a PDFs sin subirlos a ningún servidor.",
+    githubLink: "https://github.com/xeland314/xeland314.github.io/tree/main/src/components/tools/pdf-crop",
+    demoLink: "https://xeland314.github.io/recortar-pdf/",
+    tags: ["TypeScript", "React", "pdf.js", "pdf-lib", "Canvas", "Offline"],
+    image: "/images/optimized/projects/pdf-tools/card.avif",
+  },
+  {
+    title: "Remover Fondo: Blanco y Cuadriculado a PNG Transparente",
+    slug: "bg-remover",
+    description:
+      "Herramienta que quita fondos blancos o cuadriculados (la “falsa transparencia” de muchas imágenes descargadas) y devuelve un PNG transparente a la resolución original. Trabaja píxel a píxel en el navegador, con borde suavizado, recorte automático y procesamiento por lotes en ZIP.",
+    shortDescription:
+      "Quita fondos blancos o cuadriculados y obtén un PNG transparente sin perder resolución.",
+    githubLink: "https://github.com/xeland314/xeland314.github.io/tree/main/src/components/tools/bg-remover",
+    demoLink: "https://xeland314.github.io/remover-fondo/",
+    tags: ["TypeScript", "React", "Canvas", "Procesamiento de imágenes", "Offline"],
+    image: "/images/optimized/projects/bg-remover/card.avif",
+  },
+  {
+    title: "Rotador de Imágenes: Rotaciones Animadas con Trazado",
+    slug: "image-rotator",
+    description:
+      "Herramienta para encadenar rotaciones sobre una imagen (en grados, horario o antihorario), ver la animación paso a paso con el trazado de cada giro y la fórmula resultante, y exportarla como video WebM. Útil para explicar rotaciones en clase o en ejercicios de razonamiento espacial.",
+    shortDescription:
+      "Encadena rotaciones, mira la animación con su trazado y expórtala como video.",
+    githubLink: "https://github.com/xeland314/xeland314.github.io/tree/main/src/components/tools/rotador-imagenes",
+    demoLink: "https://xeland314.github.io/rotador-imagenes/",
+    tags: ["TypeScript", "Canvas", "MediaRecorder", "Animación", "Educación"],
+    image: "/images/optimized/projects/image-rotator/card.avif",
+  },
+  {
+    title: "Mapa Personalizado: Puntos Ilimitados con Leaflet",
+    slug: "custom-map",
+    description:
+      "Creador de mapas con Leaflet y OpenStreetMap para marcar cientos de ubicaciones con íconos y colores distintos, buscarlas por dirección, arrastrarlas y rotar el mapa. Exporta a GeoJSON, CSV, imagen o PDF y comparte el mapa con un enlace y un código QR.",
+    shortDescription:
+      "Marca cientos de puntos en un mapa con íconos propios y compártelo con un enlace o QR.",
+    githubLink: "https://github.com/xeland314/xeland314.github.io/tree/main/src/components/tools/map-maker",
+    demoLink: "https://xeland314.github.io/mapa-personalizado/",
+    tags: ["React", "Leaflet", "OpenStreetMap", "TypeScript", "GeoJSON", "QR"],
+    image: "/images/optimized/projects/custom-map/card.avif",
+  },
+  {
+    title: "Cover Creator: Portadas y Carruseles para Posts",
+    slug: "cover-creator",
+    description:
+      "Editor de portadas y carruseles para publicaciones técnicas: cada slide se escribe en Markdown, con bloques de código resaltados, imágenes y cinco temas de color. Guarda los proyectos en el navegador y exporta las slides en JPEG o PNG, sueltas o en un ZIP.",
+    shortDescription:
+      "Diseña portadas y carruseles en Markdown y expórtalos como imágenes para redes.",
+    githubLink: "https://github.com/xeland314/xeland314.github.io/tree/main/src/components/tools/covers",
+    demoLink: "https://xeland314.github.io/cover-creator/",
+    tags: ["React", "TypeScript", "Markdown", "html-to-image", "IndexedDB"],
+    image: "/images/optimized/projects/cover-creator/card.avif",
+  },
 ];
