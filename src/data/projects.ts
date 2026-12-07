@@ -9,7 +9,7 @@ export const projectData = [
     githubLink: "https://github.com/xeland314/pixel-desk",
     tags: ["Go", "three.js", "WebKitGTK", "Linux", "X11", "LXQt", "Pixel-art"],
     image: "/images/optimized/projects/pixel-desk/card.avif",
-    isFeatured: false,
+    isFeatured: true,
   },
   {
     title: "Inventario de TI con Escáner de QR y Códigos de Barras",
@@ -123,7 +123,6 @@ export const projectData = [
     githubLink: "https://github.com/xeland314/Analizador-lexico",
     tags: ["C", "Compiladores", "Expresiones Regulares", "Golang"],
     image: "/images/optimized/projects/analizador-lexico/card.avif",
-    isVisible: false,
   },
   {
     title: "Conversor de Unidades",

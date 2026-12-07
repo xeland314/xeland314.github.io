@@ -19,9 +19,11 @@ interface Props {
   variant?: "default" | "featured";
   /** Imagen visible al cargar: sin lazy y con prioridad alta (LCP). */
   priority?: boolean;
+  /** Destacado a lo ancho (dos columnas): se mantiene horizontal también en lg. */
+  wide?: boolean;
 }
 
-const { project, lang = "es", variant = "default", priority = false } = Astro.props;
+const { project, lang = "es", variant = "default", priority = false, wide = false } = Astro.props;
 const featured = variant === "featured";
 
 const T = {
@@ -60,13 +62,17 @@ const searchText = [project.title, tags.join(" "), project.shortDescription]
   data-search={searchText}
   class:list={[
     "group relative flex bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-3xl p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-300 dark:hover:border-blue-800 hover:shadow-xl hover:shadow-blue-500/5 focus-within:ring-2 focus-within:ring-blue-500",
-    featured ? "flex-col md:flex-row lg:flex-col gap-4 md:gap-6 lg:gap-0" : "flex-col",
+    featured ? "flex-col md:flex-row gap-4 md:gap-6" : "flex-col",
+    featured && !wide && "lg:flex-col lg:gap-0",
+    wide && "lg:col-span-2",
   ]}
 >
   <div
     class:list={[
       "relative overflow-hidden rounded-2xl bg-white dark:bg-gray-800 border border-gray-200/70 dark:border-gray-800 shrink-0",
-      featured ? "aspect-[16/10] md:aspect-auto md:w-[46%] md:min-h-64 lg:w-auto lg:aspect-[16/9] lg:min-h-0" : "aspect-[16/10]",
+      featured ? "aspect-[16/10] md:aspect-auto md:w-[46%] md:min-h-64" : "aspect-[16/10]",
+      featured && !wide && "lg:w-auto lg:aspect-[16/9] lg:min-h-0",
+      wide && "lg:w-[55%] lg:min-h-80",
     ]}
   >
     {
@@ -107,7 +113,9 @@ const searchText = [project.title, tags.join(" "), project.shortDescription]
     }
   </div>
 
-  <div class:list={["flex flex-col flex-1 min-w-0", featured ? "px-2 pb-2 md:py-3 md:pr-4 md:pl-0 lg:px-3 lg:pt-5 lg:pb-2" : "px-3 pt-4 pb-2"]}>
+  <div class:list={["flex flex-col flex-1 min-w-0", featured ? "px-2 pb-2 md:py-3 md:pr-4 md:pl-0" : "px-3 pt-4 pb-2",
+      featured && !wide && "lg:px-3 lg:pt-5 lg:pb-2",
+      wide && "lg:py-5 lg:pr-6"]}>
     <h3
       class:list={[
         "font-bold tracking-tight text-gray-900 dark:text-white leading-snug",
@@ -126,7 +134,8 @@ const searchText = [project.title, tags.join(" "), project.shortDescription]
     <p
       class:list={[
         "mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-300",
-        featured ? "line-clamp-4 lg:line-clamp-3" : "line-clamp-3",
+        featured ? "line-clamp-4" : "line-clamp-3",
+        featured && !wide && "lg:line-clamp-3",
       ]}
     >
       {featured ? project.description : project.shortDescription || project.description}

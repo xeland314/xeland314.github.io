@@ -9,7 +9,7 @@ export const projectDataEN = [
     githubLink: "https://github.com/xeland314/pixel-desk",
     tags: ["Go", "three.js", "WebKitGTK", "Linux", "X11", "LXQt", "Pixel-art"],
     image: "/images/optimized/projects/pixel-desk/card.avif",
-    isFeatured: false,
+    isFeatured: true,
     lang: "en",
   },
   {
@@ -135,7 +135,6 @@ export const projectDataEN = [
     tags: ["C", "Compilers", "Regular Expressions", "Golang"],
     image: "/images/optimized/projects/analizador-lexico/card.avif",
     lang: "en",
-    isVisible: false,
   },
   {
     title: "Multi-Platform Unit Converter",

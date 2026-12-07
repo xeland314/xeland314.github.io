@@ -44,7 +44,10 @@ const T = {
   },
 }[lang];
 
-const featured = projects.filter((p) => p.isFeatured);
+// Destacados en el orden del archivo de datos (los más recientes primero). Si son impares,
+// el primero ocupa las dos columnas en formato horizontal para que no quede un hueco.
+const featured = projects.filter((p) => p.isFeatured).sort((a, b) => a.id - b.id);
+const wideFirst = featured.length % 2 === 1;
 const rest = projects.filter((p) => !p.isFeatured);
 
 // Tecnologías que aparecen en 2 o más proyectos (las más útiles para filtrar).
@@ -103,7 +106,7 @@ const filterTags = [...tagCount]
         </h2>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {featured.map((project, i) => (
-            <ProjectCard project={project} lang={lang} variant="featured" priority={i < 2} />
+            <ProjectCard project={project} lang={lang} variant="featured" priority={i < 2} wide={wideFirst && i === 0} />
           ))}
         </div>
       </section>
