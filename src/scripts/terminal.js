@@ -302,6 +302,13 @@ function detectGPU() {
   }
 }
 
+/** Memoria JS usada por la pestaña en MB (performance.memory, solo Chromium); 0 si no está disponible. */
+function detectTabMemoryMB() {
+  const mem = performance.memory;
+  if (!mem || !mem.usedJSHeapSize) return 0;
+  return Math.max(1, Math.round(mem.usedJSHeapSize / 1024 / 1024));
+}
+
 let session = null; // { dispose }
 
 async function setupTerminal() {
@@ -552,6 +559,7 @@ async function setupTerminal() {
       resolution: `${screen.width}x${screen.height}`,
       cpuCores: navigator.hardwareConcurrency || 0,
       gpuRenderer: detectGPU(),
+      tabMemoryMB: detectTabMemoryMB(),
     });
   }
 

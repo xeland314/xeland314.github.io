@@ -34,7 +34,7 @@ const systemLanguage = detectLanguage();
 const STDIN_HEADER = 8;
 
 self.onmessage = async (e) => {
-  const { wasmUrl, sab, resolution, cpuCores, gpuRenderer } = e.data;
+  const { wasmUrl, sab, resolution, cpuCores, gpuRenderer, tabMemoryMB } = e.data;
   if (!sab) {
     console.error("wasi_worker.js: No SharedArrayBuffer provided");
     return;
@@ -44,6 +44,8 @@ self.onmessage = async (e) => {
   const cores = cpuCores || 0;
   const domain = self.location.hostname || "unknown";
   const gpu = gpuRenderer || "unknown";
+  // Medida en el hilo principal: performance.memory dentro del worker solo vería su propio heap.
+  const tabMemory = tabMemoryMB >>> 0;
 
   const ctrl = new Int32Array(sab, 0, 2);
   const stdinData = new Uint8Array(sab, STDIN_HEADER);
@@ -95,13 +97,7 @@ self.onmessage = async (e) => {
 
   const imports = {
     env: {
-      getTabMemoryMB: () => {
-        const mem = self.performance?.memory;
-        if (mem) {
-          return Math.round(mem.usedJSHeapSize / 1024 / 1024);
-        }
-        return 0;
-      },
+      getTabMemoryMB: () => tabMemory,
       getBrowserNameLen: () => browserName.length,
       getBrowserName: (ptr) => {
         const memory = new Uint8Array(instance.exports.memory.buffer);
@@ -292,7 +288,8 @@ self.onmessage = async (e) => {
       path_readlink: (fd, path_ptr, path_len, buf_ptr, buf_len, nwritten_ptr) => WASI_ENOTCAPABLE,
       sched_yield: () => WASI_ESUCCESS,
       fd_pread: (fd, iovs_ptr, iovs_len, offset, nread_ptr) => WASI_ENOSYS,
-      fd_pwrite: (fd, iovs_ptr, iovs_len, offset, nwritten_ptr) => WASI_ENOSYS,
+      // stdout/stderr son un tty: sin posición. ESPIPE hace que Zig 0.15 pase a fd_write.
+      fd_pwrite: (fd, iovs_ptr, iovs_len, offset, nwritten_ptr) => (fd <= 2 ? WASI_ESPIPE : WASI_ENOSYS),
       fd_renumber: (fd, to) => WASI_EBADF,
       fd_tell: (fd, offset_ptr) => WASI_ENOSYS,
       path_create_directory: (fd, path_ptr, path_len) => WASI_ENOTCAPABLE,
