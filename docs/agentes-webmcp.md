@@ -90,7 +90,7 @@ registrando herramientas; no tiene pass/fail.
 ## Origin trial (WebMCP)
 
 - Meta en `BaseLayout.astro`: `<meta http-equiv="origin-trial" content="...">`.
-- Token actual activo hasta **16 nov 2026** (feature WebMCP, isSubdomain true).
+- Token actual activo hasta **29 mar 2027** (feature WebMCP, isSubdomain true).
 - **Renovar** en developer.chrome.com/origintrials antes del vencimiento; si
   expira, `document.modelContext` desaparece y las 3 auditorías WebMCP vuelven a N/A.
 - Permissions Policy `tools` por defecto `self` — iframes cross-origin no registran
