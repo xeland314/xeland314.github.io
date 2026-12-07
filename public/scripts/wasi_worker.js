@@ -22,6 +22,17 @@ function detectLanguage() {
 
 const systemLanguage = detectLanguage();
 
+/*
+ * Protocolo de stdin (SharedArrayBuffer):
+ *   Int32 [0] estado: 0 = vacío (el worker espera), 1 = hay datos, 2 = EOF
+ *   Int32 [1] longitud en bytes de los datos
+ *   bytes [8 ..] datos UTF-8 (hasta STDIN_CAPACITY)
+ * Cuando el programa necesita leer y no queda nada pendiente, el worker envía
+ * {type: "stdin"} al hilo principal y se bloquea con Atomics.wait hasta que
+ * este escribe una línea completa (o marca EOF).
+ */
+const STDIN_HEADER = 8;
+
 self.onmessage = async (e) => {
   const { wasmUrl, sab, resolution, cpuCores, gpuRenderer } = e.data;
   if (!sab) {
@@ -34,26 +45,58 @@ self.onmessage = async (e) => {
   const domain = self.location.hostname || "unknown";
   const gpu = gpuRenderer || "unknown";
 
-  const lock = new Int32Array(sab);
-  const enc = new TextEncoder();
+  const ctrl = new Int32Array(sab, 0, 2);
+  const stdinData = new Uint8Array(sab, STDIN_HEADER);
   const dec = new TextDecoder();
 
   let instance;
+  // Bytes ya recibidos del hilo principal y aún no entregados al programa.
+  let pending = new Uint8Array(0);
+  let pendingPos = 0;
+  let stdinEof = false;
+  // La salida se agrupa y se envía antes de bloquearse en stdin o al terminar:
+  // con stdout sin búfer (setbuf(stdout, NULL)) habría un postMessage por printf.
+  let outBuffer = "";
+  const flushOutput = () => {
+    if (outBuffer) {
+      self.postMessage({ type: "output", data: outBuffer });
+      outBuffer = "";
+    }
+  };
+  let exited = false;
+  const finish = (code) => {
+    if (exited) return;
+    exited = true;
+    flushOutput();
+    self.postMessage({ type: "exit", code });
+  };
+
+  const waitForStdin = () => {
+    flushOutput();
+    self.postMessage({ type: "stdin" });
+    Atomics.wait(ctrl, 0, 0);
+    const state = Atomics.load(ctrl, 0);
+    if (state === 2) {
+      stdinEof = true;
+    } else {
+      const len = ctrl[1];
+      pending = stdinData.slice(0, len);
+      pendingPos = 0;
+    }
+    Atomics.store(ctrl, 0, 0);
+  };
 
   // WASI Error Codes
   const WASI_ESUCCESS = 0;
   const WASI_EBADF = 8;
-  const WASI_EINVAL = 28;
   const WASI_ENOSYS = 52;
-  const WASI_ENOTTY = 59;
-  const WASI_ENOTCAPABLE = 76;
   const WASI_ESPIPE = 70;
+  const WASI_ENOTCAPABLE = 76;
 
   const imports = {
     env: {
       getTabMemoryMB: () => {
         const mem = self.performance?.memory;
-        console.log("getTabMemoryMB called!", mem);
         if (mem) {
           return Math.round(mem.usedJSHeapSize / 1024 / 1024);
         }
@@ -94,6 +137,7 @@ self.onmessage = async (e) => {
     wasi_snapshot_preview1: {
       // Write to a file descriptor
       fd_write: (fd, iovs_ptr, iovs_len, nwritten_ptr) => {
+        if (fd !== 1 && fd !== 2) return WASI_EBADF;
         const memory = new Uint8Array(instance.exports.memory.buffer);
         const view = new DataView(instance.exports.memory.buffer);
         let written = 0;
@@ -101,56 +145,37 @@ self.onmessage = async (e) => {
         for (let i = 0; i < iovs_len; i++) {
           const ptr = view.getUint32(iovs_ptr + i * 8, true);
           const len = view.getUint32(iovs_ptr + i * 8 + 4, true);
-
           if (len === 0) continue;
-
-          const chunk = memory.subarray(ptr, ptr + len);
-          // Use {stream: true} for potential multi-byte splits
-          const string = dec.decode(chunk, { stream: true });
-
-          if (string.length > 0) {
-            // console.log(`wasi_worker.js: fd_write(fd=${fd}, len=${len}): ${JSON.stringify(string)}`);
-            self.postMessage({ type: 'output', data: string });
-          }
+          // {stream: true}: un carácter UTF-8 puede llegar partido entre dos escrituras
+          outBuffer += dec.decode(memory.subarray(ptr, ptr + len), { stream: true });
           written += len;
         }
+        if (outBuffer.length > 8192) flushOutput();
 
         view.setUint32(nwritten_ptr, written, true);
         return WASI_ESUCCESS;
       },
 
-      // Read from a file descriptor
+      // Read from a file descriptor (stdin)
       fd_read: (fd, iovs_ptr, iovs_len, nread_ptr) => {
         if (fd !== 0) return WASI_EBADF;
+
+        if (pendingPos >= pending.length && !stdinEof) waitForStdin();
 
         const view = new DataView(instance.exports.memory.buffer);
         const memory = new Uint8Array(instance.exports.memory.buffer);
         let totalRead = 0;
 
-        for (let i = 0; i < iovs_len; i++) {
+        for (let i = 0; i < iovs_len && pendingPos < pending.length; i++) {
           const ptr = view.getUint32(iovs_ptr + i * 8, true);
           const len = view.getUint32(iovs_ptr + i * 8 + 4, true);
-
-          for (let j = 0; j < len; j++) {
-            if (Atomics.load(lock, 0) === 0) {
-              Atomics.wait(lock, 0, 0);
-            }
-
-            const charCode = lock[1];
-            // console.log(`wasi_worker.js: fd_read(fd=${fd}) received byte: ${charCode}`);
-
-            memory[ptr + j] = charCode;
-            totalRead++;
-
-            Atomics.store(lock, 0, 0);
-            Atomics.notify(lock, 0, 1);
-
-            view.setUint32(nread_ptr, totalRead, true);
-            return WASI_ESUCCESS;
-          }
+          const n = Math.min(len, pending.length - pendingPos);
+          memory.set(pending.subarray(pendingPos, pendingPos + n), ptr);
+          pendingPos += n;
+          totalRead += n;
         }
 
-        view.setUint32(nread_ptr, totalRead, true);
+        view.setUint32(nread_ptr, totalRead, true); // 0 = EOF
         return WASI_ESUCCESS;
       },
 
@@ -185,7 +210,7 @@ self.onmessage = async (e) => {
           if (type === 1) { // fd_read
             const sub_fd = view.getUint32(sub_ptr + 16, true);
             if (sub_fd === 0) {
-              const available = Atomics.load(lock, 0) === 1;
+              const available = pendingPos < pending.length || stdinEof;
               view.setBigUint64(event_ptr + 16, available ? 1n : 0n, true);
               view.setUint16(event_ptr + 24, 0, true);
               eventsWritten++;
@@ -235,10 +260,7 @@ self.onmessage = async (e) => {
       args_get: (argv_ptr, argv_buf_ptr) => WASI_ESUCCESS,
 
       proc_exit: (code) => {
-        console.log(`wasi_worker.js: proc_exit called with code ${code}`);
-        self.postMessage({ type: 'exit', code });
-        // Instead of throwing, we let it trap naturally if unreachable is hit, 
-        // or we throw a special string that we ignore in our catch.
+        finish(code);
         throw "WASI_EXIT";
       },
 
@@ -290,15 +312,12 @@ self.onmessage = async (e) => {
   };
 
   try {
-    console.log(`wasi_worker.js: Fetching WASM from ${wasmUrl}...`);
     const response = await fetch(wasmUrl);
+    if (!response.ok) throw new Error(`No se pudo descargar ${wasmUrl} (${response.status})`);
     const bytes = await response.arrayBuffer();
-
-    console.log(`wasi_worker.js: Instantiating WASM...`);
     const { instance: wasmInstance } = await WebAssembly.instantiate(bytes, imports);
     instance = wasmInstance;
 
-    console.log(`wasi_worker.js: Invoking _start...`);
     if (instance.exports._start) {
       instance.exports._start();
     } else if (instance.exports.main) {
@@ -306,9 +325,12 @@ self.onmessage = async (e) => {
     } else {
       throw new Error("No _start or main function found in WASM module.");
     }
+    // wasi-libc solo llama a proc_exit si main devuelve != 0: aquí terminó con 0.
+    finish(0);
   } catch (err) {
     if (err === "WASI_EXIT") return;
-    console.error(`wasi_worker.js error:`, err);
-    self.postMessage({ type: 'output', data: `\nError: ${err.message || err}\n` });
+    console.error("wasi_worker.js error:", err);
+    outBuffer += `\n\x1b[31mError: ${err.message || err}\x1b[0m\n`;
+    finish(1);
   }
 };
