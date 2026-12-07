@@ -10,6 +10,16 @@ npm create astro@latest -- --template minimal
 
 > 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
 
+## 🪟 WindowsDiagnosis (lanzador PowerShell)
+
+El sitio sirve en `/win` un lanzador de [WindowsDiagnosis](https://github.com/xeland314/WindowsDiagnosis) (archivo `public/win`). En Windows, desde PowerShell:
+
+```powershell
+irm xeland314.github.io/win | iex
+```
+
+Abre un menú para elegir entre diagnóstico del equipo, auditoría de autoarranque, evidencia LOPDP o compatibilidad con Windows 11. `public/win` solo carga `Iniciar.ps1` desde el repo de WindowsDiagnosis: los cambios del menú se hacen allí, no aquí.
+
 ## 🚀 Project Structure
 
 Inside of your Astro project, you'll see the following folders and files:
