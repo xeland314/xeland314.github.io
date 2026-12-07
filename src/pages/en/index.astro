@@ -1,18 +1,14 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import BentoHero from "../../components/bentos/BentoHero.astro";
-import BentoProjectsHeader from "../../components/bentos/BentoProjectsHeader.astro";
-import BentoMeHeader from "../../components/bentos/BentoMeHeader.astro";
 import BentoProfile from "../../components/bentos/BentoProfile.astro";
 import BentoLanguages from "../../components/bentos/BentoLanguages.astro";
 import BentoEducation from "../../components/bentos/BentoEducation.astro";
 import BentoExperience from "../../components/bentos/BentoExperience.astro";
-import BentoVideos from "../../components/bentos/BentoVideos.astro";
 import BentoAnimations from "../../components/bentos/BentoAnimations.astro";
 import BentoCertificates from "../../components/bentos/BentoCertificates.astro";
 import BentoProjects from "../../components/bentos/BentoProjects.astro";
 import BentoTechStack from "../../components/bentos/BentoTechStack.astro";
-import BentoPostGallery from "../../components/bentos/BentoPostGallery.astro";
 import BentoServices from "../../components/bentos/BentoServices.astro";
 import BentoDevTools from "../../components/bentos/BentoDevTools.astro";
 import BentoCaseStudy from "../../components/bentos/BentoCaseStudy.astro";
@@ -30,7 +26,7 @@ const featuredProjects = projects
   .filter((p) => p.lang === lang && p.isFeatured)
   .slice(0, 6);
 
-const recentPosts = getPosts(lang, { recent: true, limit: 6 });
+const recentPosts = getPosts(lang, { recent: true, limit: 8 });
 
 const siteTitle =
   "Christopher Villamarín - Automation & Applied AI Developer | Backend | Python & Go";
@@ -77,92 +73,51 @@ const siteImage = "https://xeland314.github.io/images/preview-en.jpg";
       {/* 1.5 Novedad de temporada: calendario de adviento (visible 15 nov - 6 ene) */}
       <BentoAdvent lang={lang} />
 
-      {/* 2. Lo más leído (tipos de commit) y publicaciones recientes */}
-      <section aria-label="Lo más leído y publicaciones recientes" id="blog" class="space-y-4">
-        <BentoMostRead lang={lang} />
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
-          <div class="xl:col-span-4">
-            <BentoBlog lang={lang} />
-          </div>
-          <div class="xl:col-span-8">
-            <BentoPostGallery posts={recentPosts} lang={lang} />
-          </div>
+      {/* 2. Lo más leído + publicaciones recientes, junto al blog */}
+      <section aria-label="Most read, recent posts and blog" id="blog" class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <div class="xl:col-span-8">
+          <BentoMostRead lang={lang} posts={recentPosts} />
+        </div>
+        <div class="xl:col-span-4">
+          <BentoBlog lang={lang} />
         </div>
       </section>
 
-      {/* 3. Proyectos destacados */}
-      <section aria-label="Profile and featured projects" id="projects">
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
-          <div class="col-span-1 xl:col-span-4">
-            <BentoProjectsHeader lang={lang} />
-          </div>
-          <div class="col-span-1 xl:col-span-8">
-            <BentoProjects projects={featuredProjects} lang={lang} />
-          </div>
-        </div>
-      </section>
-
-      {/* 2.5 Featured case study (social proof + service pitch) */}
-      <section aria-label="Featured case study">
+      {/* 3. Proyectos destacados + caso de estudio */}
+      <section aria-label="Featured projects and case study" id="projects" class="space-y-4">
+        <BentoProjects projects={featuredProjects} lang={lang} />
         <BentoCaseStudy lang={lang} />
       </section>
 
-      {/* 5. Perfil, stack, educación y experiencia */}
+      {/* 4. Perfil, stack, educación y experiencia */}
       <section
         aria-label="Technical expertise, education and experience"
         id="about"
         class="grid grid-cols-1 xl:grid-cols-12 gap-4"
       >
-        <div class="xl:col-span-4 grid gap-4">
-          <div class="flex flex-col gap-4">
-            <BentoMeHeader lang={lang} />
-            <BentoLanguages lang={lang} />
-          </div>
-        </div>
-
         <div class="xl:col-span-8">
           <BentoProfile lang={lang} />
         </div>
-
-        <!-- Tech Stack: Una franja horizontal que destaca -->
-        <div class="xl:col-span-12 grid gap-4 lg:grid-cols-12">
-          <div class="lg:col-span-8">
-            <BentoTechStack lang={lang} />
-          </div>
-          <div class="lg:col-span-4">
-            <BentoCertificates lang={lang} />
-          </div>
+        <div class="xl:col-span-4 flex flex-col gap-4">
+          <BentoLanguages lang={lang} />
+          <BentoCertificates lang={lang} />
         </div>
-
-        {/* Experience Row */}
-        <div class="xl:col-span-12 grid gap-4 xl:grid-cols-2">
+        <div class="xl:col-span-12">
+          <BentoTechStack lang={lang} />
+        </div>
+        <div class="xl:col-span-12 grid grid-cols-1 gap-4 xl:grid-cols-2">
           <BentoEducation lang={lang} />
           <BentoExperience lang={lang} />
         </div>
       </section>
 
-      {/* 6. Animaciones y Dev Tools (antes del footer) */}
-      <section
-        aria-label="Animations, demonstrations and developer tools"
-      >
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pb-4">
-          <div class="lg:col-span-4">
-            <div
-              class="h-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-3xl overflow-hidden"
-            >
-              <BentoVideos lang={lang} />
-            </div>
-          </div>
-          <div class="lg:col-span-8">
-            <BentoDevTools lang={lang} />
-          </div>
-        </div>
-        <div class="lg:col-span-12">
-          <BentoAnimations lang={lang} />
-        </div>
-    </section>
+      {/* 5. Mini apps y animaciones */}
+      <section aria-label="Animations and mini apps" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <BentoDevTools lang={lang} />
+        <BentoAnimations lang={lang} />
+      </section>
 
-      {/* 7. Contacto y Servicios */}
+      {/* 6. Contacto y Servicios */}
       <section aria-label="Contact and services" id="contact">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-7">
@@ -178,7 +133,7 @@ const siteImage = "https://xeland314.github.io/images/preview-en.jpg";
         </div>
       </section>
 
-      {/* 8. Footer */}
+      {/* 7. Footer */}
       <Footer rounded />
     </div>
   </main>

@@ -1,4 +1,6 @@
 ---
+import BentoInternalHeader from "./BentoInternalHeader.astro";
+
 interface Props {
   lang: string;
 }
@@ -8,6 +10,7 @@ const { lang } = Astro.props;
 const labels = {
   es: {
     heading: "Sobre mí",
+    subtitle: "Perfil",
     description: [
       "Soy desarrollador autodidacta de automatización, IA aplicada y backend, de Quito, Ecuador. Trabajo sobre todo con Go y Python, y me enfoco en sistemas que corren solos y de forma confiable.",
       "Automatización y operaciones: respaldos consistentes, monitoreo de discos y servicios, alertas y despliegues repetibles.",
@@ -18,6 +21,7 @@ const labels = {
   },
   en: {
     heading: "About me",
+    subtitle: "Profile",
     description: [
       "I am a self-taught automation, applied AI and backend developer from Quito, Ecuador. I work mostly with Go and Python, focused on systems that run on their own, reliably.",
       "Automation & operations: consistent backups, disk and service monitoring, alerts and repeatable deployments.",
@@ -33,8 +37,9 @@ const T = labels[lang as keyof typeof labels];
 
 <section
   aria-labelledby="profile-heading"
-  class="h-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-3xl p-6 flex flex-col gap-6"
+  class="h-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-3xl p-6 flex flex-col"
 >
+  <BentoInternalHeader title={T.heading} subtitle={T.subtitle} lang={lang} id="profile-heading" />
   <div class="space-y-3">
     {
       T.description.map((paragraph) => (
@@ -44,5 +49,4 @@ const T = labels[lang as keyof typeof labels];
       ))
     }
   </div>
-
 </section>

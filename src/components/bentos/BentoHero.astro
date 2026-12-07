@@ -518,6 +518,12 @@ const T = texts[lang];
     }
     if (phrases.length === 0) return;
 
+    // Se reutiliza el mismo nodo de texto: con textContent cada letra crea un nodo
+    // nuevo y Chrome lo cuenta como un LCP nuevo (el LCP móvil se iba a 8 s).
+    // Al vaciarse se deja un espacio de ancho cero para que el nodo siga vivo.
+    const text = el.firstChild instanceof Text ? el.firstChild : el.appendChild(document.createTextNode(""));
+    el.replaceChildren(text);
+
     let phraseIndex = 0;
     let charIndex = phrases[0].length;
     let deleting = false;
@@ -525,7 +531,7 @@ const T = texts[lang];
     const tick = () => {
       const current = phrases[phraseIndex];
       charIndex += deleting ? -1 : 1;
-      el!.textContent = current.slice(0, charIndex);
+      text.data = current.slice(0, charIndex) || "\u200b";
 
       let delay = deleting ? DELETE_MS : TYPE_MS;
 

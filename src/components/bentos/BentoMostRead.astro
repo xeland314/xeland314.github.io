@@ -1,12 +1,13 @@
 ---
-import { Image } from "astro:assets";
 import BentoInternalHeader from "./BentoInternalHeader.astro";
 import { posts } from "../../data/content";
+import { postThumb, POST_THUMB_SIZE } from "../../utils/postThumb";
 
 interface Props {
   lang?: "es" | "en";
+  posts?: any[]; // publicaciones recientes
 }
-const { lang = "es" } = Astro.props;
+const { lang = "es", posts: recent = [] } = Astro.props;
 
 // Lo más citado/consultado: guías de tipos de commit (Bing/Copilot y Google las traen como respuesta).
 const T = {
@@ -18,6 +19,7 @@ const T = {
     anatomy: "Anatomía de un commit",
     anatomyDesc: "Cada parte de un mensaje de commit convencional, explicada.",
     read: "Leer guía",
+    recent: "Publicaciones recientes",
     explore: "Explorar",
     links: [
       ["Galería de posts", "/es/posts/"],
@@ -35,6 +37,7 @@ const T = {
     anatomy: "Anatomy of a commit",
     anatomyDesc: "Every part of a conventional commit message, explained.",
     read: "Read guide",
+    recent: "Recent posts",
     explore: "Explore",
     links: [
       ["Posts gallery", "/en/posts/"],
@@ -53,28 +56,37 @@ const cards = [
   { post: cheat, title: T.cheat, desc: T.cheatDesc, main: true },
   { post: anatomy, title: T.anatomy, desc: T.anatomyDesc, main: false },
 ].filter((c) => c.post);
+// Recientes sin repetir las guías destacadas.
+const recentPosts = recent.filter((p) => p !== cheat && p !== anatomy).slice(0, 6);
 ---
 
 <section
   aria-labelledby="most-read-heading"
   class="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-3xl p-6"
 >
-  <BentoInternalHeader title={T.header} subtitle={T.subtitle} id="most-read-heading" />
+  <BentoInternalHeader
+    title={T.header}
+    subtitle={T.subtitle}
+    href={`/${lang}/posts/`}
+    lang={lang}
+    id="most-read-heading"
+  />
 
-  <div class="grid gap-4 md:grid-cols-2">
+  <div class="grid gap-3">
     {
       cards.map(({ post, title, desc, main }) => (
         <a
           href={post!.url.endsWith("/") ? post!.url : `${post!.url}/`}
-          class={`group flex gap-4 items-center bg-white dark:bg-gray-800/30 border rounded-2xl p-4 hover:border-blue-500/60 transition-colors ${main ? "border-blue-500/40 md:col-span-1" : "border-gray-200 dark:border-gray-700/50"}`}
+          class={`group flex gap-4 items-center bg-white dark:bg-gray-800/30 border rounded-2xl p-4 hover:border-blue-500/60 transition-colors ${main ? "border-blue-500/40" : "border-gray-200 dark:border-gray-700/50"}`}
         >
-          <Image
-            src={post!.image}
+          <img
+            src={postThumb(post!.image)}
             alt=""
-            width="160"
-            height="160"
-            class="w-28 h-28 sm:w-32 sm:h-32 rounded-xl object-cover shrink-0"
+            width={POST_THUMB_SIZE}
+            height={POST_THUMB_SIZE}
+            class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover shrink-0"
             loading="eager"
+            decoding="async"
           />
           <div class="min-w-0">
             <h4 class="text-lg font-bold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
@@ -87,6 +99,40 @@ const cards = [
       ))
     }
   </div>
+
+  {
+    recentPosts.length > 0 && (
+      <>
+        <h4 class="mt-6 mb-3 text-xs font-black uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+          {T.recent}
+        </h4>
+        <ul role="list" aria-label={T.recent} class="grid grid-cols-3 sm:grid-cols-6 gap-3">
+          {recentPosts.map((post) => (
+            <li>
+              <a
+                href={post.url}
+                aria-label={post.title}
+                title={post.title}
+                class="group block aspect-square overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700/50 bg-gray-200 dark:bg-gray-800 hover:border-blue-500/60 transition-colors"
+              >
+                {post.image && (
+                  <img
+                    src={postThumb(post.image)}
+                    alt=""
+                    width={POST_THUMB_SIZE}
+                    height={POST_THUMB_SIZE}
+                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
 
   <nav aria-label={T.explore} class="mt-5 flex flex-wrap items-center gap-2">
     <span class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mr-1">{T.explore}:</span>
