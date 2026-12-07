@@ -8,7 +8,7 @@ export const projectData = [
       "Mi escritorio de Linux convertido en una habitación pixel-art: cada objeto abre algo y todo se maneja con el teclado.",
     githubLink: "https://github.com/xeland314/pixel-desk",
     tags: ["Go", "three.js", "WebKitGTK", "Linux", "X11", "LXQt", "Pixel-art"],
-    image: "/images/pixel-desk_cover.jpg",
+    image: "/images/optimized/projects/pixel-desk/card.avif",
     isFeatured: false,
   },
   {
@@ -20,7 +20,7 @@ export const projectData = [
       "Inventario de equipos y piezas que lee QR y códigos de barras con un lector USB especializado, en un solo binario de Go.",
     githubLink: "https://github.com/xeland314/inventario",
     tags: ["Go", "Astro", "React", "SQLite", "QR", "Código de barras", "WebSocket"],
-    image: "/images/inventario_cover.jpg",
+    image: "/images/optimized/projects/inventario/card.avif",
     isFeatured: true,
   },
   {
@@ -32,7 +32,7 @@ export const projectData = [
       "Reportes HTML de diagnóstico, seguridad y cumplimiento para Windows con scripts de PowerShell sin instalar nada.",
     githubLink: "https://github.com/xeland314/WindowsDiagnosis",
     tags: ["PowerShell", "Windows", "Seguridad", "Auditoría", "LOPDP"],
-    image: "/images/windowsdiagnosis_cover.jpg",
+    image: "/images/optimized/projects/windows-diagnosis/card.avif",
     isFeatured: true,
   },
   {
@@ -71,7 +71,7 @@ export const projectData = [
     githubLink: "https://github.com/xeland314/chat_analyzer_ui",
     demoLink: "https://xeland314.github.io/chat_analyzer_ui/",
     tags: ["WhatsApp", "Dart", "Flutter", "Rust", "Multiplataforma"],
-    image: "/assets/chat_analyzer_logo_app.jpg",
+    image: "/images/optimized/projects/chat-analyzer/card.avif",
     isFeatured: true,
   },
   {
@@ -219,7 +219,7 @@ export const projectData = [
       "Rastrea y optimiza tu rendimiento en redes con análisis estratégico impulsado por IA, todo en un dashboard unificado.",
     githubLink: "https://github.com/xeland314/post_metrics",
     tags: ["Go", "React", "SQLite", "IA", "Gemini", "TailwindCSS", "Cyberpunk"],
-    image: "/images/post_metrics_showcase.png",
+    image: "/images/optimized/projects/post-metrics/card.avif",
     isFeatured: false,
   },
   {
@@ -231,7 +231,7 @@ export const projectData = [
       "Muestra presentaciones Markdown con rendimiento máximo y estética profesional, sin dependencias pesadas.",
     githubLink: "https://github.com/xeland314/slides.c",
     tags: ["C", "X11", "Cairo", "Pango", "Markdown", "High-Performance"],
-    image: "/images/preview_rose.png",
+    image: "/images/optimized/projects/slides-c/card.avif",
   },
   {
     title: "Explorador Visual de Distribuciones Estadísticas",
@@ -242,7 +242,7 @@ export const projectData = [
       "Visualiza 13 modelos de probabilidad con gráficas dinámicas y fórmulas LaTeX, ideal para estudiantes e investigadores.",
     githubLink: "https://github.com/xeland314/statlens",
     tags: ["Python", "PySide6", "Matplotlib", "LaTeX", "Estadística"],
-    image: "/images/statlens.jpg",
+    image: "/images/optimized/projects/statlens/card.avif",
   },
   {
     title: "Visualizador de Información del Sistema en WebAssembly",
@@ -253,7 +253,7 @@ export const projectData = [
       "Muestra datos de tu sistema en el navegador o Linux con el mismo binario, sin instalación ni configuración.",
     githubLink: "https://github.com/xeland314/zigfetch",
     tags: ["Zig", "WASM", "WASI", "WebAssembly", "Low-Level"],
-    image: "/images/zigfetch_screen1.jpg",
+    image: "/images/optimized/projects/zigfetch/card.avif",
     isVisible: false,
   },
   {
@@ -300,7 +300,7 @@ export const projectData = [
     githubLink: "https://github.com/xeland314/catsplash",
     demoLink: "https://xeland314.github.io/catsplash-docs/",
     tags: ["Go", "SQLite", "iptables", "Linux", "Networking", "LOPDP", "Testing"],
-    image: "/images/catsplash/admin_panel.jpg",
+    image: "/images/optimized/projects/catsplash/card.avif",
     isFeatured: true,
   },
   {
