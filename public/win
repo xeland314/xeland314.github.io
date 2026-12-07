@@ -1,0 +1,4 @@
+# WindowsDiagnosis - lanzador. Uso: irm xeland314.github.io/win | iex
+# Codigo: https://github.com/xeland314/WindowsDiagnosis
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
+& ([scriptblock]::Create((Invoke-RestMethod -UseBasicParsing https://raw.githubusercontent.com/xeland314/WindowsDiagnosis/main/Iniciar.ps1))) @args
