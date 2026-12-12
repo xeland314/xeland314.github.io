@@ -24,7 +24,7 @@ export const WatermarkSettings: React.FC<Props> = ({
   <div className="pt-4 border-t border-gray-200 dark:border-gray-700 space-y-3">
     <label
       htmlFor="watermark-footer"
-      className="block font-bold text-xs uppercase text-gray-400"
+      className="block font-bold text-xs uppercase text-gray-500 dark:text-gray-400"
     >
       Marca de Agua
     </label>

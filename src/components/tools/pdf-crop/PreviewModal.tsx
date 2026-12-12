@@ -303,12 +303,12 @@ export default function PreviewModal({ pdfBytes, pageIndex, pageCount, thumbnail
             {onDelete && (
               confirmDelete ? (
                 <span className="flex items-center gap-2 text-xs font-semibold">
-                  <span className="text-red-600">¿Eliminar pág. {pageIndex+1}?</span>
+                  <span className="text-red-600 dark:text-red-300">¿Eliminar pág. {pageIndex+1}?</span>
                   <button onClick={() => { setConfirmDelete(false); onDelete(pageIndex); }} className="px-3 py-1.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold">Sí</button>
                   <button onClick={() => setConfirmDelete(false)} className="px-3 py-1.5 rounded-full bg-gray-100 dark:bg-gray-800 border text-gray-700 dark:text-gray-200">No</button>
                 </span>
               ) : (
-                <button onClick={() => setConfirmDelete(true)} className="px-3.5 py-1.5 rounded-full border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold flex items-center gap-1.5">🗑 Eliminar</button>
+                <button onClick={() => setConfirmDelete(true)} className="px-3.5 py-1.5 rounded-full border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold flex items-center gap-1.5 dark:border-red-900 dark:bg-red-950/40 dark:hover:bg-red-950/70 dark:text-red-300">🗑 Eliminar</button>
               )
             )}
           </div>

@@ -117,7 +117,7 @@ export default function BgRemover() {
 
   const onDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
-    dropRef.current?.classList.remove("border-emerald-500", "bg-emerald-50");
+    dropRef.current?.classList.remove("border-emerald-500", "bg-emerald-500/10");
     const files = e.dataTransfer.files;
     if (files?.length) handleFiles(files);
   }, [handleFiles]);
@@ -159,8 +159,8 @@ export default function BgRemover() {
       <div
         ref={dropRef}
         onClick={() => fileRef.current?.click()}
-        onDragOver={e => { e.preventDefault(); dropRef.current?.classList.add("border-emerald-500", "bg-emerald-50"); }}
-        onDragLeave={() => dropRef.current?.classList.remove("border-emerald-500", "bg-emerald-50")}
+        onDragOver={e => { e.preventDefault(); dropRef.current?.classList.add("border-emerald-500", "bg-emerald-500/10"); }}
+        onDragLeave={() => dropRef.current?.classList.remove("border-emerald-500", "bg-emerald-500/10")}
         onDrop={onDrop}
         className="group border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-2xl p-8 sm:p-10 text-center hover:border-emerald-500/50 hover:bg-emerald-500/[0.03] transition-all cursor-pointer"
       >
@@ -193,16 +193,16 @@ export default function BgRemover() {
           )}
 
           {/* controles */}
-          <div className="p-4 sm:p-5 bg-violet-50/60 dark:bg-violet-950/20 border border-violet-200 rounded-2xl space-y-4">
+          <div className="p-4 sm:p-5 bg-violet-50/60 dark:bg-violet-950/20 border border-violet-200 rounded-2xl space-y-4 dark:border-violet-900">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold tracking-widest uppercase text-violet-800">Fondo a remover — sin re-escalar</h3>
-              <span className="text-[11px] font-mono text-violet-700/70">{active ? `${active.width}×${active.height} · ${active.sizeKB} KB · PNG 1:1` : ""}</span>
+              <h3 className="text-xs font-bold tracking-widest uppercase text-violet-800 dark:text-violet-300">Fondo a remover — sin re-escalar</h3>
+              <span className="text-[11px] font-mono text-violet-700/70 dark:text-violet-300">{active ? `${active.width}×${active.height} · ${active.sizeKB} KB · PNG 1:1` : ""}</span>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               <label className="space-y-1">
                 <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">Modo</span>
-                <select value={mode} onChange={e => setMode(e.target.value as BgMode)} className="w-full rounded-xl border bg-white dark:bg-gray-900 px-3 py-2.5 text-sm">
+                <select value={mode} onChange={e => setMode(e.target.value as BgMode)} className="w-full rounded-xl border bg-white dark:bg-gray-900 px-3 py-2.5 text-sm dark:border-gray-600">
                   <option value="white">Blanco puro</option>
                   <option value="checker">Blanco + cuadriculado gris</option>
                   <option value="custom">Color personalizado</option>
@@ -210,14 +210,14 @@ export default function BgRemover() {
               </label>
               <label className="space-y-1">
                 <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">Método</span>
-                <select value={method} onChange={e => setMethod(e.target.value as BgMethod)} className="w-full rounded-xl border bg-white dark:bg-gray-900 px-3 py-2.5 text-sm">
+                <select value={method} onChange={e => setMethod(e.target.value as BgMethod)} className="w-full rounded-xl border bg-white dark:bg-gray-900 px-3 py-2.5 text-sm dark:border-gray-600">
                   <option value="flood">Solo bordes conectados (recomendado)</option>
                   <option value="global">Todo el lienzo</option>
                 </select>
               </label>
               <label className="space-y-1">
                 <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">Pluma / feather</span>
-                <select value={feather} onChange={e => setFeather(Number(e.target.value))} className="w-full rounded-xl border bg-white dark:bg-gray-900 px-3 py-2.5 text-sm">
+                <select value={feather} onChange={e => setFeather(Number(e.target.value))} className="w-full rounded-xl border bg-white dark:bg-gray-900 px-3 py-2.5 text-sm dark:border-gray-600">
                   <option value={0}>0 — borde nítido</option>
                   <option value={1}>1 — suave</option>
                   <option value={2}>2 — más suave</option>
@@ -228,28 +228,28 @@ export default function BgRemover() {
             {mode === "custom" && (
               <div className="flex items-center gap-3">
                 <input type="color" value={customHex} onChange={e => setCustomHex(e.target.value)} className="w-10 h-10 rounded-lg border p-1 bg-white" />
-                <input value={customHex} onChange={e => setCustomHex(e.target.value)} placeholder="#00ff00" className="flex-1 rounded-xl border bg-white dark:bg-gray-900 px-3 py-2 text-sm font-mono" />
+                <input value={customHex} onChange={e => setCustomHex(e.target.value)} placeholder="#00ff00" className="flex-1 rounded-xl border bg-white dark:bg-gray-900 px-3 py-2 text-sm font-mono dark:border-gray-600" />
               </div>
             )}
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">Tolerancia {tolerance}</span>
-                <span className="text-[11px] text-gray-500">0 = solo idéntico · 60 = muy permisivo</span>
+                <span className="text-[11px] text-gray-500 dark:text-gray-400">0 = solo idéntico · 60 = muy permisivo</span>
               </div>
               <input type="range" min={0} max={60} value={tolerance} onChange={e => setTolerance(Number(e.target.value))} className="w-full accent-violet-600" />
             </div>
 
             <div className="flex flex-wrap gap-3 items-center">
               <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
-                <input type="checkbox" checked={trim} onChange={e => setTrim(e.target.checked)} className="rounded text-violet-600" />
+                <input type="checkbox" checked={trim} onChange={e => setTrim(e.target.checked)} className="rounded text-violet-600 dark:text-violet-300" />
                 Recortar bordes transparentes (trim)
               </label>
               <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
-                <input type="checkbox" checked={showCompare} onChange={e => setShowCompare(e.target.checked)} className="rounded text-violet-600" />
+                <input type="checkbox" checked={showCompare} onChange={e => setShowCompare(e.target.checked)} className="rounded text-violet-600 dark:text-violet-300" />
                 Comparar con deslizador
               </label>
-              <span className="text-[11px] text-gray-500 ml-auto">Procesado en canvas a resolución nativa — descarga PNG con alfa</span>
+              <span className="text-[11px] text-gray-500 dark:text-gray-400 ml-auto">Procesado en canvas a resolución nativa — descarga PNG con alfa</span>
             </div>
           </div>
 
@@ -257,10 +257,10 @@ export default function BgRemover() {
           {active && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold tracking-widest uppercase text-gray-500">{active.name} · {active.width}×{active.height}</h3>
+                <h3 className="text-xs font-bold tracking-widest uppercase text-gray-500 dark:text-gray-400">{active.name} · {active.width}×{active.height}</h3>
                 <div className="flex gap-2">
                   <button onClick={() => downloadOne(active)} disabled={!active.resultUrl || isProcessing} className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-40 text-white text-xs font-bold">⬇ Descargar PNG</button>
-                  <button onClick={clearAll} className="px-4 py-2 rounded-xl border bg-white dark:bg-gray-800 text-xs font-semibold">Limpiar</button>
+                  <button onClick={clearAll} className="px-4 py-2 rounded-xl border bg-white dark:bg-gray-800 text-xs font-semibold dark:border-gray-600">Limpiar</button>
                 </div>
               </div>
 
@@ -282,17 +282,17 @@ export default function BgRemover() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="rounded-2xl overflow-hidden border bg-white dark:bg-gray-900 p-2">
-                    <p className="text-[11px] font-bold tracking-widest uppercase text-gray-500 mb-2">Original · {active.width}×{active.height}</p>
+                  <div className="rounded-2xl overflow-hidden border bg-white dark:bg-gray-900 p-2 dark:border-gray-600">
+                    <p className="text-[11px] font-bold tracking-widest uppercase text-gray-500 dark:text-gray-400 mb-2">Original · {active.width}×{active.height}</p>
                     <img src={active.srcUrl} alt="original" className="w-full h-auto rounded-xl" />
                   </div>
-                  <div className="rounded-2xl overflow-hidden border p-2 bg-[repeating-conic-gradient(#e5e7eb_0%_25%,#f9fafb_0%_50%)_50%_/_20px_20px]">
-                    <p className="text-[11px] font-bold tracking-widest uppercase text-violet-700 mb-2">Sin fondo · PNG alfa · {active.resultCanvas ? `${active.resultCanvas.width}×${active.resultCanvas.height}` : ""}</p>
+                  <div className="rounded-2xl overflow-hidden border p-2 bg-[repeating-conic-gradient(#e5e7eb_0%_25%,#f9fafb_0%_50%)_50%_/_20px_20px] dark:bg-[repeating-conic-gradient(#1f2937_0%_25%,#111827_0%_50%)_50%_/_20px_20px]">
+                    <p className="text-[11px] font-bold tracking-widest uppercase text-violet-700 mb-2 dark:text-violet-300">Sin fondo · PNG alfa · {active.resultCanvas ? `${active.resultCanvas.width}×${active.resultCanvas.height}` : ""}</p>
                     <img src={active.resultUrl} alt="sin fondo" className="w-full h-auto rounded-xl" />
                   </div>
                 </div>
               )}
-              <p className="text-[11px] text-gray-500">Resolución preservada 1:1 — el canvas de salida tiene las mismas dimensiones que el original{trim ? " (o recortado si activaste trim)" : ""}. Fondo eliminado a píxel sin re-escalar ni comprimir.</p>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400">Resolución preservada 1:1 — el canvas de salida tiene las mismas dimensiones que el original{trim ? " (o recortado si activaste trim)" : ""}. Fondo eliminado a píxel sin re-escalar ni comprimir.</p>
             </div>
           )}
         </div>

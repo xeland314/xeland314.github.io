@@ -40,7 +40,7 @@ export default function CodeBlockReact({
     en: { copy: "Copy", copied: "Copied!" },
   }[lang];
 
-  const theme = isDark ? themes.jettwaveDark : themes.github;
+  const theme = isDark ? themes.jettwaveDark : themes.vsLight;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(code);

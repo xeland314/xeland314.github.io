@@ -273,7 +273,7 @@ const PageCard = memo(({ pageIndex, thumbnailSrc, rect, quad = null, rotation = 
           </div>
         </div>
         <div className="flex items-center justify-between gap-2">
-          <label className={`flex items-center gap-2 text-xs sm:text-[11px] font-semibold cursor-pointer select-none px-3 py-2 sm:px-2 sm:py-1 rounded-full border min-h-[40px] sm:min-h-0 touch-manipulation ${isSelected ? "bg-emerald-50 border-emerald-500 text-emerald-700" : "bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-gray-600"}`}>
+          <label className={`flex items-center gap-2 text-xs sm:text-[11px] font-semibold cursor-pointer select-none px-3 py-2 sm:px-2 sm:py-1 rounded-full border min-h-[40px] sm:min-h-0 touch-manipulation ${isSelected ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-700 dark:text-emerald-300" : "bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300"}`}>
             <input type="checkbox" checked={isSelected} onChange={(e)=>{ e.stopPropagation(); onSelect(pageIndex); }} onClick={e=>e.stopPropagation()} className="rounded text-emerald-600 w-4 h-4 sm:w-3 sm:h-3" />
             Seleccionar
           </label>

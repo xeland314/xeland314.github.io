@@ -21,12 +21,12 @@ const siteImage = "https://xeland314.github.io/assets/images/logo_v3.png";
   image={siteImage}
   canonical={siteUrl}
 >
-  <main class="min-h-screen bg-[#060a0f] text-gray-200 py-12 px-4 sm:px-8">
+  <main class="min-h-screen bg-gray-50 dark:bg-[#060a0f] text-gray-800 dark:text-gray-200 py-12 px-4 sm:px-8">
     <div class="max-w-6xl mx-auto">
       <header class="mb-14">
         <a
           href="/"
-          class="text-blue-400 hover:underline mb-6 inline-flex items-center gap-2 font-bold transition-all hover:-translate-x-1"
+          class="text-blue-600 dark:text-blue-400 hover:underline mb-6 inline-flex items-center gap-2 font-bold transition-all hover:-translate-x-1"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -44,19 +44,19 @@ const siteImage = "https://xeland314.github.io/assets/images/logo_v3.png";
           Volver al inicio
         </a>
         <h1
-          class="text-4xl md:text-6xl font-black text-white mb-6 tracking-tighter"
+          class="text-4xl md:text-6xl font-black text-gray-900 dark:text-white mb-6 tracking-tighter"
         >
           Mini{" "}
           <span
-            class="text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-400 to-pink-400"
+            class="text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-600 to-pink-600 dark:from-fuchsia-400 dark:to-pink-400"
             >Apps</span
           >
         </h1>
-        <p class="text-xl text-gray-400 max-w-3xl leading-relaxed">
+        <p class="text-xl text-gray-600 dark:text-gray-400 max-w-3xl leading-relaxed">
           Herramientas pequeñas que hacen una sola cosa bien:{" "}
-          <span class="text-emerald-400 font-bold">recortar PDFs</span>,{" "}
-          <span class="text-fuchsia-400 font-bold">rotar imágenes</span>,{" "}
-          <span class="text-red-400 font-bold">resolver dominós</span> o generar
+          <span class="text-emerald-700 dark:text-emerald-400 font-bold">recortar PDFs</span>,{" "}
+          <span class="text-fuchsia-700 dark:text-fuchsia-400 font-bold">rotar imágenes</span>,{" "}
+          <span class="text-red-700 dark:text-red-400 font-bold">resolver dominós</span> o generar
           imágenes y videos a partir de código. Sin cuentas, sin instalar nada.
         </p>
       </header>
@@ -69,10 +69,10 @@ const siteImage = "https://xeland314.github.io/assets/images/logo_v3.png";
               aria-label={`${tool.title.es} — ${tool.description.es}`}
               target={tool.external ? "_blank" : undefined}
               rel={tool.external ? "noopener noreferrer" : undefined}
-              class="group relative flex flex-col gap-4 p-6 rounded-3xl border border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06] transition-all duration-300 hover:-translate-y-1 overflow-hidden"
+              class="group relative flex flex-col gap-4 p-6 rounded-3xl border border-gray-200 bg-white shadow-sm hover:border-gray-300 hover:shadow-md dark:border-white/10 dark:bg-white/[0.03] dark:shadow-none dark:hover:border-white/25 dark:hover:bg-white/[0.06] transition-all duration-300 hover:-translate-y-1 overflow-hidden"
             >
               <span
-                class="absolute top-4 right-5 font-mono text-xs text-white/20 font-bold"
+                class="absolute top-4 right-5 font-mono text-xs text-gray-400 dark:text-white/30 font-bold"
                 aria-hidden="true"
               >
                 {String(idx + 1).padStart(2, "0")}
@@ -80,7 +80,7 @@ const siteImage = "https://xeland314.github.io/assets/images/logo_v3.png";
 
               {tool.external && (
                 <span
-                  class="absolute top-4 left-5 text-white/30 group-hover:text-fuchsia-300 transition-colors"
+                  class="absolute top-4 left-5 text-gray-400 dark:text-white/40 group-hover:text-fuchsia-700 dark:group-hover:text-fuchsia-300 transition-colors"
                   aria-label="Enlace externo"
                 >
                   <svg
@@ -124,21 +124,21 @@ const siteImage = "https://xeland314.github.io/assets/images/logo_v3.png";
 
               <div class="flex-1">
                 <h2
-                  class="text-lg font-black text-white group-hover:text-fuchsia-300 transition-colors tracking-tight"
+                  class="text-lg font-black text-gray-900 dark:text-white group-hover:text-fuchsia-700 dark:group-hover:text-fuchsia-300 transition-colors tracking-tight"
                 >
                   {tool.title.es}
                 </h2>
-                <p class="mt-2 text-sm text-gray-400 leading-relaxed">
+                <p class="mt-2 text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
                   {tool.description.es}
                 </p>
               </div>
 
               <div class="flex items-center justify-between">
-                <span class="text-[10px] font-mono font-bold text-white/40 uppercase tracking-wider bg-white/5 border border-white/10 px-2 py-0.5 rounded">
+                <span class="text-[10px] font-mono font-bold text-gray-600 dark:text-white/60 uppercase tracking-wider bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 px-2 py-0.5 rounded">
                   {tool.badge.es}
                 </span>
                 <span
-                  class="text-xs font-bold text-fuchsia-300 opacity-0 group-hover:opacity-100 transition-opacity"
+                  class="text-xs font-bold text-fuchsia-700 dark:text-fuchsia-300 opacity-0 group-hover:opacity-100 transition-opacity"
                 >
                   Abrir app →
                 </span>

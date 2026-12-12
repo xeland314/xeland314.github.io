@@ -9,21 +9,22 @@ export const GEOCODE_PROVIDER_KEY = "map-geocode-provider";
 export const GEOAPIFY_KEY_STORAGE = "geoapify-api-key";
 export const DEFAULT_GEOAPIFY_KEY = "d4d5a2e38d934da287b79d360de83e5d";
 
-export const TILE_PROVIDERS: Record<TileProvider, { url: string; attribution: string; label: string }> = {
+export const TILE_PROVIDERS: Record<TileProvider, { url: string; attribution: string; label: string; maxNativeZoom?: number }> = {
   osm: {
     label: "OpenStreetMap",
     url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   },
   voyager: {
-    label: "Claro (Voyager)",
-    url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-    attribution: "&copy; CARTO & OSM",
+    label: "Calles (Esri)",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    attribution: "Esri, HERE, Garmin, &copy; OpenStreetMap contributors",
   },
   dark: {
-    label: "Oscuro",
-    url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-    attribution: "&copy; CARTO & OSM",
+    label: "Oscuro (Esri)",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    maxNativeZoom: 16,
+    attribution: "Esri, HERE, Garmin, &copy; OpenStreetMap contributors",
   },
   satellite: {
     label: "Satélite",

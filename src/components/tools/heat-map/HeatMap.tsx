@@ -39,18 +39,17 @@ type MapStyle = {
   url: string;
   attribution: string;
   maxZoom: number;
+  maxNativeZoom?: number;
   subdomains?: string | string[];
 };
 
 const MAP_STYLES: MapStyle[] = [
   {
-    id: "voyager",
-    label: "Claro (CARTO)",
-    url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
-    maxZoom: 20,
-    subdomains: ["a", "b", "c", "d"],
+    id: "calles",
+    label: "Claro (Esri)",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    attribution: "Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors",
+    maxZoom: 19,
   },
   {
     id: "osm",
@@ -61,12 +60,11 @@ const MAP_STYLES: MapStyle[] = [
   },
   {
     id: "dark",
-    label: "Oscuro (CARTO)",
-    url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
-    maxZoom: 20,
-    subdomains: ["a", "b", "c", "d"],
+    label: "Oscuro (Esri)",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    attribution: "Tiles &copy; Esri — Source: Esri, HERE, Garmin, OpenStreetMap contributors",
+    maxZoom: 19,
+    maxNativeZoom: 16, // Esri no publica más detalle: se amplía la última tesela
   },
   {
     id: "satelite",
@@ -187,7 +185,9 @@ export default function HeatMap() {
   const [elevBase, setElevBase] = useState<number | null>(null);
   const [elevPoints, setElevPoints] = useState<number[] | null>(null);
   const [elevLoading, setElevLoading] = useState(false);
-  const [styleId, setStyleId] = useState("voyager");
+  const [styleId, setStyleId] = useState(() =>
+    document.documentElement.classList.contains("dark") ? "dark" : "calles",
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [address, setAddress] = useState("Oficinas ICON (p3) / Norio (p4) — arrastra para ajustar");
   const [geoLoading, setGeoLoading] = useState(false);
@@ -386,6 +386,7 @@ export default function HeatMap() {
     tileRef.current = L.tileLayer(style.url, {
       attribution: style.attribution,
       maxZoom: style.maxZoom,
+      maxNativeZoom: style.maxNativeZoom ?? style.maxZoom,
       subdomains: style.subdomains ?? "abc",
     }).addTo(map);
     tileRef.current.bringToBack();
@@ -679,7 +680,7 @@ export default function HeatMap() {
             )}
           </div>
           {geoError && <p className="text-[10px] font-bold text-red-500 mt-1.5">{geoError}</p>}
-          <p className="text-[10px] text-slate-400 mt-2">
+          <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-2">
             📡 {base.lat.toFixed(5)}, {base.lng.toFixed(5)} — también puedes arrastrarla en el mapa.
           </p>
         </section>
@@ -695,7 +696,7 @@ export default function HeatMap() {
               onChange={(e) => setUseDh(e.target.checked)}
               className="accent-emerald-600"
             />
-            Corregir por desnivel {elevLoading && <span className="text-slate-400">(midiendo…)</span>}
+            Corregir por desnivel {elevLoading && <span className="text-slate-500 dark:text-slate-400">(midiendo…)</span>}
           </label>
           <label className="block text-[11px] text-slate-500 dark:text-gray-400 mb-1">
             Altura de la antena base sobre su piso: <b>{altura} m</b>
@@ -709,11 +710,11 @@ export default function HeatMap() {
             className="w-full accent-emerald-600"
           />
           {elevBase !== null && elevPoints && (
-            <p className="text-[10px] text-slate-400 mt-1">
+            <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
               Elevación base: <b>{Math.round(elevBase)} msnm</b> · puntos: {Math.round(Math.min(...elevPoints))}–{Math.round(Math.max(...elevPoints))} msnm
             </p>
           )}
-          <p className="text-[10px] text-slate-400 mt-1">
+          <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
             Elevación vía Open-Meteo. El modelo penaliza puntos con terreno más alto que la base.
           </p>
         </section>
@@ -807,7 +808,7 @@ export default function HeatMap() {
               <p className="text-xl font-black text-slate-900 dark:text-white">{Math.round(model.R80)} m</p>
             </div>
           </div>
-          <p className="text-[10px] text-slate-400 mt-2">
+          <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-2">
             🔵 {model.counts.blue} claros · 🟡 {model.counts.amber} parciales · 🔴 {model.counts.red} sin señal — ajuste logístico sobre {model.samples.length} puntos.
           </p>
         </section>
@@ -825,7 +826,7 @@ export default function HeatMap() {
                 />
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-slate-800 dark:text-gray-200 truncate">
-                    {s.punto.title} <span className="font-mono text-slate-400">· {Math.round(s.dH)} m</span>
+                    {s.punto.title} <span className="font-mono text-slate-500 dark:text-slate-400">· {Math.round(s.dH)} m</span>
                   </p>
                   {s.punto.description && (
                     <p className="text-[10px] text-slate-500 dark:text-gray-400 leading-snug">{s.punto.description}</p>

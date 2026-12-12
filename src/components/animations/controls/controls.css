@@ -54,6 +54,17 @@
   background: transparent;
 }
 
+/* El escenario y los mandos son oscuros siempre (así sale el video). Solo los
+   botones sin relleno necesitan tinta oscura sobre la página clara. */
+html:not(.dark) .ctrl-btn.ghost {
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+html:not(.dark) .ctrl-btn.ghost:hover {
+  border-color: #64748b;
+}
+
 .ctrl-select {
   font-family: var(--anim-font-mono);
   font-size: 11px;

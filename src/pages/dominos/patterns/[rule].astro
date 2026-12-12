@@ -67,41 +67,41 @@ const allRules = [
   canonical={`https://xeland314.github.io/dominos/patterns/${rule.id}`}
 >
   <div 
-    class="min-h-screen py-10 px-5 text-[#33393e] font-mono bg-[#eaf1f3]"
-    style="background-image: linear-gradient(#d3e0e4 1px, transparent 1px), linear-gradient(90deg, #d3e0e4 1px, transparent 1px); background-size: 100% 32px, 32px 100%;"
+    class="min-h-screen py-10 px-5 text-sheet-ink font-mono bg-sheet-bg"
+    style="background-image: linear-gradient(var(--color-sheet-grid) 1px, transparent 1px), linear-gradient(90deg, var(--color-sheet-grid) 1px, transparent 1px); background-size: 100% 32px, 32px 100%;"
   >
-    <div class="max-w-[720px] mx-auto bg-white/55 border border-[#d3e0e4] rounded p-8 sm:p-9 shadow-[0_1px_0_rgba(0,0,0,0.03)]">
-      <a href="/dominos/" class="text-xs text-[#c4392b] hover:underline mb-4 inline-block">← Volver al visualizador</a>
+    <div class="max-w-[720px] mx-auto bg-sheet-card/55 border border-sheet-line rounded p-8 sm:p-9 shadow-[0_1px_0_rgba(0,0,0,0.03)]">
+      <a href="/dominos/" class="text-xs text-sheet-accent hover:underline mb-4 inline-block">← Volver al visualizador</a>
 
-      <p class="text-[11px] tracking-[0.16em] text-[#8b98a3] uppercase mb-1.5">Mini Wiki · Patrones de Examen</p>
-      <h1 class="font-serif font-bold text-[28px] mb-3 text-[#33393e]">{rule.name}</h1>
-      <p class="text-[#6b7680] font-serif text-[15px] leading-relaxed mb-6">
+      <p class="text-[11px] tracking-[0.16em] text-sheet-faint uppercase mb-1.5">Mini Wiki · Patrones de Examen</p>
+      <h1 class="font-serif font-bold text-[28px] mb-3 text-sheet-ink">{rule.name}</h1>
+      <p class="text-sheet-mute font-serif text-[15px] leading-relaxed mb-6">
         {rule.desc}
       </p>
 
-      <div class="bg-[#f8fafb] border border-[#e8edef] rounded-[3px] p-4 mb-6">
-        <p class="text-[11px] text-[#8b98a3] uppercase tracking-wider mb-2">Fórmula</p>
-        <code class="block font-mono text-sm text-[#33393e] bg-white border border-[#d3e0e4] rounded px-3 py-2">{rule.formula}</code>
+      <div class="bg-sheet-soft border border-sheet-line-soft rounded-[3px] p-4 mb-6">
+        <p class="text-[11px] text-sheet-faint uppercase tracking-wider mb-2">Fórmula</p>
+        <code class="block font-mono text-sm text-sheet-ink bg-sheet-card border border-sheet-line rounded px-3 py-2">{rule.formula}</code>
       </div>
 
-      <div class="bg-[#f8fafb] border border-[#e8edef] rounded-[3px] p-4 mb-6">
-        <p class="text-[11px] text-[#8b98a3] uppercase tracking-wider mb-2">Ejemplo</p>
-        <p class="font-mono text-sm text-[#33393e]">{rule.example}</p>
+      <div class="bg-sheet-soft border border-sheet-line-soft rounded-[3px] p-4 mb-6">
+        <p class="text-[11px] text-sheet-faint uppercase tracking-wider mb-2">Ejemplo</p>
+        <p class="font-mono text-sm text-sheet-ink">{rule.example}</p>
       </div>
 
-      <h2 class="text-xs uppercase tracking-wider text-[#8b98a3] mb-3">Ejemplo visual generado</h2>
-      <div class="flex flex-wrap gap-3 bg-[#f8fafb] border border-[#e8edef] p-4 rounded mb-6 items-center justify-center">
+      <h2 class="text-xs uppercase tracking-wider text-sheet-faint mb-3">Ejemplo visual generado</h2>
+      <div class="flex flex-wrap gap-3 bg-sheet-soft border border-sheet-line-soft p-4 rounded mb-6 items-center justify-center">
         {sampleTiles.map((tile, idx) => (
           <div class="flex flex-col items-center gap-1">
             <div set:html={renderTileSVG(tile)} />
-            <span class="text-[10px] text-[#8b98a3] font-mono">{idx + 1}</span>
+            <span class="text-[10px] text-sheet-faint font-mono">{idx + 1}</span>
           </div>
         ))}
       </div>
 
-      <div class="border-t border-[#d3e0e4] pt-4 mb-6">
+      <div class="border-t border-sheet-line pt-4 mb-6">
         <h3 class="font-bold text-sm mb-2">Aplicación en pruebas de aptitud</h3>
-        <p class="text-xs text-[#6b7680] leading-relaxed">
+        <p class="text-xs text-sheet-mute leading-relaxed">
           Este patrón evalúa la capacidad de abstracción visual y cálculo modular base 7.
           Identificar si la regla actúa por separado en cada sección o sobre el conjunto total
           es clave para resolver los reactivos en tiempo límite.
@@ -109,25 +109,25 @@ const allRules = [
       </div>
 
       {(rule.id === "suma-constante" || rule.id === "series-alternadas") && (
-        <div class="bg-[#f8fafb] border border-[#e8edef] rounded-[3px] p-4 mb-6">
-          <p class="text-[11px] text-[#8b98a3] uppercase tracking-wider mb-2">Casos de estudio absorbidos</p>
+        <div class="bg-sheet-soft border border-sheet-line-soft rounded-[3px] p-4 mb-6">
+          <p class="text-[11px] text-sheet-faint uppercase tracking-wider mb-2">Casos de estudio absorbidos</p>
           {rule.id === "suma-constante" && (
-            <div class="text-xs text-[#6b7680] leading-relaxed space-y-2">
-              <p><strong class="text-[#33393e]">Resta Directa:</strong> Usa un delta negativo (ej. <code class="font-mono bg-white border border-[#d3e0e4] rounded px-1">δ=-2</code>). La lógica es idéntica a Suma Constante pero decrementa en cada paso. Es uno de los patrones más frecuentes en exámenes de razonamiento.</p>
-              <p><strong class="text-[#33393e]">Ejemplo:</strong> [6,6] → [4,4] → [2,2] → [0,0] (delta = -2)</p>
+            <div class="text-xs text-sheet-mute leading-relaxed space-y-2">
+              <p><strong class="text-sheet-ink">Resta Directa:</strong> Usa un delta negativo (ej. <code class="font-mono bg-sheet-card border border-sheet-line rounded px-1">δ=-2</code>). La lógica es idéntica a Suma Constante pero decrementa en cada paso. Es uno de los patrones más frecuentes en exámenes de razonamiento.</p>
+              <p><strong class="text-sheet-ink">Ejemplo:</strong> [6,6] → [4,4] → [2,2] → [0,0] (delta = -2)</p>
             </div>
           )}
           {rule.id === "series-alternadas" && (
-            <div class="text-xs text-[#6b7680] leading-relaxed space-y-2">
-              <p><strong class="text-[#33393e]">Series Salteadas (cada N fichas):</strong> Configura <code class="font-mono bg-white border border-[#d3e0e4] rounded px-1">Δa</code> y <code class="font-mono bg-white border border-[#d3e0e4] rounded px-1">Δb</code> para alternar entre dos sub-secuencias. Las fichas 1,3,5 siguen Δa y las 2,4,6 siguen Δb.</p>
-              <p><strong class="text-[#33393e]">Repetición Periódica:</strong> Si <code class="font-mono bg-white border border-[#d3e0e4] rounded px-1">Δa=Δb=0</code>, la secuencia repite el mismo valor indefinidamente. Si <code class="font-mono bg-white border border-[#d3e0e4] rounded px-1">Δa=1, Δb=0</code>, solo avanza cada segunda ficha.</p>
-              <p><strong class="text-[#33393e]">Ejemplo:</strong> Δa=2, Δb=0 → [1,1] → [3,3] → [3,3] → [5,5] → [5,5]</p>
+            <div class="text-xs text-sheet-mute leading-relaxed space-y-2">
+              <p><strong class="text-sheet-ink">Series Salteadas (cada N fichas):</strong> Configura <code class="font-mono bg-sheet-card border border-sheet-line rounded px-1">Δa</code> y <code class="font-mono bg-sheet-card border border-sheet-line rounded px-1">Δb</code> para alternar entre dos sub-secuencias. Las fichas 1,3,5 siguen Δa y las 2,4,6 siguen Δb.</p>
+              <p><strong class="text-sheet-ink">Repetición Periódica:</strong> Si <code class="font-mono bg-sheet-card border border-sheet-line rounded px-1">Δa=Δb=0</code>, la secuencia repite el mismo valor indefinidamente. Si <code class="font-mono bg-sheet-card border border-sheet-line rounded px-1">Δa=1, Δb=0</code>, solo avanza cada segunda ficha.</p>
+              <p><strong class="text-sheet-ink">Ejemplo:</strong> Δa=2, Δb=0 → [1,1] → [3,3] → [3,3] → [5,5] → [5,5]</p>
             </div>
           )}
         </div>
       )}
 
-      <div class="border-t border-[#d3e0e4] pt-4">
+      <div class="border-t border-sheet-line pt-4">
         <h3 class="font-bold text-sm mb-3">Todos los patrones</h3>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {allRules.map((r) => (
@@ -136,8 +136,8 @@ const allRules = [
               class:list={[
                 "block text-xs font-mono py-2 px-3 rounded-[3px] border transition-all",
                 r.id === rule.id
-                  ? "bg-[#c4392b] text-white border-[#c4392b]"
-                  : "bg-white text-[#33393e] border-[#d3e0e4] hover:border-[#6b7680]",
+                  ? "bg-sheet-red text-white border-sheet-red"
+                  : "bg-sheet-card text-sheet-ink border-sheet-line hover:border-sheet-mute",
               ]}
             >
               {r.name}

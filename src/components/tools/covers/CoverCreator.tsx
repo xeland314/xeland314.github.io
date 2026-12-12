@@ -527,7 +527,7 @@ export const CoverCreator = () => {
       case "markdown": return <BlogMarkdownSlide {...slideProps as any} />;
       case "image": return <BlogImage {...slideProps as any} />;
       case "end": return <BlogEnd {...slideProps as any} />;
-      default: return <div className="w-full h-full flex items-center justify-center text-gray-400">Tipo no soportado: {(slide as any).type}</div>;
+      default: return <div className="w-full h-full flex items-center justify-center text-gray-500 dark:text-gray-400">Tipo no soportado: {(slide as any).type}</div>;
     }
   };
 
@@ -576,10 +576,10 @@ export const CoverCreator = () => {
             <span className="w-2 h-2 rounded-full bg-violet-500 flex-shrink-0"></span>
             <h3 className="text-sm font-bold flex-1">
               Proyectos{" "}
-              <span className="text-xs text-gray-400 font-mono">({projects.length})</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400 font-mono">({projects.length})</span>
             </h3>
             <svg
-              className="w-4 h-4 text-gray-400 group-open:rotate-180 transition-transform"
+              className="w-4 h-4 text-gray-500 dark:text-gray-400 group-open:rotate-180 transition-transform"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"

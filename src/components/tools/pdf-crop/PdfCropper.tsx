@@ -718,10 +718,10 @@ export default function PdfCropper() {
         <div className="flex items-center gap-2 min-w-0">
           <button onClick={()=>{setShowProjects(v=>!v); if(!showProjects) refreshProjects();}} className="flex-1 min-w-0 flex items-center justify-between gap-2 px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm hover:border-emerald-500 transition-colors text-left overflow-hidden">
             <div className="flex flex-col items-start min-w-0 flex-1 overflow-hidden">
-              <span className="text-[10px] uppercase tracking-widest text-gray-400 font-bold">Proyecto actual</span>
+              <span className="text-[10px] uppercase tracking-widest text-gray-500 dark:text-gray-400 font-bold">Proyecto actual</span>
               <span className="text-sm font-bold text-gray-700 dark:text-gray-200 truncate w-full block text-left">{projects.find(p=>p.id===currentProjectId)?.name ?? (pdfBytes ? `${pdfName} — autosave` : "Sin proyecto — autosave IndexedDB")}</span>
             </div>
-            <span className="text-gray-400 shrink-0">▾</span>
+            <span className="text-gray-500 dark:text-gray-400 shrink-0">▾</span>
           </button>
           <button onClick={()=>{
             if(pdfBytes && !confirm("¿Nuevo proyecto? Se limpiará selección.")) return;
@@ -752,20 +752,20 @@ export default function PdfCropper() {
                     if(importInputRef.current) importInputRef.current.value="";
                   }} />
                   <button onClick={()=>importInputRef.current?.click()} className="flex-1 min-w-0 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 px-3 py-2 rounded-lg text-xs font-bold uppercase flex items-center justify-center gap-2 truncate">Importar JSON</button>
-                  <button onClick={async()=>{ if(!confirm("¿Borrar autosave?"))return; await clearSession(); alert("Autosave borrado");}} className="shrink-0 px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border text-xs font-bold uppercase text-gray-500">Limpiar</button>
+                  <button onClick={async()=>{ if(!confirm("¿Borrar autosave?"))return; await clearSession(); alert("Autosave borrado");}} className="shrink-0 px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border text-xs font-bold uppercase text-gray-500 dark:text-gray-400 dark:border-gray-600">Limpiar</button>
                 </div>
               </div>
               <div className="max-h-64 overflow-y-auto p-2 space-y-1">
-                {projects.length===0 ? <div className="py-8 text-center text-gray-400 text-xs italic">No hay mini proyectos<br/><span className="text-[11px]">Guarda tu PDF para volver luego sin perder orden ni recortes.</span></div> : projects.map(p=>(
+                {projects.length===0 ? <div className="py-8 text-center text-gray-500 dark:text-gray-400 text-xs italic">No hay mini proyectos<br/><span className="text-[11px]">Guarda tu PDF para volver luego sin perder orden ni recortes.</span></div> : projects.map(p=>(
                   <div key={p.id} className={`group flex items-center gap-2 p-2 rounded-lg min-w-0 overflow-hidden ${p.id===currentProjectId?"bg-emerald-50 dark:bg-emerald-900/20":"hover:bg-white dark:hover:bg-gray-800"}`}>
                     <button onClick={()=>handleLoadProject(p.id)} className="flex-1 min-w-0 text-left overflow-hidden">
                       <div className="text-sm font-bold text-gray-700 dark:text-gray-200 truncate">{p.name}</div>
-                      <div className="text-[11px] text-gray-400 truncate">{p.pdfName} · {p.pageCount} pág · {new Date(p.updatedAt).toLocaleDateString()}</div>
+                      <div className="text-[11px] text-gray-500 dark:text-gray-400 truncate">{p.pdfName} · {p.pageCount} pág · {new Date(p.updatedAt).toLocaleDateString()}</div>
                     </button>
                     <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button onClick={async()=>{ const nid=await duplicateProject(p.id); if(nid) refreshProjects();}} className="p-2 text-gray-400 hover:text-emerald-500" title="Duplicar">⎘</button>
-                      <button onClick={async()=>{ await exportProjectJson(p.id);}} className="p-2 text-gray-400 hover:text-blue-500" title="Exportar">⬇</button>
-                      <button onClick={()=>handleDeleteProject(p.id)} className="p-2 text-gray-400 hover:text-red-500" title="Eliminar">🗑</button>
+                      <button onClick={async()=>{ const nid=await duplicateProject(p.id); if(nid) refreshProjects();}} className="p-2 text-gray-500 dark:text-gray-400 hover:text-emerald-500" title="Duplicar">⎘</button>
+                      <button onClick={async()=>{ await exportProjectJson(p.id);}} className="p-2 text-gray-500 dark:text-gray-400 hover:text-blue-500" title="Exportar">⬇</button>
+                      <button onClick={()=>handleDeleteProject(p.id)} className="p-2 text-gray-500 dark:text-gray-400 hover:text-red-500" title="Eliminar">🗑</button>
                     </div>
                   </div>
                 ))}
@@ -778,8 +778,8 @@ export default function PdfCropper() {
       <div
         ref={dropRef}
         onClick={()=>fileInputRef.current?.click()}
-        onDragOver={e=>{e.preventDefault(); dropRef.current?.classList.add("border-emerald-500","bg-emerald-50");}}
-        onDragLeave={()=>dropRef.current?.classList.remove("border-emerald-500","bg-emerald-50")}
+        onDragOver={e=>{e.preventDefault(); dropRef.current?.classList.add("border-emerald-500","bg-emerald-500/10");}}
+        onDragLeave={()=>dropRef.current?.classList.remove("border-emerald-500","bg-emerald-500/10")}
         onDrop={onDrop}
         className="group border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-2xl p-8 sm:p-10 text-center hover:border-emerald-500/50 hover:bg-emerald-500/[0.03] transition-all cursor-pointer"
       >
@@ -796,20 +796,20 @@ export default function PdfCropper() {
         <div className="mt-8 space-y-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 bg-gray-50 dark:bg-gray-800/40 border border-gray-200 dark:border-gray-700/50 rounded-2xl">
             <div className="flex items-center gap-3">
-              <span className="text-sm font-bold text-gray-900 dark:text-white px-3 py-1.5 rounded-full bg-white dark:bg-gray-900 border">{pageCount} páginas</span>
-              <span className="text-xs font-mono text-gray-500">{selected.size} seleccionadas</span>
+              <span className="text-sm font-bold text-gray-900 dark:text-white px-3 py-1.5 rounded-full bg-white dark:bg-gray-900 border dark:border-gray-600">{pageCount} páginas</span>
+              <span className="text-xs font-mono text-gray-500 dark:text-gray-400">{selected.size} seleccionadas</span>
               {isProcessing && <span className="text-xs font-bold text-amber-600 animate-pulse">Procesando…</span>}
               {thumbProgress && thumbProgress.total>0 && <span className="text-xs text-emerald-600 animate-pulse">Miniaturas {thumbProgress.done}/{thumbProgress.total}</span>}
             </div>
             <div className="flex flex-wrap gap-2">
-              <button onClick={()=>{ if(undoStack.length) { const prev=undoStack[undoStack.length-1]; setUndoStack(s=>s.slice(0,-1)); setRedoStack(r=>[...r, {bytes: cloneBytes(pdfBytes!), rects: cloneRects(cropRects), rotations: cloneRots(rotations), quads: cloneQuads(quads), thumbs:[...thumbnails]}].slice(-UNDO_LIMIT)); setPdfBytes(cloneBytes(prev.bytes)); setThumbnails([...prev.thumbs]); setPageCount(prev.thumbs.length); setCropRects(cloneRects(prev.rects)); setRotations(cloneRots(prev.rotations)); setQuads(cloneQuads(prev.quads)); setSelected(new Set()); } }} disabled={undoStack.length===0} className="px-4 py-3 sm:px-3 sm:py-2 rounded-xl border bg-white dark:bg-gray-800 text-sm sm:text-xs font-semibold disabled:opacity-40 min-h-[44px] sm:min-h-0 touch-manipulation">↩ Deshacer</button>
-              <button onClick={()=>{ if(redoStack.length===0) return; const nxt=redoStack[redoStack.length-1]; setRedoStack(r=>r.slice(0,-1)); setUndoStack(s=>[...s, {bytes: cloneBytes(pdfBytes!), rects: cloneRects(cropRects), rotations: cloneRots(rotations), quads: cloneQuads(quads), thumbs:[...thumbnails]}].slice(-UNDO_LIMIT)); setPdfBytes(cloneBytes(nxt.bytes)); setThumbnails([...nxt.thumbs]); setPageCount(nxt.thumbs.length); setCropRects(cloneRects(nxt.rects)); setRotations(cloneRots(nxt.rotations)); setQuads(cloneQuads(nxt.quads)); setSelected(new Set()); }} disabled={redoStack.length===0} className="px-4 py-3 sm:px-3 sm:py-2 rounded-xl border bg-white dark:bg-gray-800 text-sm sm:text-xs font-semibold disabled:opacity-40 min-h-[44px] sm:min-h-0 touch-manipulation">↪ Rehacer</button>
+              <button onClick={()=>{ if(undoStack.length) { const prev=undoStack[undoStack.length-1]; setUndoStack(s=>s.slice(0,-1)); setRedoStack(r=>[...r, {bytes: cloneBytes(pdfBytes!), rects: cloneRects(cropRects), rotations: cloneRots(rotations), quads: cloneQuads(quads), thumbs:[...thumbnails]}].slice(-UNDO_LIMIT)); setPdfBytes(cloneBytes(prev.bytes)); setThumbnails([...prev.thumbs]); setPageCount(prev.thumbs.length); setCropRects(cloneRects(prev.rects)); setRotations(cloneRots(prev.rotations)); setQuads(cloneQuads(prev.quads)); setSelected(new Set()); } }} disabled={undoStack.length===0} className="px-4 py-3 sm:px-3 sm:py-2 rounded-xl border bg-white dark:bg-gray-800 text-sm sm:text-xs font-semibold disabled:opacity-40 min-h-[44px] sm:min-h-0 touch-manipulation dark:border-gray-600">↩ Deshacer</button>
+              <button onClick={()=>{ if(redoStack.length===0) return; const nxt=redoStack[redoStack.length-1]; setRedoStack(r=>r.slice(0,-1)); setUndoStack(s=>[...s, {bytes: cloneBytes(pdfBytes!), rects: cloneRects(cropRects), rotations: cloneRots(rotations), quads: cloneQuads(quads), thumbs:[...thumbnails]}].slice(-UNDO_LIMIT)); setPdfBytes(cloneBytes(nxt.bytes)); setThumbnails([...nxt.thumbs]); setPageCount(nxt.thumbs.length); setCropRects(cloneRects(nxt.rects)); setRotations(cloneRots(nxt.rotations)); setQuads(cloneQuads(nxt.quads)); setSelected(new Set()); }} disabled={redoStack.length===0} className="px-4 py-3 sm:px-3 sm:py-2 rounded-xl border bg-white dark:bg-gray-800 text-sm sm:text-xs font-semibold disabled:opacity-40 min-h-[44px] sm:min-h-0 touch-manipulation dark:border-gray-600">↪ Rehacer</button>
               <button onClick={download} className="px-6 py-3 sm:px-4 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm sm:text-xs font-bold min-h-[44px] sm:min-h-0 touch-manipulation">Descargar PDF</button>
             </div>
           </div>
 
-          <div className="p-4 bg-white dark:bg-gray-900 border rounded-2xl">
-            <label className="block text-xs font-bold tracking-widest uppercase text-gray-500 mb-3">Selección por intervalos</label>
+          <div className="p-4 bg-white dark:bg-gray-900 border rounded-2xl dark:border-gray-600">
+            <label className="block text-xs font-bold tracking-widest uppercase text-gray-500 dark:text-gray-400 mb-3">Selección por intervalos</label>
             <div className="flex flex-col sm:flex-row gap-3">
               <input value={intervalsInput} onChange={e=>setIntervalsInput(e.target.value)} onKeyDown={e=>e.key==="Enter" && applyIntervals()} placeholder="Ej: 1-3, 5, 8-10" className="flex-1 bg-gray-50 dark:bg-gray-950 border rounded-xl px-4 py-3 sm:py-2.5 text-sm font-mono min-h-[44px] sm:min-h-0" />
               <button onClick={applyIntervals} className="px-5 py-3 sm:py-2.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold min-h-[44px] sm:min-h-0 touch-manipulation">Aplicar selección</button>
@@ -822,33 +822,33 @@ export default function PdfCropper() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <button onClick={deleteSelected} disabled={selected.size===0 || isProcessing} className="px-4 py-3 rounded-xl border border-red-200 bg-red-50 text-red-600 text-sm font-bold disabled:opacity-40">🗑 Borrar seleccionadas</button>
-            <button onClick={extractSelected} disabled={selected.size===0 || isProcessing} className="px-4 py-3 rounded-xl border border-blue-200 bg-blue-50 text-blue-700 text-sm font-bold disabled:opacity-40">📄 Conservar solo seleccionadas</button>
-            <button onClick={async()=>{ if(!originalBytes) return; const b=cloneBytes(originalBytes); setPdfBytes(b); setCropRects(new Map()); setRotations(new Map()); setQuads(new Map()); setSelected(new Set()); setUndoStack([]); setRedoStack([]); thumbAbort.current?.abort(); setThumbnails([]); ensureThumbnails(b, pdfName); }} className="px-4 py-3 rounded-xl border bg-white text-sm font-semibold">↺ Volver al original</button>
+            <button onClick={deleteSelected} disabled={selected.size===0 || isProcessing} className="px-4 py-3 rounded-xl border border-red-200 bg-red-50 text-red-600 text-sm font-bold disabled:opacity-40 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">🗑 Borrar seleccionadas</button>
+            <button onClick={extractSelected} disabled={selected.size===0 || isProcessing} className="px-4 py-3 rounded-xl border border-blue-200 bg-blue-50 text-blue-700 text-sm font-bold disabled:opacity-40 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300">📄 Conservar solo seleccionadas</button>
+            <button onClick={async()=>{ if(!originalBytes) return; const b=cloneBytes(originalBytes); setPdfBytes(b); setCropRects(new Map()); setRotations(new Map()); setQuads(new Map()); setSelected(new Set()); setUndoStack([]); setRedoStack([]); thumbAbort.current?.abort(); setThumbnails([]); ensureThumbnails(b, pdfName); }} className="px-4 py-3 rounded-xl border bg-white text-sm font-semibold dark:bg-gray-800 dark:border-gray-600">↺ Volver al original</button>
           </div>
           {selected.size>0 && (
             <div className="flex flex-wrap gap-2 p-3 bg-gray-50 dark:bg-gray-800/40 border border-gray-200 dark:border-gray-700/50 rounded-2xl">
               <span className="text-xs font-bold text-gray-600 dark:text-gray-300 self-center">Rotar seleccionadas:</span>
-              <button onClick={()=>handleRotateSelected(-90)} className="px-4 py-3 sm:px-3 sm:py-2 rounded-xl border bg-white dark:bg-gray-800 text-sm sm:text-xs font-bold hover:bg-gray-50 min-h-[44px] sm:min-h-0 touch-manipulation">↺ 90°</button>
-              <button onClick={()=>handleRotateSelected(90)} className="px-4 py-3 sm:px-3 sm:py-2 rounded-xl border bg-white dark:bg-gray-800 text-sm sm:text-xs font-bold hover:bg-gray-50 min-h-[44px] sm:min-h-0 touch-manipulation">↻ 90°</button>
-              {Array.from(selected).some(i=> (rotations.get(i) ?? 0) !==0) && <span className="text-[11px] text-gray-400 self-center">{Array.from(selected).filter(i=> rotations.get(i)).length} con giro</span>}
+              <button onClick={()=>handleRotateSelected(-90)} className="px-4 py-3 sm:px-3 sm:py-2 rounded-xl border bg-white dark:bg-gray-800 text-sm sm:text-xs font-bold hover:bg-gray-50 min-h-[44px] sm:min-h-0 touch-manipulation dark:border-gray-600">↺ 90°</button>
+              <button onClick={()=>handleRotateSelected(90)} className="px-4 py-3 sm:px-3 sm:py-2 rounded-xl border bg-white dark:bg-gray-800 text-sm sm:text-xs font-bold hover:bg-gray-50 min-h-[44px] sm:min-h-0 touch-manipulation dark:border-gray-600">↻ 90°</button>
+              {Array.from(selected).some(i=> (rotations.get(i) ?? 0) !==0) && <span className="text-[11px] text-gray-500 dark:text-gray-400 self-center">{Array.from(selected).filter(i=> rotations.get(i)).length} con giro</span>}
             </div>
           )}
 
-          <div className="p-4 sm:p-5 bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 rounded-2xl">
+          <div className="p-4 sm:p-5 bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 rounded-2xl dark:border-amber-900">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xs font-bold tracking-widest uppercase text-amber-800">Recorte visual por página</h3>
+              <h3 className="text-xs font-bold tracking-widest uppercase text-amber-800 dark:text-amber-300">Recorte visual por página</h3>
               <label className="flex items-center gap-2 text-xs cursor-pointer"><input type="checkbox" checked={previewCrop} onChange={e=>setPreviewCrop(e.target.checked)} className="rounded" /><span>Vista previa</span></label>
             </div>
-            <p className="text-xs text-amber-800/70">Arrastra el <b>marco naranja</b> — el área dentro es el resultado. <b>Sin botón</b>: se aplica al <b>Descargar</b> en resolución original. Si hay varias seleccionadas, se mueven al unísono.</p>
+            <p className="text-xs text-amber-800/70 dark:text-amber-300">Arrastra el <b>marco naranja</b> — el área dentro es el resultado. <b>Sin botón</b>: se aplica al <b>Descargar</b> en resolución original. Si hay varias seleccionadas, se mueven al unísono.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button onClick={handleAutoCrop} disabled={isProcessing && !autoProgress} className="px-5 py-3 sm:px-4 sm:py-2 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-40 text-white text-sm sm:text-xs font-bold flex items-center gap-2 min-h-[44px] sm:min-h-0 touch-manipulation">
                 {autoProgress ? `⏳ ${autoProgress.done}/${autoProgress.total} — Cancelar` : "✨ Recorte inteligente"}
               </button>
               {(cropRects.size + quads.size) > 0 && (
                 <>
-                  <button onClick={clearCropVisual} className="px-5 py-3 sm:px-4 sm:py-2 rounded-xl border bg-white text-sm sm:text-xs font-semibold min-h-[44px] sm:min-h-0 touch-manipulation">↺ Quitar recorte {selected.size>0 ? "de seleccionadas" : "de todas"}</button>
-                  <span className="text-[11px] text-amber-800/60 self-center">{new Set([...cropRects.keys(), ...quads.keys()]).size} pág con recorte ({cropRects.size} rect · {quads.size} ◫)</span>
+                  <button onClick={clearCropVisual} className="px-5 py-3 sm:px-4 sm:py-2 rounded-xl border bg-white text-sm sm:text-xs font-semibold min-h-[44px] sm:min-h-0 touch-manipulation dark:bg-gray-800 dark:border-gray-600">↺ Quitar recorte {selected.size>0 ? "de seleccionadas" : "de todas"}</button>
+                  <span className="text-[11px] text-amber-800/60 self-center dark:text-amber-300">{new Set([...cropRects.keys(), ...quads.keys()]).size} pág con recorte ({cropRects.size} rect · {quads.size} ◫)</span>
                 </>
               )}
             </div>
@@ -856,14 +856,14 @@ export default function PdfCropper() {
 
           <div>
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xs font-bold tracking-widest uppercase text-gray-500">Páginas — arrastra el marco naranja</h3>
-              <span className="text-[11px] font-mono text-gray-400">Ctrl+Z deshacer · {UNDO_LIMIT} niveles · miniaturas 180px cacheadas</span>
+              <h3 className="text-xs font-bold tracking-widest uppercase text-gray-500 dark:text-gray-400">Páginas — arrastra el marco naranja</h3>
+              <span className="text-[11px] font-mono text-gray-500 dark:text-gray-400">Ctrl+Z deshacer · {UNDO_LIMIT} niveles · miniaturas 180px cacheadas</span>
             </div>
             {thumbnails.length===0 ? (
-              <div className="py-8 text-center text-xs text-gray-400 animate-pulse border border-dashed rounded-2xl">Generando miniaturas {thumbProgress ? `${thumbProgress.done}/${thumbProgress.total}` : "…"} — UI baja resolución, PDF original intacto</div>
+              <div className="py-8 text-center text-xs text-gray-500 dark:text-gray-400 animate-pulse border border-dashed rounded-2xl">Generando miniaturas {thumbProgress ? `${thumbProgress.done}/${thumbProgress.total}` : "…"} — UI baja resolución, PDF original intacto</div>
             ) : (
               <>
-                <p className="text-[11px] text-gray-400 mb-2">↕ Arrastras las tarjetas para reordenar páginas — el orden se refleja al Descargar.</p>
+                <p className="text-[11px] text-gray-500 dark:text-gray-400 mb-2">↕ Arrastras las tarjetas para reordenar páginas — el orden se refleja al Descargar.</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 min-h-[120px]">
                   {thumbnails.map((src, idx) => (
                     <div
@@ -917,7 +917,7 @@ export default function PdfCropper() {
                 )}
               </>
             )}
-            {pageCount===0 && thumbnails.length===0 && <p className="text-sm text-gray-400 italic py-8 text-center border border-dashed rounded-2xl">Carga un PDF para ver páginas</p>}
+            {pageCount===0 && thumbnails.length===0 && <p className="text-sm text-gray-500 dark:text-gray-400 italic py-8 text-center border border-dashed rounded-2xl">Carga un PDF para ver páginas</p>}
           </div>
         </div>
       )}

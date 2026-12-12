@@ -31,21 +31,22 @@ export type MarkerData = {
 
 type TileProvider = "osm" | "voyager" | "dark" | "satellite";
 
-const TILE_PROVIDERS: Record<TileProvider, { url: string; attribution: string; label: string }> = {
+const TILE_PROVIDERS: Record<TileProvider, { url: string; attribution: string; label: string; maxNativeZoom?: number }> = {
   osm: {
     label: "OpenStreetMap",
     url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   },
   voyager: {
-    label: "Claro (Voyager)",
-    url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-    attribution: '&copy; CARTO & OSM',
+    label: "Calles (Esri)",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    attribution: "Esri, HERE, Garmin, &copy; OpenStreetMap contributors",
   },
   dark: {
-    label: "Oscuro",
-    url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-    attribution: '&copy; CARTO & OSM',
+    label: "Oscuro (Esri)",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    maxNativeZoom: 16,
+    attribution: "Esri, HERE, Garmin, &copy; OpenStreetMap contributors",
   },
   satellite: {
     label: "Satélite",
@@ -214,7 +215,7 @@ function ClusteredMarkers({
                     {m.title}
                   </p>
                   {m.description && <p className="text-xs text-slate-600 mt-1">{m.description}</p>}
-                  <p className="text-[11px] font-mono text-slate-400 mt-1">{m.lat.toFixed(6)}, {m.lng.toFixed(6)}</p>
+                  <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-1">{m.lat.toFixed(6)}, {m.lng.toFixed(6)}</p>
                   <div className="flex gap-1 mt-2">
                     <a href={`https://www.google.com/maps/search/?api=1&query=${m.lat},${m.lng}`} target="_blank" rel="noopener noreferrer" className="text-[11px] font-bold bg-slate-900 text-white px-2 py-1 rounded-lg">Google Maps</a>
                     <button onClick={() => startEdit(m)} className="text-[11px] font-bold bg-white border border-slate-200 px-2 py-1 rounded-lg">Editar</button>
@@ -306,7 +307,7 @@ function ClusteredMarkers({
                       {m.title}
                     </p>
                     {m.description && <p className="text-xs text-slate-600 mt-1">{m.description}</p>}
-                    <p className="text-[11px] font-mono text-slate-400 mt-1">{m.lat.toFixed(6)}, {m.lng.toFixed(6)}</p>
+                    <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-1">{m.lat.toFixed(6)}, {m.lng.toFixed(6)}</p>
                     <div className="flex gap-1 mt-2"><a href={`https://www.google.com/maps/search/?api=1&query=${m.lat},${m.lng}`} target="_blank" rel="noopener noreferrer" className="text-[11px] font-bold bg-slate-900 text-white px-2 py-1 rounded-lg">Google Maps</a><button onClick={() => startEdit(m)} className="text-[11px] font-bold bg-white border border-slate-200 px-2 py-1 rounded-lg">Editar</button></div>
                   </div>
                 </Popup>
@@ -1833,7 +1834,7 @@ Tus ${markers.length} puntos actuales se guardarán automáticamente como "${ran
                   {currentProjectId && isDirty && (
                     <button onClick={handleUpdateCurrentProject} className="w-full text-xs font-bold bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300 px-3 py-2 rounded-xl hover:bg-amber-50">Actualizar "{`"`}{projects.find(pr=>pr.id===currentProjectId)?.name}{`"`}"</button>
                   )}
-                  <p className="text-[10px] text-slate-400">Nuevo mapa → guarda automáticamente el actual con nombre aleatorio (<code>Mapa DD/MM/AAAA HH:MM - xxx</code>) y limpia el lienzo. Nunca pierdes puntos.</p>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400">Nuevo mapa → guarda automáticamente el actual con nombre aleatorio (<code>Mapa DD/MM/AAAA HH:MM - xxx</code>) y limpia el lienzo. Nunca pierdes puntos.</p>
                 </div>
               </div>
               <div className="lg:col-span-8">
@@ -1847,7 +1848,7 @@ Tus ${markers.length} puntos actuales se guardarán automáticamente como "${ran
                 </div>
                 <div className="mt-2 max-h-[320px] overflow-y-auto space-y-2 pr-1 overscroll-contain border border-slate-200 dark:border-slate-700 rounded-xl p-2 bg-slate-50/50 dark:bg-slate-800/30">
                   {projects.length===0 ? (
-                    <p className="text-xs text-slate-400 text-center py-6 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800">Sin mapas guardados aún. Guarda el actual con un nombre arriba. <br/>O usa <b>Nuevo mapa</b> para auto-guardar con nombre aleatorio.</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-6 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800">Sin mapas guardados aún. Guarda el actual con un nombre arriba. <br/>O usa <b>Nuevo mapa</b> para auto-guardar con nombre aleatorio.</p>
                   ) : projects.slice().sort((a,b)=>b.updatedAt-a.updatedAt).map((proj)=> (
                     <div key={proj.id} className={`group border rounded-xl p-3 flex flex-col gap-2 ${currentProjectId===proj.id ? "border-amber-400 bg-amber-50/50 dark:bg-amber-950/20" : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"}`}>
                       <div className="flex items-start justify-between gap-2">
@@ -1882,7 +1883,7 @@ Tus ${markers.length} puntos actuales se guardarán automáticamente como "${ran
                     </div>
                   ))}
                 </div>
-                <p className="text-[10px] text-slate-400 mt-2">Tip: <b>Nuevo mapa</b> nunca borra sin guardar — auto-genera <code>Mapa fecha hora - id</code>. Carga un proyecto, edita en <b>Puntos</b>, luego <b>Actualizar</b>.</p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-2">Tip: <b>Nuevo mapa</b> nunca borra sin guardar — auto-genera <code>Mapa fecha hora - id</code>. Carga un proyecto, edita en <b>Puntos</b>, luego <b>Actualizar</b>.</p>
               </div>
             </div>
           )}
@@ -1899,13 +1900,13 @@ Tus ${markers.length} puntos actuales se guardarán automáticamente como "${ran
                     <span className="text-base">↪</span>Rehacer
                   </button>
                 </div>
-                <p className="text-[10px] text-slate-400 text-center">{historyIdx + 1}/{historyRef.current.length} · Ctrl+Z / Ctrl+Y</p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 text-center">{historyIdx + 1}/{historyRef.current.length} · Ctrl+Z / Ctrl+Y</p>
                 <div className="grid grid-cols-3 gap-1.5">
                   <button onClick={fitAll} disabled={markers.length === 0} className="text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-2 py-2 rounded-lg disabled:opacity-40">Ajustar vista</button>
                   <button onClick={handleNewMap} disabled={markers.length===0 && !currentProjectId} className="text-xs font-black bg-sky-600 hover:bg-sky-700 disabled:opacity-40 text-white px-2 py-2 rounded-lg flex items-center justify-center gap-1">＋ Nuevo</button>
                   <button onClick={() => { if (!confirm(`¿Borrar ${markers.length} puntos sin guardar? Usa Nuevo para auto-guardar con nombre aleatorio.`)) return; setMarkers([]); setRouteCoords([]); setRouteInfo(null); }} disabled={markers.length === 0} className="text-xs font-bold bg-red-50 dark:bg-red-950/30 text-red-600 border border-red-200 dark:border-red-900 px-2 py-2 rounded-lg disabled:opacity-40">Limpiar</button>
                 </div>
-                <p className="text-[9px] text-slate-400 leading-tight text-center">Nuevo = guarda actual como <code>Mapa fecha - id</code> + lienzo en blanco. Seguro, no pierdes puntos.</p>
+                <p className="text-[9px] text-slate-500 dark:text-slate-400 leading-tight text-center">Nuevo = guarda actual como <code>Mapa fecha - id</code> + lienzo en blanco. Seguro, no pierdes puntos.</p>
               </div>
               <div className="lg:col-span-5 ribbon-group pr-3">
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Nuevo punto</p>
@@ -1950,7 +1951,7 @@ Tus ${markers.length} puntos actuales se guardarán automáticamente como "${ran
                       <input type="range" min={24} max={52} step={2} value={selectedSize} onChange={(e)=>setSelectedSize(parseInt(e.target.value))} className="flex-1 accent-emerald-600" />
                       <button type="button" onClick={() => setSelectedSize((s)=>Math.min(52,s+4))} className="w-7 h-7 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg flex items-center justify-center text-xs">+</button>
                     </div>
-                    <p className="text-[10px] text-slate-400 mt-2 leading-tight">Clic en mapa para añadir. Forma+color+ícono del próximo punto.</p>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-2 leading-tight">Clic en mapa para añadir. Forma+color+ícono del próximo punto.</p>
                     <div className="mt-1 flex items-center gap-1.5 text-[11px]"><IconPreview icon={selectedIcon} color={selectedColor} /><span className="text-xs font-bold truncate">{newTitle || `Punto ${markers.length+1}`}</span></div>
                   </div>
                 </div>
@@ -1978,7 +1979,7 @@ Tus ${markers.length} puntos actuales se guardarán automáticamente como "${ran
                   <li>↑↓ en Puntos = reordenar ruta</li>
                   <li>Sin límite 10 de Google</li>
                 </ul>
-                <p className="text-[10px] text-slate-400 mt-2">Pestañas: <b>Puntos</b> edita lista completa, <b>Insertar</b> busca, <b>Vista</b> fondo/rotación.</p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-2">Pestañas: <b>Puntos</b> edita lista completa, <b>Insertar</b> busca, <b>Vista</b> fondo/rotación.</p>
               </div>
             </div>
           )}
@@ -1988,14 +1989,14 @@ Tus ${markers.length} puntos actuales se guardarán automáticamente como "${ran
               <div className="flex items-center justify-between gap-2 mb-2">
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Puntos ({markers.length}) — orden = orden de ruta</p>
                 <div className="flex items-center gap-2 text-[11px]">
-                  <span className="text-slate-400">Google limit 10 · aquí ∞</span>
+                  <span className="text-slate-500 dark:text-slate-400">Google limit 10 · aquí ∞</span>
                   <button onClick={fitAll} disabled={markers.length===0} className="text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-2.5 py-1 rounded-lg disabled:opacity-40">Ajustar vista</button>
                 </div>
               </div>
               {markers.length===0 ? (
                 <div className="text-center py-8 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl">
                   <p className="text-sm font-bold text-slate-600 dark:text-slate-300">Sin puntos aún</p>
-                  <p className="text-xs text-slate-400 mt-1">Añade desde Inicio o Insertar → Buscar</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Añade desde Inicio o Insertar → Buscar</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 max-h-[420px] overflow-y-auto pr-1">
@@ -2003,13 +2004,13 @@ Tus ${markers.length} puntos actuales se guardarán automáticamente como "${ran
                     <div key={m.id} onClick={()=>setSelectedId(m.id)} className={`border rounded-xl p-2.5 flex flex-col gap-2 cursor-pointer ${selectedId===m.id ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/20 ring-1 ring-emerald-500/30" : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-slate-300"}`}>
                       <div className="flex gap-2">
                         <div className="shrink-0 flex flex-col items-center gap-1">
-                          <span className="text-[10px] font-mono font-bold text-slate-400">#{idx+1}</span>
+                          <span className="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400">#{idx+1}</span>
                           {showNumberInsteadOfIcon ? <span className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-black border-2 border-white shadow" style={{background:getColorHex(m.color)}}>{idx+1}</span> : <IconPreview icon={m.icon} color={m.color} />}
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{m.title}</p>
                           {m.description && <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">{m.description}</p>}
-                          <p className="text-[10px] font-mono text-slate-400">{m.lat.toFixed(5)}, {m.lng.toFixed(5)}</p>
+                          <p className="text-[10px] font-mono text-slate-500 dark:text-slate-400">{m.lat.toFixed(5)}, {m.lng.toFixed(5)}</p>
                         </div>
                         <div className="flex flex-col gap-1">
                           <button onClick={()=>moveMarker(m.id,-1)} disabled={idx===0} className="w-6 h-6 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg disabled:opacity-30 text-[11px]">↑</button>
@@ -2076,7 +2077,7 @@ Tus ${markers.length} puntos actuales se guardarán automáticamente como "${ran
                     <option value="both">Ambas (10)</option>
                   </select>
                 </div>
-                <p className="text-[11px] text-slate-400 mt-1">Escribe una dirección y añade como punto. Proveedor: <b className={geocodeProvider==="both"?"text-indigo-600":geocodeProvider==="geoapify"?"text-violet-600":"text-emerald-600"}>{geocodeProvider}</b></p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Escribe una dirección y añade como punto. Proveedor: <b className={geocodeProvider==="both"?"text-indigo-600":geocodeProvider==="geoapify"?"text-violet-600":"text-emerald-600"}>{geocodeProvider}</b></p>
                 <div className="flex gap-2 mt-2">
                   <input value={searchQuery} onChange={(e)=>setSearchQuery(e.target.value)} onKeyDown={(e)=>e.key==="Enter" && handleSearch()} placeholder={geocodeProvider==="both"?"Ej: Av. Amazonas, Quito (Ambas)":geocodeProvider==="geoapify"?"Ej: Av. Orellana, Quito (Geoapify)":"Ej: Av. Amazonas, Quito (Nominatim)"} className="flex-1 text-sm border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 bg-white dark:bg-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                   <button onClick={handleSearch} disabled={searchLoading || (geocodeProvider!=="nominatim" && !geoapifyToken)} className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-bold px-4 rounded-xl">{searchLoading?"…":"Buscar"}</button>
@@ -2117,7 +2118,7 @@ Tus ${markers.length} puntos actuales se guardarán automáticamente como "${ran
                 </select>
                 <label className="flex items-center gap-1.5 mt-3 text-xs font-semibold text-slate-700 dark:text-slate-300"><input type="checkbox" checked={showPolyline} onChange={(e)=>setShowPolyline(e.target.checked)} className="accent-emerald-600" /> Unir con línea</label>
                 <label className="flex items-center gap-1.5 mt-2 text-xs font-semibold text-slate-700 dark:text-slate-300"><input type="checkbox" checked={clusterEnabled} onChange={(e)=>setClusterEnabled(e.target.checked)} className="accent-amber-600" /> Agrupar amontonados</label>
-                <p className="text-[10px] text-slate-400 mt-1">Cluster evita solapamiento · clic para expandir/spider.</p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Cluster evita solapamiento · clic para expandir/spider.</p>
               </div>
               <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-3">
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Rotación</p>
@@ -2148,7 +2149,7 @@ Tus ${markers.length} puntos actuales se guardarán automáticamente como "${ran
                   <button type="button" onClick={()=>setShowNumberInsteadOfIcon(false)} className={`flex-1 text-xs font-bold px-2 py-2 rounded-xl border ${!showNumberInsteadOfIcon ? "bg-emerald-600 text-white border-emerald-600" : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"}`}>Ícono</button>
                   <button type="button" onClick={()=>setShowNumberInsteadOfIcon(true)} className={`flex-1 text-xs font-bold px-2 py-2 rounded-xl border ${showNumberInsteadOfIcon ? "bg-violet-600 text-white border-violet-600" : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"}`}>N.º</button>
                 </div>
-                <p className="text-[10px] text-slate-400 mt-2">N.º muestra orden de ruta · útil para planificación.</p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-2">N.º muestra orden de ruta · útil para planificación.</p>
                 <div className="mt-3">
                   <p className="text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider flex items-center justify-between">Tamaño global <span className="font-mono bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-1.5 py-0.5 rounded-full text-[10px]">{globalMarkerSize}px</span></p>
                   <input type="range" min={24} max={52} step={2} value={globalMarkerSize} onChange={(e)=>setGlobalMarkerSize(parseInt(e.target.value))} className="w-full accent-sky-600 mt-1" />
@@ -2183,7 +2184,7 @@ Tus ${markers.length} puntos actuales se guardarán automáticamente como "${ran
                   </label>
                   <label className="text-[11px] font-bold text-slate-600 dark:text-slate-400 flex flex-col justify-end">
                     <span className="flex items-center gap-1.5 pb-1"><input type="checkbox" checked={optimizeStops} onChange={(e)=>setOptimizeStops(e.target.checked)} className="accent-violet-600" /> Optimizar orden</span>
-                    <span className="text-[10px] font-normal text-slate-400">fija 1º y último</span>
+                    <span className="text-[10px] font-normal text-slate-500 dark:text-slate-400">fija 1º y último</span>
                   </label>
                 </div>
                 <div className="flex items-center gap-2 mt-2">
@@ -2199,7 +2200,7 @@ Tus ${markers.length} puntos actuales se guardarán automáticamente como "${ran
                   <button onClick={handleClearRoute} disabled={routeCoords.length===0 && !routeError} className="text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2.5 rounded-xl disabled:opacity-40">Limpiar</button>
                 </div>
                 {!geoapifyToken && <p className="text-[11px] text-amber-600 mt-2">Config → guarda tu API key para habilitar.</p>}
-                {markers.length<2 && <p className="text-[11px] text-slate-400 mt-2">Necesitas ≥2 puntos · reordena en Puntos con ↑↓ y vuelve a dibujar.</p>}
+                {markers.length<2 && <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2">Necesitas ≥2 puntos · reordena en Puntos con ↑↓ y vuelve a dibujar.</p>}
                 {routeError && <p className="text-xs text-red-600 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 rounded-xl px-3 py-2 mt-2">{routeError}</p>}
                 {routeInfo && (
                   <div className="text-xs bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 rounded-xl px-3 py-2 mt-2">
@@ -2234,7 +2235,7 @@ Tus ${markers.length} puntos actuales se guardarán automáticamente como "${ran
                   <button onClick={()=>fileInputRef.current?.click()} className="flex-1 text-xs font-bold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 rounded-xl">Importar JSON/GeoJSON</button>
                   <input ref={fileInputRef} type="file" accept=".json,.geojson" className="hidden" onChange={importFile} />
                 </div>
-                <p className="text-[10px] text-slate-400 mt-2">Importar: reemplaza o añade · Exportar: descarga inmediata.</p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-2">Importar: reemplaza o añade · Exportar: descarga inmediata.</p>
               </div>
               <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-3">
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center justify-between">Alta resolución <span className="font-mono bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-2 py-0.5 rounded-full text-[10px]">{markers.length} pts · {rotationDeg}°</span></p>
@@ -2277,13 +2278,13 @@ Tus ${markers.length} puntos actuales se guardarán automáticamente como "${ran
                         <div className="p-2 max-h-[360px] overflow-auto space-y-2">
                           <p className="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Portada</p>
                           <div className="bg-slate-100 dark:bg-slate-800 border rounded-xl p-2 flex flex-col items-center">
-                            {pdfPreviewUrl ? <img src={pdfPreviewUrl} alt="preview" className="max-w-full h-auto rounded-lg border" style={{aspectRatio: EXPORT_PRESETS[exportSize].aspect==="auto" ? undefined : EXPORT_PRESETS[exportSize].aspect as any}} /> : <span className="text-xs text-slate-400 py-6">Genera vista previa</span>}
+                            {pdfPreviewUrl ? <img src={pdfPreviewUrl} alt="preview" className="max-w-full h-auto rounded-lg border" style={{aspectRatio: EXPORT_PRESETS[exportSize].aspect==="auto" ? undefined : EXPORT_PRESETS[exportSize].aspect as any}} /> : <span className="text-xs text-slate-500 dark:text-slate-400 py-6">Genera vista previa</span>}
                           </div>
                           <p className="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Tabla ({markers.length} filas · {pdfFontSize}pt)</p>
                           <div className="border rounded-xl overflow-hidden overflow-x-auto">
                             <table className="w-full text-left border-collapse" style={{fontSize: `${pdfFontSize}px`}}>
                               <thead className="bg-slate-900 dark:bg-white text-white dark:text-slate-900"><tr>{["#","Título","Lat","Lng"].map(h=> <th key={h} className="px-2 py-1 font-bold whitespace-nowrap">{h}</th>)}</tr></thead>
-                              <tbody>{markers.slice(0,8).map((m,i)=> <tr key={m.id} className={i%2===1?"bg-slate-50 dark:bg-slate-800/50":"bg-white dark:bg-slate-900"}><td className="px-2 py-1 font-mono">{i+1}</td><td className="px-2 py-1 truncate max-w-[150px]">{m.title}</td><td className="px-2 py-1 font-mono">{m.lat.toFixed(5)}</td><td className="px-2 py-1 font-mono">{m.lng.toFixed(5)}</td></tr>)}{markers.length>8 && <tr><td colSpan={4} className="text-center text-[11px] text-slate-400 py-1">… +{markers.length-8} más</td></tr>}</tbody>
+                              <tbody>{markers.slice(0,8).map((m,i)=> <tr key={m.id} className={i%2===1?"bg-slate-50 dark:bg-slate-800/50":"bg-white dark:bg-slate-900"}><td className="px-2 py-1 font-mono">{i+1}</td><td className="px-2 py-1 truncate max-w-[150px]">{m.title}</td><td className="px-2 py-1 font-mono">{m.lat.toFixed(5)}</td><td className="px-2 py-1 font-mono">{m.lng.toFixed(5)}</td></tr>)}{markers.length>8 && <tr><td colSpan={4} className="text-center text-[11px] text-slate-500 dark:text-slate-400 py-1">… +{markers.length-8} más</td></tr>}</tbody>
                             </table>
                           </div>
                         </div>
@@ -2312,7 +2313,7 @@ Tus ${markers.length} puntos actuales se guardarán automáticamente como "${ran
                 <div className="flex gap-2 mt-2">
                   <div className="relative flex-1">
                     <input type={showToken ? "text" : "password"} value={geoapifyInput} onChange={(e)=>setGeoapifyInput(e.target.value)} placeholder="Ej: 3b7a... (pega tu apiKey)" className="w-full text-sm border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 pr-9 bg-white dark:bg-slate-800 dark:text-white placeholder:text-slate-400 font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-                    <button type="button" onClick={()=>setShowToken(!showToken)} className="absolute right-1 top-1 bottom-1 w-7 flex items-center justify-center text-slate-400 hover:text-slate-600">
+                    <button type="button" onClick={()=>setShowToken(!showToken)} className="absolute right-1 top-1 bottom-1 w-7 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-600">
                       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d={showToken ? "M9.88 9.88a3 3 0 1 0 4.24 4.24" : "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"} /><circle cx="12" cy="12" r="3" /></svg>
                     </button>
                   </div>
@@ -2348,7 +2349,7 @@ Tus ${markers.length} puntos actuales se guardarán automáticamente como "${ran
         <div ref={mapExportRef} className="flex-1 min-h-[560px] lg:h-[calc(100vh-220px)] lg:min-h-[640px] lg:sticky lg:top-4 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm relative bg-slate-100 dark:bg-slate-900">
           <div style={{ transform: `rotate(${rotationDeg}deg)`, transformOrigin: "center center", transition: "transform 0.35s ease", position: "absolute", inset: "-50%", width: "200%", height: "200%" }}>
             <MapContainer center={center} zoom={13} style={{ height: "100%", width: "100%" }} ref={mapRef as any} zoomControl={false}>
-              <TileLayer attribution={TILE_PROVIDERS[tileProvider].attribution} url={TILE_PROVIDERS[tileProvider].url} crossOrigin={true} keepBuffer={2} updateWhenZooming={false} />
+              <TileLayer key={tileProvider} maxZoom={19} maxNativeZoom={TILE_PROVIDERS[tileProvider].maxNativeZoom ?? 19} attribution={TILE_PROVIDERS[tileProvider].attribution} url={TILE_PROVIDERS[tileProvider].url} crossOrigin={true} keepBuffer={2} updateWhenZooming={false} />
               <MapClickHandler onAdd={handleAddMarker} rotationDeg={rotationDeg} />
               {showPolyline && markers.length > 1 && routeCoords.length === 0 && (
                 <Polyline positions={markers.map((m) => [m.lat, m.lng] as [number, number])} pathOptions={{ color: "#10b981", weight: 3, opacity: 0.7, dashArray: "8 8" }} />

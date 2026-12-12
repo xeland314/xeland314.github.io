@@ -74,7 +74,7 @@ export const VideoSettings: React.FC<Props> = ({
         max="800"
         value={topPadding}
         onChange={(e) => setTopPadding(Number(e.target.value))}
-        className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+        className="w-full h-2 bg-gray-200 dark:bg-gray-600 rounded-lg appearance-none cursor-pointer"
       />
     </div>
 

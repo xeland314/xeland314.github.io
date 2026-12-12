@@ -23,15 +23,15 @@ function renderExportSelection() {
   }
   container.classList.remove("hidden");
   container.innerHTML = `
-    <div class="bg-white border border-[#d3e0e4] rounded-[3px] p-2 max-h-[160px] overflow-y-auto">
-      <p class="text-[10px] text-[#8b98a3] uppercase tracking-wider mb-1.5 px-1">Selecciona fichas para exportar</p>
+    <div class="bg-sheet-card border border-sheet-line rounded-[3px] p-2 max-h-[160px] overflow-y-auto">
+      <p class="text-[10px] text-sheet-faint uppercase tracking-wider mb-1.5 px-1">Selecciona fichas para exportar</p>
       <div class="flex flex-wrap gap-1.5">
         ${state.sequence.map((tile, i) => {
           const label = tileLabel(tile);
           return `
-            <label class="flex items-center gap-1 bg-[#f8fafb] border border-[#d3e0e4] rounded px-1.5 py-0.5 cursor-pointer hover:border-[#6b7680] transition-all">
-              <input type="checkbox" data-export-idx="${i}" class="export-checkbox w-3 h-3 accent-[#c4392b]" />
-              <span class="text-[10px] font-mono text-[#33393e]">${i + 1}. ${label}</span>
+            <label class="flex items-center gap-1 bg-sheet-soft border border-sheet-line rounded px-1.5 py-0.5 cursor-pointer hover:border-sheet-mute transition-all">
+              <input type="checkbox" data-export-idx="${i}" class="export-checkbox w-3 h-3 accent-sheet-red" />
+              <span class="text-[10px] font-mono text-sheet-ink">${i + 1}. ${label}</span>
             </label>
           `;
         }).join("")}

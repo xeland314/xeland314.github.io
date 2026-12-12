@@ -28,7 +28,7 @@ export function updatePreview() {
   state.currentLayout = readLayout();
 
   if (state.sequence.length === 0) {
-    container.innerHTML = '<p class="text-[11.5px] text-[#8b98a3] font-serif italic">Agrega fichas o genera un patrón para ver la vista previa.</p>';
+    container.innerHTML = '<p class="text-[11.5px] text-sheet-faint font-serif italic">Agrega fichas o genera un patrón para ver la vista previa.</p>';
     return;
   }
 
@@ -45,13 +45,13 @@ export function updatePreview() {
     return `
       <div ${dragAttr} class="flex flex-col items-center">
         ${svg}
-        <span class="text-[9px] text-[#8b98a3] font-mono mt-0.5">${label}</span>
+        <span class="text-[9px] text-sheet-faint font-mono mt-0.5">${label}</span>
       </div>
     `;
   }).join("");
 
   container.innerHTML = `
-    <div class="relative bg-white border border-[#e8edef] rounded-[3px] p-4" style="width:${bbox.width}px;height:${bbox.height}px;">
+    <div class="relative bg-sheet-card border border-sheet-line-soft rounded-[3px] p-4" style="width:${bbox.width}px;height:${bbox.height}px;">
       ${tilesHtml}
     </div>
   `;
@@ -142,34 +142,34 @@ export function renderOperationsList() {
   const rows = state.sequence.map((tile, i) => {
     const label = tileLabel(tile);
     const hiddenBtnClass = tile.isHidden
-      ? "bg-[#c4392b] text-white border-[#c4392b]"
-      : "text-[#6b7680] border-[#d3e0e4]";
+      ? "bg-sheet-red text-white border-sheet-red"
+      : "text-sheet-mute border-sheet-line";
     const hiddenBtnText = tile.isHidden ? "Visible" : "Oculta";
 
     const freeInputs = isFree ? `
-      <input type="number" data-seq-idx="${i}" data-seq-field="x" value="${tile.x ?? 0}" class="seq-free-input w-16 bg-white border border-[#d3e0e4] rounded-[3px] py-1 px-2 font-mono text-[11px] text-[#33393e] focus:outline-2 focus:outline-[#c4392b] focus:outline-offset-1" />
-      <input type="number" data-seq-idx="${i}" data-seq-field="y" value="${tile.y ?? 0}" class="seq-free-input w-16 bg-white border border-[#d3e0e4] rounded-[3px] py-1 px-2 font-mono text-[11px] text-[#33393e] focus:outline-2 focus:outline-[#c4392b] focus:outline-offset-1" />
+      <input type="number" data-seq-idx="${i}" data-seq-field="x" value="${tile.x ?? 0}" class="seq-free-input w-16 bg-sheet-card border border-sheet-line rounded-[3px] py-1 px-2 font-mono text-[11px] text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1" />
+      <input type="number" data-seq-idx="${i}" data-seq-field="y" value="${tile.y ?? 0}" class="seq-free-input w-16 bg-sheet-card border border-sheet-line rounded-[3px] py-1 px-2 font-mono text-[11px] text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1" />
     ` : "";
 
     return `
-      <div class="flex items-center gap-2 py-1.5 px-2 border-b border-[#e8edef] text-[12px]">
-        <span class="text-[#8b98a3] font-mono w-5 text-right shrink-0">${i + 1}</span>
-        <span class="font-mono text-[#33393e] shrink-0">${label}</span>
-        <span class="text-[#8b98a3] font-mono text-[10px] shrink-0">${tile.orientation === "horizontal" ? "H" : "V"} · ${tile.size}</span>
+      <div class="flex items-center gap-2 py-1.5 px-2 border-b border-sheet-line-soft text-[12px]">
+        <span class="text-sheet-faint font-mono w-5 text-right shrink-0">${i + 1}</span>
+        <span class="font-mono text-sheet-ink shrink-0">${label}</span>
+        <span class="text-sheet-faint font-mono text-[10px] shrink-0">${tile.orientation === "horizontal" ? "H" : "V"} · ${tile.size}</span>
         <div class="flex items-center gap-1 ml-auto shrink-0">
           ${freeInputs}
           <button data-seq-toggle="${i}" class="btn-seq-toggle font-serif text-[9px] ${hiddenBtnClass} border rounded px-1.5 py-0.5 cursor-pointer hover:opacity-80 transition-all">${hiddenBtnText}</button>
-          <button data-seq-up="${i}" class="font-serif text-[10px] text-[#6b7680] hover:text-[#33393e] cursor-pointer bg-transparent border border-[#d3e0e4] rounded px-1 py-0.5 hover:border-[#6b7680] transition-all" title="Subir">↑</button>
-          <button data-seq-down="${i}" class="font-serif text-[10px] text-[#6b7680] hover:text-[#33393e] cursor-pointer bg-transparent border border-[#d3e0e4] rounded px-1 py-0.5 hover:border-[#6b7680] transition-all" title="Bajar">↓</button>
-          <button data-seq-delete="${i}" class="font-serif text-[10px] text-[#c4392b] hover:text-[#a32f23] cursor-pointer bg-transparent border border-[#d3e0e4] rounded px-1 py-0.5 hover:border-[#c4392b] transition-all" title="Eliminar">✖</button>
+          <button data-seq-up="${i}" class="font-serif text-[10px] text-sheet-mute hover:text-sheet-ink cursor-pointer bg-transparent border border-sheet-line rounded px-1 py-0.5 hover:border-sheet-mute transition-all" title="Subir">↑</button>
+          <button data-seq-down="${i}" class="font-serif text-[10px] text-sheet-mute hover:text-sheet-ink cursor-pointer bg-transparent border border-sheet-line rounded px-1 py-0.5 hover:border-sheet-mute transition-all" title="Bajar">↓</button>
+          <button data-seq-delete="${i}" class="font-serif text-[10px] text-sheet-accent hover:text-sheet-accent-hover cursor-pointer bg-transparent border border-sheet-line rounded px-1 py-0.5 hover:border-sheet-red transition-all" title="Eliminar">✖</button>
         </div>
       </div>
     `;
   }).join("");
 
   container.innerHTML = `
-    <div class="bg-white border border-[#d3e0e4] rounded-[3px] mb-1">
-      <div class="flex items-center gap-2 py-1 px-2 border-b border-[#e8edef] text-[10px] text-[#8b98a3] uppercase tracking-wider">
+    <div class="bg-sheet-card border border-sheet-line rounded-[3px] mb-1">
+      <div class="flex items-center gap-2 py-1 px-2 border-b border-sheet-line-soft text-[10px] text-sheet-faint uppercase tracking-wider">
         <span class="w-5 text-right shrink-0">#</span>
         <span class="shrink-0">Ficha</span>
         <span class="shrink-0">Conf</span>
@@ -183,7 +183,7 @@ export function renderOperationsList() {
       </div>
       ${rows}
     </div>
-    <p class="text-[10px] text-[#8b98a3] font-mono">${state.sequence.length} fichas en secuencia</p>
+    <p class="text-[10px] text-sheet-faint font-mono">${state.sequence.length} fichas en secuencia</p>
   `;
 }
 
@@ -301,10 +301,10 @@ export function initStateManager() {
     genMode = mode;
     if (btnSeq && btnMatrix) {
       btnSeq.className = `gen-mode-btn font-serif font-bold text-[11px] py-1.5 px-4 rounded-[3px] cursor-pointer transition-all ${
-        mode === "seq" ? "bg-[#33393e] text-white border border-[#33393e]" : "bg-white text-[#6b7680] border border-[#d3e0e4] hover:bg-[#f5f7f8]"
+        mode === "seq" ? "bg-sheet-solid text-white border border-sheet-solid" : "bg-sheet-card text-sheet-mute border border-sheet-line hover:bg-sheet-hover"
       }`;
       btnMatrix.className = `gen-mode-btn font-serif font-bold text-[11px] py-1.5 px-4 rounded-[3px] cursor-pointer transition-all ${
-        mode === "matrix" ? "bg-[#33393e] text-white border border-[#33393e]" : "bg-white text-[#6b7680] border border-[#d3e0e4] hover:bg-[#f5f7f8]"
+        mode === "matrix" ? "bg-sheet-solid text-white border border-sheet-solid" : "bg-sheet-card text-sheet-mute border border-sheet-line hover:bg-sheet-hover"
       }`;
     }
     if (seqParams) seqParams.classList.toggle("hidden", mode !== "seq");

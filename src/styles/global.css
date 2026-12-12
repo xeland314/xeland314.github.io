@@ -14,6 +14,46 @@
   );
 
   --breakpoint-mobile: 330px;
+
+  --font-pixel: "Pixelify Sans", monospace;
+}
+
+/* "Hoja cuadriculada" de Dominós y El Intruso: un solo juego de colores con su
+   versión oscura más abajo, para no repetir dark: en cada clase. */
+@theme static {
+  --color-sheet-bg: #eaf1f3;
+  --color-sheet-grid: #d3e0e4;
+  --color-sheet-card: #ffffff;
+  --color-sheet-soft: #f8fafb;
+  --color-sheet-hover: #f5f7f8;
+  --color-sheet-line: #d3e0e4;
+  --color-sheet-line-soft: #e8edef;
+  --color-sheet-ink: #33393e;
+  --color-sheet-mute: #5d6871;
+  --color-sheet-faint: #65727d;
+  --color-sheet-solid: #33393e;
+  --color-sheet-solid-hover: #1f2428;
+  --color-sheet-red: #c4392b;
+  --color-sheet-red-hover: #a32f23;
+  --color-sheet-accent: #c4392b;
+  --color-sheet-accent-hover: #a32f23;
+}
+
+.dark {
+  --color-sheet-bg: #0f161b;
+  --color-sheet-grid: #18222a;
+  --color-sheet-card: #18222a;
+  --color-sheet-soft: #141c22;
+  --color-sheet-hover: #212d36;
+  --color-sheet-line: #2e3c46;
+  --color-sheet-line-soft: #26323b;
+  --color-sheet-ink: #e3eaee;
+  --color-sheet-mute: #a9b7c1;
+  --color-sheet-faint: #8e9da8;
+  --color-sheet-solid: #4a5a66;
+  --color-sheet-solid-hover: #5a6c79;
+  --color-sheet-accent: #f58a7c;
+  --color-sheet-accent-hover: #ffab9f;
 }
 
 /*
@@ -115,6 +155,15 @@ html {
     font-style: normal;
     font-weight: 100 900;
     src: url("/fonts/Inter-VariableFont-latin.woff2") format("woff2-variations");
+}
+
+/* Títulos del inicio y de contacto (Pixelify Sans, licencia OFL) */
+@font-face {
+    font-display: swap;
+    font-family: "Pixelify Sans";
+    font-style: normal;
+    font-weight: 400 700;
+    src: url("/fonts/PixelifySans-latin.woff2") format("woff2");
 }
 
 @theme {

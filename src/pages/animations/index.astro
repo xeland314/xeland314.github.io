@@ -21,12 +21,12 @@ const siteImage = "https://xeland314.github.io/assets/images/logo_v3.png";
   image={siteImage}
   canonical={siteUrl}
 >
-  <main class="min-h-screen bg-[#060a0f] text-gray-200 py-12 px-4 sm:px-8">
+  <main class="min-h-screen bg-gray-50 dark:bg-[#060a0f] text-gray-800 dark:text-gray-200 py-12 px-4 sm:px-8">
     <div class="max-w-6xl mx-auto">
       <header class="mb-14">
         <a
           href="/"
-          class="text-blue-400 hover:underline mb-6 inline-flex items-center gap-2 font-bold transition-all hover:-translate-x-1"
+          class="text-blue-600 dark:text-blue-400 hover:underline mb-6 inline-flex items-center gap-2 font-bold transition-all hover:-translate-x-1"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -44,20 +44,20 @@ const siteImage = "https://xeland314.github.io/assets/images/logo_v3.png";
           Volver al inicio
         </a>
         <h1
-          class="text-4xl md:text-6xl font-black text-white mb-6 tracking-tighter"
+          class="text-4xl md:text-6xl font-black text-gray-900 dark:text-white mb-6 tracking-tighter"
         >
           Animaciones de{" "}
           <span
-            class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400"
+            class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 to-emerald-600 dark:from-cyan-400 dark:to-emerald-400"
             >Código</span
           >
         </h1>
-        <p class="text-xl text-gray-400 max-w-3xl leading-relaxed">
-          Conceptos de <span class="text-cyan-400 font-bold">Go</span>,{" "}
-          <span class="text-emerald-400 font-bold">Python</span>,{" "}
-          <span class="text-purple-400 font-bold">Git</span>,{" "}
-          <span class="text-sky-400 font-bold">HTTP/2</span> y{" "}
-          <span class="text-orange-400 font-bold">Linux</span> explicados con
+        <p class="text-xl text-gray-600 dark:text-gray-400 max-w-3xl leading-relaxed">
+          Conceptos de <span class="text-cyan-700 dark:text-cyan-400 font-bold">Go</span>,{" "}
+          <span class="text-emerald-700 dark:text-emerald-400 font-bold">Python</span>,{" "}
+          <span class="text-purple-700 dark:text-purple-400 font-bold">Git</span>,{" "}
+          <span class="text-sky-700 dark:text-sky-400 font-bold">HTTP/2</span> y{" "}
+          <span class="text-orange-700 dark:text-orange-400 font-bold">Linux</span> explicados con
           animaciones narradas. Cada una muestra el flujo de ejecución paso a
           paso, con exportación a video vertical para redes sociales.
         </p>
@@ -70,10 +70,10 @@ const siteImage = "https://xeland314.github.io/assets/images/logo_v3.png";
               href={`/animations/${anim.slug}/`}
               aria-label={`${anim.title.es} — ${anim.description.es}`}
               data-animation-card
-              class="group relative flex flex-col gap-4 p-6 rounded-3xl border border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06] transition-all duration-300 hover:-translate-y-1 overflow-hidden"
+              class="group relative flex flex-col gap-4 p-6 rounded-3xl border border-gray-200 bg-white shadow-sm hover:border-gray-300 hover:shadow-md dark:border-white/10 dark:bg-white/[0.03] dark:shadow-none dark:hover:border-white/25 dark:hover:bg-white/[0.06] transition-all duration-300 hover:-translate-y-1 overflow-hidden"
             >
               <span
-                class="absolute top-4 right-5 font-mono text-xs text-white/20 font-bold"
+                class="absolute top-4 right-5 font-mono text-xs text-gray-400 dark:text-white/30 font-bold"
                 aria-hidden="true"
               >
                 {String(idx + 1).padStart(2, "0")}
@@ -102,21 +102,21 @@ const siteImage = "https://xeland314.github.io/assets/images/logo_v3.png";
 
               <div class="flex-1">
                 <h2
-                  class="text-lg font-black text-white group-hover:text-cyan-300 transition-colors tracking-tight"
+                  class="text-lg font-black text-gray-900 dark:text-white group-hover:text-cyan-700 dark:group-hover:text-cyan-300 transition-colors tracking-tight"
                 >
                   {anim.title.es}
                 </h2>
-                <p class="mt-2 text-sm text-gray-400 leading-relaxed">
+                <p class="mt-2 text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
                   {anim.description.es}
                 </p>
               </div>
 
               <div class="flex items-center justify-between">
-                <span class="text-[10px] font-mono font-bold text-white/40 uppercase tracking-wider bg-white/5 border border-white/10 px-2 py-0.5 rounded">
+                <span class="text-[10px] font-mono font-bold text-gray-600 dark:text-white/60 uppercase tracking-wider bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 px-2 py-0.5 rounded">
                   {anim.badge.es}
                 </span>
                 <span
-                  class="text-xs font-bold text-cyan-300 opacity-0 group-hover:opacity-100 transition-opacity"
+                  class="text-xs font-bold text-cyan-700 dark:text-cyan-300 opacity-0 group-hover:opacity-100 transition-opacity"
                 >
                   Ver animación →
                 </span>
@@ -130,7 +130,7 @@ const siteImage = "https://xeland314.github.io/assets/images/logo_v3.png";
         <button
           id="toggle-more-animations"
           type="button"
-          class="hidden px-6 py-3 rounded-2xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.09] hover:border-cyan-400/40 text-sm font-bold text-cyan-300 transition-all active:scale-95"
+          class="hidden px-6 py-3 rounded-2xl border border-gray-300 bg-white hover:bg-gray-100 hover:border-cyan-600/50 dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.09] dark:hover:border-cyan-400/40 text-sm font-bold text-cyan-700 dark:text-cyan-300 transition-all active:scale-95"
         >
           Ver más animaciones
         </button>

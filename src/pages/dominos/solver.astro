@@ -30,35 +30,35 @@ const examples = [
   canonical={siteUrl}
 >
   <div
-    class="min-h-screen py-8 sm:py-10 px-4 sm:px-5 text-[#33393e] font-mono bg-[#eaf1f3]"
-    style="background-image: linear-gradient(#d3e0e4 1px, transparent 1px), linear-gradient(90deg, #d3e0e4 1px, transparent 1px); background-size: 100% 32px, 32px 100%;"
+    class="min-h-screen py-8 sm:py-10 px-4 sm:px-5 text-sheet-ink font-mono bg-sheet-bg"
+    style="background-image: linear-gradient(var(--color-sheet-grid) 1px, transparent 1px), linear-gradient(90deg, var(--color-sheet-grid) 1px, transparent 1px); background-size: 100% 32px, 32px 100%;"
   >
     <div
-      class="max-w-[720px] mx-auto bg-white/55 border border-[#d3e0e4] rounded p-5 sm:p-8 sm:p-9 shadow-[0_1px_0_rgba(0,0,0,0.03)]"
+      class="max-w-[720px] mx-auto bg-sheet-card/55 border border-sheet-line rounded p-5 sm:p-8 sm:p-9 shadow-[0_1px_0_rgba(0,0,0,0.03)]"
     >
       <a
         href="/dominos/"
-        class="text-xs text-[#c4392b] hover:underline mb-4 inline-block"
+        class="text-xs text-sheet-accent hover:underline mb-4 inline-block"
         >← Volver al visualizador</a
       >
 
-      <p class="text-[11px] tracking-[0.16em] text-[#8b98a3] uppercase mb-1.5">
+      <p class="text-[11px] tracking-[0.16em] text-sheet-faint uppercase mb-1.5">
         Juegos de mesa · dominó · solver
       </p>
-      <h1 class="font-serif font-bold text-[28px] mb-1.5 text-[#33393e]">
+      <h1 class="font-serif font-bold text-[28px] mb-1.5 text-sheet-ink">
         Solver de secuencias
       </h1>
       <p
-        class="text-[#6b7680] font-serif text-[14.5px] leading-relaxed mb-[26px] max-w-[56ch]"
+        class="text-sheet-mute font-serif text-[14.5px] leading-relaxed mb-[26px] max-w-[56ch]"
       >
         Ingresa una secuencia de fichas en notación
-        <code class="font-mono text-[#c4392b]">dXX</code> y el solver aplica
+        <code class="font-mono text-sheet-accent">dXX</code> y el solver aplica
         estrategias heurísticas sobre aritmética módulo 7 para predecir la
         siguiente ficha. Cada valor va de 0 a 6, donde 6 + 1 = 0 y 0 − 1 = 6.
       </p>
 
       <div class="mb-[22px]">
-        <label for="seq-input" class="block text-xs tracking-[0.06em] uppercase text-[#6b7680] mb-2">
+        <label for="seq-input" class="block text-xs tracking-[0.06em] uppercase text-sheet-mute mb-2">
           Secuencia (notación dXX)
         </label>
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -68,11 +68,11 @@ const examples = [
             value="d01d12d23"
             placeholder="ej: d01d12d23"
             spellcheck="false"
-            class="flex-1 min-w-0 bg-white border border-[#d3e0e4] rounded-[3px] py-3 px-3.5 font-mono text-base tracking-[0.04em] text-[#33393e] focus:outline-2 focus:outline-[#c4392b] focus:outline-offset-1"
+            class="flex-1 min-w-0 bg-sheet-card border border-sheet-line rounded-[3px] py-3 px-3.5 font-mono text-base tracking-[0.04em] text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
           />
           <button
             id="btn-solve"
-            class="font-serif font-bold text-sm bg-[#c4392b] text-white border-0 py-3 px-[22px] rounded-[3px] cursor-pointer tracking-[0.02em] hover:bg-[#a32f23] focus:outline-2 focus:outline-[#c4392b] focus:outline-offset-1 whitespace-nowrap"
+            class="font-serif font-bold text-sm bg-sheet-red text-white border-0 py-3 px-[22px] rounded-[3px] cursor-pointer tracking-[0.02em] hover:bg-sheet-red-hover focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1 whitespace-nowrap"
           >
             Resolver
           </button>
@@ -81,7 +81,7 @@ const examples = [
         <div class="mt-3 flex flex-wrap gap-1.5">
           {examples.map((ex) => (
             <button
-              class="example-btn font-mono text-[10.5px] bg-white border border-[#d3e0e4] rounded-[3px] px-2.5 py-1.5 text-[#6b7680] cursor-pointer hover:text-[#33393e] hover:border-[#6b7680] transition-all"
+              class="example-btn font-mono text-[10.5px] bg-sheet-card border border-sheet-line rounded-[3px] px-2.5 py-1.5 text-sheet-mute cursor-pointer hover:text-sheet-ink hover:border-sheet-mute transition-all"
               data-example={ex.label}
               title={ex.hint}
             >
@@ -109,12 +109,12 @@ const examples = [
       const svg = renderTileSVG(tile);
       const label = tileLabel(tile);
       const borderClass = highlighted
-        ? "border-[#c4392b] ring-2 ring-[#c4392b]/20"
-        : "border-[#d3e0e4]";
+        ? "border-sheet-red ring-2 ring-sheet-red/20"
+        : "border-sheet-line";
       return `
-        <div class="flex flex-col items-center gap-1 bg-white border ${borderClass} rounded-[3px] p-2">
+        <div class="flex flex-col items-center gap-1 bg-sheet-card border ${borderClass} rounded-[3px] p-2">
           ${svg}
-          <span class="text-[10px] text-[#8b98a3] font-mono">${label}</span>
+          <span class="text-[10px] text-sheet-faint font-mono">${label}</span>
         </div>
       `;
     }
@@ -129,10 +129,10 @@ const examples = [
 
       if (dominoes.length === 0) {
         container.innerHTML = `
-          <div class="border-t border-dashed border-[#d3e0e4] pt-5 mt-1.5">
-            <p class="text-[#8b98a3] font-serif text-sm">
+          <div class="border-t border-dashed border-sheet-line pt-5 mt-1.5">
+            <p class="text-sheet-faint font-serif text-sm">
               No se encontraron fichas válidas. Usa la notación
-              <code class="font-mono text-[#c4392b]">dXX</code>, por ejemplo
+              <code class="font-mono text-sheet-accent">dXX</code>, por ejemplo
               <code class="font-mono">d01d12d23</code>.
             </p>
           </div>
@@ -147,24 +147,24 @@ const examples = [
 
       const predictionHtml = prediction
         ? `
-          <div class="bg-[#f8fafb] border border-[#e8edef] rounded-[3px] p-4 mb-4">
+          <div class="bg-sheet-soft border border-sheet-line-soft rounded-[3px] p-4 mb-4">
             <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-3">
-              <span class="text-[10px] tracking-[0.04em] uppercase text-[#8b98a3] font-mono">Siguiente ficha</span>
-              <span class="font-mono text-[13px] text-[#c4392b] font-bold">${prediction.formatted}</span>
-              <span class="font-serif text-[11px] text-[#6b7680]">${prediction.strategyName}</span>
-              <span class="text-[10px] text-[#8b98a3] font-mono">confianza ${Math.round(prediction.confidence * 100)}%</span>
+              <span class="text-[10px] tracking-[0.04em] uppercase text-sheet-faint font-mono">Siguiente ficha</span>
+              <span class="font-mono text-[13px] text-sheet-accent font-bold">${prediction.formatted}</span>
+              <span class="font-serif text-[11px] text-sheet-mute">${prediction.strategyName}</span>
+              <span class="text-[10px] text-sheet-faint font-mono">confianza ${Math.round(prediction.confidence * 100)}%</span>
             </div>
             <div class="flex flex-col items-center gap-2">
               ${tileToHtml(prediction.nextDomino[0], prediction.nextDomino[1], true)}
             </div>
-            <div class="mt-3 w-full h-1.5 bg-[#e8edef] rounded-full overflow-hidden">
-              <div class="h-full bg-[#c4392b] rounded-full" style="width: ${Math.round(prediction.confidence * 100)}%"></div>
+            <div class="mt-3 w-full h-1.5 bg-sheet-line-soft rounded-full overflow-hidden">
+              <div class="h-full bg-sheet-red rounded-full" style="width: ${Math.round(prediction.confidence * 100)}%"></div>
             </div>
           </div>
         `
         : `
-          <div class="bg-[#f8fafb] border border-[#e8edef] rounded-[3px] p-4 mb-4">
-            <p class="text-[#8b98a3] font-serif text-sm">
+          <div class="bg-sheet-soft border border-sheet-line-soft rounded-[3px] p-4 mb-4">
+            <p class="text-sheet-faint font-serif text-sm">
               No se pudo predecir la siguiente ficha con las estrategias disponibles.
               Prueba con más fichas o un patrón más claro.
             </p>
@@ -175,15 +175,15 @@ const examples = [
         matches.length > 1
           ? `
           <div class="mb-4">
-            <span class="text-[10px] tracking-[0.04em] uppercase text-[#8b98a3] font-mono block mb-2">Hipótesis detectadas</span>
+            <span class="text-[10px] tracking-[0.04em] uppercase text-sheet-faint font-mono block mb-2">Hipótesis detectadas</span>
             <div class="flex flex-col gap-1.5">
               ${matches
                 .map(
                   (m) => `
-                <div class="flex items-center gap-2 justify-between bg-white border border-[#d3e0e4] rounded-[3px] px-3 py-2 text-[12px]">
-                  <span class="font-mono text-[#33393e]">${m.formatted}</span>
-                  <span class="font-serif text-[11px] text-[#6b7680] flex-1 text-left pl-2">${m.strategyName}</span>
-                  <span class="text-[10px] text-[#8b98a3] font-mono shrink-0">${Math.round(m.confidence * 100)}%</span>
+                <div class="flex items-center gap-2 justify-between bg-sheet-card border border-sheet-line rounded-[3px] px-3 py-2 text-[12px]">
+                  <span class="font-mono text-sheet-ink">${m.formatted}</span>
+                  <span class="font-serif text-[11px] text-sheet-mute flex-1 text-left pl-2">${m.strategyName}</span>
+                  <span class="text-[10px] text-sheet-faint font-mono shrink-0">${Math.round(m.confidence * 100)}%</span>
                 </div>
               `,
                 )
@@ -194,17 +194,17 @@ const examples = [
           : "";
 
       container.innerHTML = `
-        <div class="border-t border-dashed border-[#d3e0e4] pt-5 mt-1.5">
+        <div class="border-t border-dashed border-sheet-line pt-5 mt-1.5">
           <div class="flex items-baseline gap-2.5 mb-3">
-            <span class="text-[#c4392b] font-serif font-bold text-[13px] uppercase tracking-[0.08em]">Resultado</span>
-            <span class="text-[#33393e] font-serif text-sm">
+            <span class="text-sheet-accent font-serif font-bold text-[13px] uppercase tracking-[0.08em]">Resultado</span>
+            <span class="text-sheet-ink font-serif text-sm">
               <span class="font-bold">${dominoes.length}</span> fichas detectadas
             </span>
           </div>
 
           <div class="mb-4">
-            <span class="text-[10px] tracking-[0.04em] uppercase text-[#8b98a3] font-mono block mb-2">Secuencia ingresada</span>
-            <div class="flex flex-wrap gap-2 bg-[#f8fafb] border border-[#e8edef] rounded-[3px] p-3 items-center justify-center">
+            <span class="text-[10px] tracking-[0.04em] uppercase text-sheet-faint font-mono block mb-2">Secuencia ingresada</span>
+            <div class="flex flex-wrap gap-2 bg-sheet-soft border border-sheet-line-soft rounded-[3px] p-3 items-center justify-center">
               ${tilesHtml}
             </div>
           </div>
@@ -212,9 +212,9 @@ const examples = [
           ${predictionHtml}
           ${allStrategiesHtml}
 
-          <div class="bg-[#f8fafb] border border-[#e8edef] rounded-[3px] p-3 mb-4">
-            <span class="text-[10px] tracking-[0.04em] uppercase text-[#8b98a3] font-mono block mb-1">Cálculo</span>
-            <code class="font-mono text-[13px] text-[#33393e] break-all">${raw}</code>
+          <div class="bg-sheet-soft border border-sheet-line-soft rounded-[3px] p-3 mb-4">
+            <span class="text-[10px] tracking-[0.04em] uppercase text-sheet-faint font-mono block mb-1">Cálculo</span>
+            <code class="font-mono text-[13px] text-sheet-ink break-all">${raw}</code>
           </div>
         </div>
       `;

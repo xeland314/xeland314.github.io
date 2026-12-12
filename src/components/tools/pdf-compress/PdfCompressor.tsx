@@ -176,8 +176,8 @@ export default function PdfCompressor() {
   return (
     <div className="w-full max-w-6xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-3xl p-6 sm:p-8 shadow-sm">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xs font-bold tracking-widest uppercase text-violet-700">Comprimir PDF — vista hoja por hoja</h2>
-        {entries.length>0 && <span className="text-xs font-mono text-gray-500">{entries.length} archivo{entries.length>1?"s":""} · {totalOrigKB.toFixed(1)} KB</span>}
+        <h2 className="text-xs font-bold tracking-widest uppercase text-violet-700 dark:text-violet-300">Comprimir PDF — vista hoja por hoja</h2>
+        {entries.length>0 && <span className="text-xs font-mono text-gray-500 dark:text-gray-400">{entries.length} archivo{entries.length>1?"s":""} · {totalOrigKB.toFixed(1)} KB</span>}
       </div>
 
       <div
@@ -188,41 +188,41 @@ export default function PdfCompressor() {
       >
         <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center mx-auto mb-3 text-white text-lg">🗜</div>
         <p className="text-sm font-bold text-gray-900 dark:text-white">Arrastra PDF o ZIP con PDFs</p>
-        <p className="text-xs text-gray-500 mt-1">PDF · ZIP · 100% offline · sin miniaturas</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">PDF · ZIP · 100% offline · sin miniaturas</p>
         <input ref={fileInputRef} type="file" accept="application/pdf,.pdf,.zip,application/zip" className="hidden" onChange={e=>{ const f=e.target.files?.[0]; if(f) handleFile(f); if(fileInputRef.current) fileInputRef.current.value="";}} />
         {currentEntry && <p className="mt-3 text-xs font-mono text-gray-600 dark:text-gray-400">{inputKind==="zip" ? `${zipName} · ${entries.length} PDFs` : currentEntry.name} · {pageCount} pág</p>}
       </div>
 
       {entries.length>0 && (
         <div className="mt-6 space-y-4">
-          <div className="p-4 bg-violet-50 dark:bg-violet-950/20 border border-violet-200 rounded-2xl">
-            <p className="text-xs font-bold tracking-widest uppercase text-violet-800 mb-2">Nivel de compresión</p>
+          <div className="p-4 bg-violet-50 dark:bg-violet-950/20 border border-violet-200 rounded-2xl dark:border-violet-900">
+            <p className="text-xs font-bold tracking-widest uppercase text-violet-800 mb-2 dark:text-violet-300">Nivel de compresión</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {(Object.entries(COMPRESSION_PRESETS) as [CompressionLevel, typeof COMPRESSION_PRESETS[CompressionLevel]][]).map(([k,v])=>{
                 const sel=compressionLevel===k;
                 return (
-                  <button key={k} onClick={()=>setCompressionLevel(k)} className={`text-left p-3 rounded-xl border-2 ${sel?"bg-white border-violet-500 shadow-sm":"bg-white/60 border-violet-100 hover:border-violet-300"}`}>
-                    <div className="flex justify-between items-start gap-2"><span className={`text-xs font-black ${sel?"text-violet-700":"text-gray-700"}`}>{v.label}</span><span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${sel?"border-violet-600 bg-violet-600":"border-gray-300"}`}>{sel&&<span className="w-1.5 h-1.5 bg-white rounded-full"/>}</span></div>
-                    <div className="text-[11px] text-gray-500 mt-1 leading-snug">{v.description}</div>
-                    <div className="text-[10px] font-mono text-violet-600 mt-1">{v.requiresRaster?`~${v.scale}px · q${v.quality}${v.grayscale?" · gris":""}`:"vectorial"}</div>
+                  <button key={k} onClick={()=>setCompressionLevel(k)} className={`text-left p-3 rounded-xl border-2 ${sel?"bg-white border-violet-500 shadow-sm dark:bg-gray-800":"bg-white/60 border-violet-100 hover:border-violet-300 dark:bg-gray-900/60 dark:border-violet-900/60"}`}>
+                    <div className="flex justify-between items-start gap-2"><span className={`text-xs font-black ${sel?"text-violet-700 dark:text-violet-300":"text-gray-700 dark:text-gray-200"}`}>{v.label}</span><span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${sel?"border-violet-600 bg-violet-600":"border-gray-300"}`}>{sel&&<span className="w-1.5 h-1.5 bg-white rounded-full dark:bg-gray-800"/>}</span></div>
+                    <div className="text-[11px] text-gray-500 dark:text-gray-400 mt-1 leading-snug">{v.description}</div>
+                    <div className="text-[10px] font-mono text-violet-600 mt-1 dark:text-violet-300">{v.requiresRaster?`~${v.scale}px · q${v.quality}${v.grayscale?" · gris":""}`:"vectorial"}</div>
                   </button>
                 );
               })}
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
               <button onClick={handleDownload} disabled={isProcessing} className="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-40 text-white text-sm font-bold">⬇ Descargar {inputKind==="zip"?"ZIP":"PDF"} comprimido</button>
-              <button onClick={previewCompressed} disabled={isProcessing || !currentEntry} className="px-5 py-2.5 rounded-xl border bg-white text-sm font-semibold">👁 Previsualizar esta hoja comprimida</button>
-              {isProcessing && progress && <span className="text-xs self-center text-violet-700">{progress.done.toFixed(1)}/{progress.total}</span>}
-              {stats && <span className="text-xs font-mono bg-white border px-2.5 py-1 rounded-full text-violet-700">{formatSaved(stats)}</span>}
-              {zipStats && <span className="text-xs font-mono bg-white border px-2.5 py-1 rounded-full text-violet-700">{zipStats.reduce((s,v)=>s+v.original,0)/1024|0}→{zipStats.reduce((s,v)=>s+v.compressed,0)/1024|0} KB</span>}
+              <button onClick={previewCompressed} disabled={isProcessing || !currentEntry} className="px-5 py-2.5 rounded-xl border bg-white text-sm font-semibold dark:bg-gray-800 dark:border-gray-600">👁 Previsualizar esta hoja comprimida</button>
+              {isProcessing && progress && <span className="text-xs self-center text-violet-700 dark:text-violet-300">{progress.done.toFixed(1)}/{progress.total}</span>}
+              {stats && <span className="text-xs font-mono bg-white border px-2.5 py-1 rounded-full text-violet-700 dark:bg-gray-800 dark:text-violet-300 dark:border-gray-600">{formatSaved(stats)}</span>}
+              {zipStats && <span className="text-xs font-mono bg-white border px-2.5 py-1 rounded-full text-violet-700 dark:bg-gray-800 dark:text-violet-300 dark:border-gray-600">{zipStats.reduce((s,v)=>s+v.original,0)/1024|0}→{zipStats.reduce((s,v)=>s+v.compressed,0)/1024|0} KB</span>}
             </div>
-            {isProcessing && progress && <div className="mt-2 w-full bg-violet-100 rounded-full h-2 overflow-hidden"><div className="bg-violet-600 h-2 transition-all" style={{width:`${(progress.done/progress.total)*100}%`}}/></div>}
+            {isProcessing && progress && <div className="mt-2 w-full bg-violet-100 rounded-full h-2 overflow-hidden dark:bg-violet-950"><div className="bg-violet-600 h-2 transition-all" style={{width:`${(progress.done/progress.total)*100}%`}}/></div>}
           </div>
 
           {inputKind==="zip" && (
             <div className="flex flex-wrap gap-2 p-3 bg-gray-50 dark:bg-gray-800/40 border rounded-2xl">
-              <span className="text-xs font-bold text-gray-600 self-center">Archivo en ZIP:</span>
-              <select value={fileIdx} onChange={e=>{setFileIdx(Number(e.target.value)); setPageIdx(0);}} className="bg-white dark:bg-gray-900 border rounded-lg px-2 py-2 text-sm min-w-[200px]">
+              <span className="text-xs font-bold text-gray-600 self-center dark:text-gray-300">Archivo en ZIP:</span>
+              <select value={fileIdx} onChange={e=>{setFileIdx(Number(e.target.value)); setPageIdx(0);}} className="bg-white dark:bg-gray-900 border rounded-lg px-2 py-2 text-sm min-w-[200px] dark:border-gray-600">
                 {entries.map((e,i)=><option key={i} value={i}>{e.name} · {(e.bytes.length/1024).toFixed(1)} KB</option>)}
               </select>
             </div>
@@ -231,21 +231,21 @@ export default function PdfCompressor() {
           <div className="border rounded-2xl overflow-hidden bg-gray-50 dark:bg-gray-950">
             <div className="flex items-center justify-between p-3 border-b bg-white dark:bg-gray-900">
               <div className="flex items-center gap-2">
-                <button onClick={()=>setPageIdx(p=>Math.max(0,p-1))} disabled={pageIdx===0} className="px-3 py-1.5 rounded-lg border bg-white disabled:opacity-40 text-sm">‹ Anterior</button>
+                <button onClick={()=>setPageIdx(p=>Math.max(0,p-1))} disabled={pageIdx===0} className="px-3 py-1.5 rounded-lg border bg-white disabled:opacity-40 text-sm dark:bg-gray-800 dark:border-gray-600">‹ Anterior</button>
                 <span className="text-sm font-mono">Hoja {pageIdx+1} / {pageCount || "—"}</span>
-                <button onClick={()=>setPageIdx(p=>Math.min((pageCount-1)||0,p+1))} disabled={pageIdx>=pageCount-1} className="px-3 py-1.5 rounded-lg border bg-white disabled:opacity-40 text-sm">Siguiente ›</button>
+                <button onClick={()=>setPageIdx(p=>Math.min((pageCount-1)||0,p+1))} disabled={pageIdx>=pageCount-1} className="px-3 py-1.5 rounded-lg border bg-white disabled:opacity-40 text-sm dark:bg-gray-800 dark:border-gray-600">Siguiente ›</button>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-gray-500 hidden sm:inline">{currentEntry?.name}</span>
-                <span className={`text-xs px-2 py-1 rounded-full border ${previewMode==="compressed"?"bg-amber-100 text-amber-700 border-amber-200":"bg-gray-100 text-gray-600"}`}>{previewMode==="compressed"?"Vista comprimida":"Original"}</span>
-                {previewCompressedUrl && previewMode==="compressed" && <button onClick={()=>{ setPreviewMode("original"); if(currentEntry) renderPage(currentEntry, pageIdx); }} className="text-xs px-2 py-1 rounded-full border bg-white">Ver original</button>}
+                <span className="text-xs text-gray-500 dark:text-gray-400 hidden sm:inline">{currentEntry?.name}</span>
+                <span className={`text-xs px-2 py-1 rounded-full border ${previewMode==="compressed"?"bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-900":"bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"}`}>{previewMode==="compressed"?"Vista comprimida":"Original"}</span>
+                {previewCompressedUrl && previewMode==="compressed" && <button onClick={()=>{ setPreviewMode("original"); if(currentEntry) renderPage(currentEntry, pageIdx); }} className="text-xs px-2 py-1 rounded-full border bg-white dark:bg-gray-800 dark:border-gray-600">Ver original</button>}
               </div>
             </div>
             <div className="p-4 flex justify-center bg-white dark:bg-gray-950 min-h-[400px] overflow-auto">
               <canvas ref={canvasRef} className="max-w-full h-auto shadow border" />
             </div>
-            {previewSize && previewMode==="compressed" && <div className="p-2 text-center text-xs font-mono text-gray-600 border-t bg-amber-50">Estimación JPEG hoja: {previewSize.origKB} KB → {previewSize.compKB} KB · nivel {compressionLevel}{previewCompressedUrl?" · previsualización raster":""}</div>}
-            {!previewCompressedUrl && <div className="p-2 text-center text-xs text-gray-500 border-t">Pulsa “Previsualizar esta hoja comprimida” para ver cómo quedaría sin generar el PDF final. Sin miniaturas.</div>}
+            {previewSize && previewMode==="compressed" && <div className="p-2 text-center text-xs font-mono text-gray-600 border-t bg-amber-50 dark:text-gray-300 dark:bg-amber-950/30">Estimación JPEG hoja: {previewSize.origKB} KB → {previewSize.compKB} KB · nivel {compressionLevel}{previewCompressedUrl?" · previsualización raster":""}</div>}
+            {!previewCompressedUrl && <div className="p-2 text-center text-xs text-gray-500 dark:text-gray-400 border-t">Pulsa “Previsualizar esta hoja comprimida” para ver cómo quedaría sin generar el PDF final. Sin miniaturas.</div>}
           </div>
         </div>
       )}

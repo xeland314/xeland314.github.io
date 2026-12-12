@@ -81,7 +81,7 @@ export function MapView({
         }}
       >
         <MapContainer center={center} zoom={13} style={{ height: "100%", width: "100%" }} ref={mapRef as any} zoomControl={false}>
-          <TileLayer attribution={TILE_PROVIDERS[tileProvider].attribution} url={TILE_PROVIDERS[tileProvider].url} crossOrigin={true} keepBuffer={2} updateWhenZooming={false} />
+          <TileLayer key={tileProvider} maxZoom={19} maxNativeZoom={TILE_PROVIDERS[tileProvider].maxNativeZoom ?? 19} attribution={TILE_PROVIDERS[tileProvider].attribution} url={TILE_PROVIDERS[tileProvider].url} crossOrigin={true} keepBuffer={2} updateWhenZooming={false} />
           <MapClickHandler onAdd={onAddMarker} rotationDeg={rotationDeg} />
 
           {showPolyline && markers.length > 1 && routeCoords.length === 0 && (

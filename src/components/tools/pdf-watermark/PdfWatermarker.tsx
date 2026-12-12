@@ -116,8 +116,8 @@ export default function PdfWatermarker() {
   return (
     <div className="w-full max-w-6xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-3xl p-6 sm:p-8 shadow-sm">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xs font-bold tracking-widest uppercase text-sky-700">Marca de agua — hoja por hoja</h2>
-        {entries.length > 0 && <span className="text-xs font-mono text-gray-500">{entries.length} archivo{entries.length>1?"s":""} · {pageCount} pág</span>}
+        <h2 className="text-xs font-bold tracking-widest uppercase text-sky-700 dark:text-sky-300">Marca de agua — hoja por hoja</h2>
+        {entries.length > 0 && <span className="text-xs font-mono text-gray-500 dark:text-gray-400">{entries.length} archivo{entries.length>1?"s":""} · {pageCount} pág</span>}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -129,19 +129,19 @@ export default function PdfWatermarker() {
         >
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center mx-auto mb-2 text-white">📄</div>
           <p className="text-sm font-bold">PDF o ZIP con PDFs</p>
-          <p className="text-xs text-gray-500">Arrastra aquí</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">Arrastra aquí</p>
           <input ref={fileInputRef} type="file" accept="application/pdf,.pdf,.zip" className="hidden" onChange={e=>{const f=e.target.files?.[0]; if(f) handleFile(f); if(fileInputRef.current) fileInputRef.current.value="";}} />
-          {currentEntry && <p className="mt-2 text-xs font-mono text-gray-600">{inputKind==="zip"?`${zipName} · ${entries.length} PDFs`:currentEntry.name}</p>}
+          {currentEntry && <p className="mt-2 text-xs font-mono text-gray-600 dark:text-gray-300">{inputKind==="zip"?`${zipName} · ${entries.length} PDFs`:currentEntry.name}</p>}
         </div>
 
         <div className="border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-2xl p-6 text-center">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center mx-auto mb-2 text-white">🖼</div>
           <p className="text-sm font-bold">Marca (imagen con fondo blanco)</p>
-          <p className="text-xs text-gray-500">PNG/JPG — blanco se hace transparente</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">PNG/JPG — blanco se hace transparente</p>
           <input ref={wmInputRef} type="file" accept="image/*" className="hidden" onChange={e=>{const f=e.target.files?.[0]; if(f) handleWatermarkFile(f);}} />
           <div className="mt-3 flex justify-center gap-2">
             <button onClick={()=>wmInputRef.current?.click()} className="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold">{watermarkDataUrl?"Cambiar":"Cargar marca"}</button>
-            {watermarkDataUrl && <button onClick={()=>{setWatermarkDataUrl(null); if(wmInputRef.current) wmInputRef.current.value="";}} className="px-3 py-2 rounded-xl border bg-white text-xs">Quitar</button>}
+            {watermarkDataUrl && <button onClick={()=>{setWatermarkDataUrl(null); if(wmInputRef.current) wmInputRef.current.value="";}} className="px-3 py-2 rounded-xl border bg-white text-xs dark:bg-gray-800 dark:border-gray-600">Quitar</button>}
           </div>
           {watermarkPreviewUrl && <img src={watermarkPreviewUrl} alt="marca" className="mx-auto mt-3 max-h-16 object-contain border rounded bg-white p-1" style={{opacity}} />}
         </div>
@@ -149,13 +149,13 @@ export default function PdfWatermarker() {
 
       {entries.length>0 && (
         <div className="mt-6 space-y-4">
-          <div className="p-4 bg-sky-50 dark:bg-sky-950/20 border border-sky-200 rounded-2xl">
-            <p className="text-xs font-bold tracking-widest uppercase text-sky-800 mb-3">Ajustes marca (previsualización hoja por hoja — sin miniaturas)</p>
+          <div className="p-4 bg-sky-50 dark:bg-sky-950/20 border border-sky-200 rounded-2xl dark:border-sky-900">
+            <p className="text-xs font-bold tracking-widest uppercase text-sky-800 mb-3 dark:text-sky-300">Ajustes marca (previsualización hoja por hoja — sin miniaturas)</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <label className="flex flex-col gap-1 text-xs">Opacidad {Math.round(opacity*100)}%<input type="range" min={0.05} max={0.9} step={0.05} value={opacity} onChange={e=>setOpacity(clampOpacity(parseFloat(e.target.value)))} /></label>
               <label className="flex flex-col gap-1 text-xs">Tamaño {Math.round(scale*100)}% ancho<input type="range" min={0} max={1.5} step={0.05} value={scale} onChange={e=>setScale(clampScale(parseFloat(e.target.value)))} /></label>
               <label className="flex flex-col gap-1 text-xs">Posición
-                <select value={position} onChange={e=>setPosition(e.target.value as WatermarkPosition)} className="bg-white dark:bg-gray-800 border rounded-lg px-2 py-2 text-sm">
+                <select value={position} onChange={e=>setPosition(e.target.value as WatermarkPosition)} className="bg-white dark:bg-gray-800 border rounded-lg px-2 py-2 text-sm dark:border-gray-600">
                   <option value="center">Centro</option>
                   <option value="top-left">Arriba izq</option>
                   <option value="top-right">Arriba der</option>
@@ -167,33 +167,33 @@ export default function PdfWatermarker() {
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
               <button onClick={handleDownload} disabled={isProcessing || !watermarkCanvas} className="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-40 text-white text-sm font-bold">⬇ Descargar {inputKind==="zip"?"ZIP":"PDF"} con marca</button>
-              {isProcessing && progress && <span className="text-xs self-center text-sky-700">{progress.done}/{progress.total}</span>}
+              {isProcessing && progress && <span className="text-xs self-center text-sky-700 dark:text-sky-300">{progress.done}/{progress.total}</span>}
             </div>
-            {isProcessing && progress && <div className="mt-2 w-full bg-sky-100 rounded-full h-2 overflow-hidden"><div className="bg-sky-600 h-2" style={{width:`${progress.done/progress.total*100}%`}}/></div>}
+            {isProcessing && progress && <div className="mt-2 w-full bg-sky-100 rounded-full h-2 overflow-hidden dark:bg-sky-950"><div className="bg-sky-600 h-2" style={{width:`${progress.done/progress.total*100}%`}}/></div>}
           </div>
 
           {inputKind==="zip" && (
-            <div className="flex gap-2 p-3 bg-gray-50 border rounded-2xl">
+            <div className="flex gap-2 p-3 bg-gray-50 border rounded-2xl dark:bg-gray-800/40">
               <span className="text-xs font-bold self-center">Archivo:</span>
-              <select value={fileIdx} onChange={e=>{setFileIdx(Number(e.target.value)); setPageIdx(0);}} className="bg-white border rounded-lg px-2 py-2 text-sm flex-1">
+              <select value={fileIdx} onChange={e=>{setFileIdx(Number(e.target.value)); setPageIdx(0);}} className="bg-white border rounded-lg px-2 py-2 text-sm flex-1 dark:bg-gray-800 dark:border-gray-600">
                 {entries.map((e,i)=><option key={i} value={i}>{e.name}</option>)}
               </select>
             </div>
           )}
 
-          <div className="border rounded-2xl overflow-hidden bg-gray-50">
-            <div className="flex items-center justify-between p-3 border-b bg-white">
+          <div className="border rounded-2xl overflow-hidden bg-gray-50 dark:bg-gray-800/40">
+            <div className="flex items-center justify-between p-3 border-b bg-white dark:bg-gray-800">
               <div className="flex gap-2">
-                <button onClick={()=>setPageIdx(p=>Math.max(0,p-1))} disabled={pageIdx===0} className="px-3 py-1.5 rounded-lg border bg-white disabled:opacity-40">‹ Anterior</button>
+                <button onClick={()=>setPageIdx(p=>Math.max(0,p-1))} disabled={pageIdx===0} className="px-3 py-1.5 rounded-lg border bg-white disabled:opacity-40 dark:bg-gray-800 dark:border-gray-600">‹ Anterior</button>
                 <span className="text-sm font-mono">Hoja {pageIdx+1} / {pageCount||"—"}</span>
-                <button onClick={()=>setPageIdx(p=>Math.min((pageCount-1)||0,p+1))} disabled={pageIdx>=pageCount-1} className="px-3 py-1.5 rounded-lg border bg-white disabled:opacity-40">Siguiente ›</button>
+                <button onClick={()=>setPageIdx(p=>Math.min((pageCount-1)||0,p+1))} disabled={pageIdx>=pageCount-1} className="px-3 py-1.5 rounded-lg border bg-white disabled:opacity-40 dark:bg-gray-800 dark:border-gray-600">Siguiente ›</button>
               </div>
-              <span className="text-xs text-gray-500 hidden sm:inline">{currentEntry?.name}</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400 hidden sm:inline">{currentEntry?.name}</span>
             </div>
-            <div className="p-4 flex justify-center bg-white min-h-[400px] overflow-auto">
+            <div className="p-4 flex justify-center bg-white min-h-[400px] overflow-auto dark:bg-gray-800">
               <canvas ref={canvasRef} className="max-w-full h-auto shadow border" />
             </div>
-            <div className="p-2 text-center text-xs text-gray-500 border-t">Previsualización con marca aplicada — hoja por hoja, sin miniaturas. Usa controles para ajustar y descarga el resultado.</div>
+            <div className="p-2 text-center text-xs text-gray-500 dark:text-gray-400 border-t">Previsualización con marca aplicada — hoja por hoja, sin miniaturas. Usa controles para ajustar y descarga el resultado.</div>
           </div>
         </div>
       )}
