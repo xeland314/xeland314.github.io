@@ -9,16 +9,32 @@ const texts = {
     current_badge: "Actual",
     items: [
       {
-        role: "Desarrollador Freelance",
-        company: "Independiente",
-        date: "Nov 2025 - Presente",
+        role: "TICs: Soporte y Desarrollo de Software",
+        company: "ICON · Área de tecnología (INTEC), Corporativo GVA",
+        date: "Ago 2026 - Presente",
         description:
-          "Ofrezco servicios de desarrollo de software a medida, creación de APIs robustas y soluciones web/móviles para diversos clientes.",
+          "Soporte e infraestructura para empresas de educación y comercio exterior. Desarrollo de sistemas de asistencia, inventario y tests vocacionales; administración de servidores Linux, respaldos, monitoreo y seguridad de correo.",
         isCurrent: true,
       },
       {
+        role: "Profesor Externo",
+        company: "TeamGGM",
+        date: "Jun 2026 - Ago 2026",
+        description:
+          "Preparación de estudiantes para el examen de ingreso a la universidad.",
+        isCurrent: false,
+      },
+      {
+        role: "Desarrollador Freelance",
+        company: "Independiente",
+        date: "Nov 2025 - Ago 2026",
+        description:
+          "Servicios de desarrollo de software a medida, creación de APIs robustas y soluciones web/móviles para diversos clientes.",
+        isCurrent: false,
+      },
+      {
         role: "Desarrollador Full-Stack",
-        company: "Indrod Group",
+        company: "WanWayTech Ecuador & Indrod Group",
         date: "Jun 2023 - Nov 2025",
         description:
           "Integración de sistemas de monitoreo y análisis de activos (Machinery/Fleet): Agregación de datos mediante APIs de múltiples plataformas de rastreo para la generación de informes operativos de maquinaria y vehículos. Implementación de lógica de procesamiento para +100,000 eventos mensuales, identificando alertas críticas (SOS, desconexión, voltaje) en tiempo real (<30s).",
@@ -31,16 +47,32 @@ const texts = {
     current_badge: "Present",
     items: [
       {
-        role: "Freelance Developer",
-        company: "Independent",
-        date: "Nov 2025 - Present",
+        role: "ICT: Support and Software Development",
+        company: "ICON · Technology area (INTEC), GVA corporate group",
+        date: "Aug 2026 - Present",
         description:
-          "Providing custom software development services, building robust APIs, and web/mobile solutions for various clients.",
+          "IT support and infrastructure for education and foreign trade companies. Building attendance, inventory and vocational testing systems; managing Linux servers, backups, monitoring and email security.",
         isCurrent: true,
       },
       {
+        role: "External Teacher",
+        company: "TeamGGM",
+        date: "Jun 2026 - Aug 2026",
+        description:
+          "Preparing students for university entrance exams.",
+        isCurrent: false,
+      },
+      {
+        role: "Freelance Developer",
+        company: "Independent",
+        date: "Nov 2025 - Aug 2026",
+        description:
+          "Custom software development services, robust APIs, and web/mobile solutions for various clients.",
+        isCurrent: false,
+      },
+      {
         role: "Full-Stack Developer",
-        company: "Indrod Group",
+        company: "WanWayTech Ecuador & Indrod Group",
         date: "Jun 2023 - Nov 2025",
         description:
           "Integration of asset monitoring and analytics systems (Machinery/Fleet): Aggregating data via APIs from multiple tracking platforms to generate operational reports for machinery and vehicles. Implementing processing logic for +100,000 monthly events, identifying critical alerts (SOS, disconnection, voltage) in real-time (<30s).",
@@ -71,29 +103,45 @@ const T = texts[lang as keyof typeof texts];
             role="listitem"
             class={`${index > 0 ? "pt-4 border-t border-gray-200 dark:border-gray-700" : ""}`}
           >
-            <div class="flex flex-col gap-1 sm:flex-row sm:justify-between sm:items-start sm:gap-4 mb-1">
-              <div>
-                <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <h4 class="text-sm font-bold text-gray-900 dark:text-white">
-                    {job.role}
-                  </h4>
-                  {job.isCurrent && (
-                    <span class="px-2 py-0.5 text-xs uppercase tracking-wider font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 rounded-full">
-                      {T.current_badge}
-                    </span>
-                  )}
+            <details class="group" name="experience">
+              <summary class="flex items-start gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500">
+                <div class="flex-1 min-w-0 flex flex-col gap-1 sm:flex-row sm:justify-between sm:items-start sm:gap-4">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <h4 class="text-sm font-bold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                        {job.role}
+                      </h4>
+                      {job.isCurrent && (
+                        <span class="px-2 py-0.5 text-xs uppercase tracking-wider font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 rounded-full">
+                          {T.current_badge}
+                        </span>
+                      )}
+                    </div>
+                    <p class="text-[0.8125rem] text-gray-500 dark:text-gray-400 mt-0.5">
+                      {job.company}
+                    </p>
+                  </div>
+                  <span class="text-[0.8125rem] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                    {job.date}
+                  </span>
                 </div>
-                <p class="text-[0.8125rem] text-gray-500 dark:text-gray-400 mt-0.5">
-                  {job.company}
-                </p>
-              </div>
-              <span class="text-[0.8125rem] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                {job.date}
-              </span>
-            </div>
-            <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300 mt-2">
-              {job.description}
-            </p>
+                <svg
+                  class="w-4 h-4 mt-0.5 shrink-0 text-slate-400 transition-transform group-open:rotate-180"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300 mt-2">
+                {job.description}
+              </p>
+            </details>
           </li>
         ))
       }

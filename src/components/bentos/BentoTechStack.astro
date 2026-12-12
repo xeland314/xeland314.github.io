@@ -16,48 +16,76 @@ const texts: Record<string, { header: string; ariaLabel: string }> = {
 
 const T = texts[lang];
 
-// Crecimiento por ID de sección para control total del layout
-const sectionGrow: Record<string, string> = {
-  frontend: "md:flex-[2.5]",
-  backend: "md:flex-[1.8]",
-  mobile: "md:flex-[1]",
-  cloud: "md:flex-[1.2]",
-};
+// Mismo stack que el README del perfil de GitHub, más los frameworks web
+interface Tech {
+  name: string;
+  icon: string;
+  /** Icono negro sin fondo propio: lleva placa clara en modo oscuro */
+  darkPlate?: boolean;
+}
 
-const categories = [
+const categories: { label: Record<string, string>; span: string; techs: Tech[] }[] = [
   {
-    id: "backend",
-    label: "Backend",
+    label: { es: "Lenguajes", en: "Languages" },
+    span: "md:col-span-7",
     techs: [
       { name: "Python", icon: "/icons/python.svg" },
-      { name: "FastApi", icon: "/icons/fastapi.svg" },
-      { name: "Django", icon: "/icons/django.svg", darkPlate: true },
       { name: "Go", icon: "/icons/go.svg" },
-      { name: "SQLite", icon: "/icons/sqlite.svg" },
-      { name: "PostgreSQL", icon: "/icons/postgres.svg" },
+      { name: "TypeScript", icon: "/icons/ts.svg" },
+      { name: "JavaScript", icon: "/icons/js.svg" },
+      { name: "PHP", icon: "/icons/php.svg" },
+      { name: "C", icon: "/icons/c.svg" },
+      { name: "Rust", icon: "/icons/rust.svg", darkPlate: true },
+      { name: "Zig", icon: "/icons/zig.svg" },
+      { name: "Dart", icon: "/icons/dart.svg" },
+      { name: "Java", icon: "/icons/java.svg" },
     ],
   },
   {
-    id: "frontend",
-    label: "Frontend",
+    label: { es: "Web y frameworks", en: "Web & frameworks" },
+    span: "md:col-span-5",
     techs: [
       { name: "HTML", icon: "/icons/html.svg" },
       { name: "CSS", icon: "/icons/css.svg" },
-      { name: "JS", icon: "/icons/js.svg" },
-      { name: "TS", icon: "/icons/ts.svg" },
       { name: "Tailwind", icon: "/icons/tailwind.svg" },
-      { name: "React", icon: "/icons/react.svg" },
       { name: "Astro", icon: "/icons/astro.svg" },
+      { name: "React", icon: "/icons/react.svg" },
+      { name: "FastAPI", icon: "/icons/fastapi.svg" },
+      { name: "Django", icon: "/icons/django.svg", darkPlate: true },
+      { name: "Flutter", icon: "/icons/flutter.svg" },
     ],
   },
   {
-    id: "cloud",
-    label: "Infra / Ops",
+    label: { es: "Datos", en: "Data" },
+    span: "md:col-span-4 xl:col-span-3",
     techs: [
-      { name: "Linux", icon: "/icons/debian.svg" },
-      { name: "Git", icon: "/icons/git.svg" },
-      { name: "Bash", icon: "/icons/bash.svg", darkPlate: true },
+      { name: "PostgreSQL", icon: "/icons/postgres.svg" },
+      { name: "MySQL", icon: "/icons/mysql.svg" },
+      { name: "SQLite", icon: "/icons/sqlite.svg" },
+      { name: "Redis", icon: "/icons/redis.svg" },
+    ],
+  },
+  {
+    label: { es: "Despliegue", en: "Deploy" },
+    span: "md:col-span-5 xl:col-span-6",
+    techs: [
+      { name: "Linux", icon: "/icons/linux.svg", darkPlate: true },
+      { name: "Debian", icon: "/icons/debian.svg" },
       { name: "Docker", icon: "/icons/docker.svg" },
+      { name: "Nginx", icon: "/icons/nginx.svg" },
+      { name: "GitHub Actions", icon: "/icons/githubactions.svg" },
+      { name: "Cloudflare", icon: "/icons/cloudflare.svg" },
+      { name: "Vercel", icon: "/icons/vercel.svg" },
+      { name: "Firebase", icon: "/icons/firebase.svg" },
+    ],
+  },
+  {
+    label: { es: "Herramientas", en: "Tools" },
+    span: "md:col-span-3",
+    techs: [
+      { name: "Bash", icon: "/icons/bash.svg", darkPlate: true },
+      { name: "PowerShell", icon: "/icons/powershell.svg" },
+      { name: "Git", icon: "/icons/git.svg" },
     ],
   },
 ];
@@ -69,43 +97,34 @@ const categories = [
 >
   <BentoInternalHeader title={T.header} lang={lang} id="tech-heading" />
 
-  <div class="flex flex-col md:flex-row flex-1">
+  <div class="mt-4 grid grid-cols-1 md:grid-cols-12 gap-x-8 gap-y-6">
     {
-      categories.map((cat, index) => (
-        <div
-          class={`flex flex-col gap-4 py-4 md:py-0 md:px-6
-            border-gray-100 dark:border-gray-800/60
-            ${index !== categories.length - 1 ? "border-b md:border-b-0 md:border-r" : ""}
-            ${sectionGrow[cat.id] || "flex-1"}`}
-        >
-          {/* Etiqueta Minimalista */}
-          <span class="text-xs font-bold uppercase tracking-widest text-gray-950 dark:text-gray-300">
-            {cat.label}
-          </span>
-
-          {/* Grid de Iconos con espaciado uniforme */}
-          <div class="flex-1 flex items-center">
-            <ul class="flex flex-wrap justify-evenly items-center gap-6 w-full">
-              {cat.techs.map((tech) => (
-                <li class="flex flex-col items-center gap-2 group">
-                  {/* Iconos con fondo oscuro propio (Bash, Django): placa clara en modo oscuro para que no se pierdan. */}
-                  <div class={`w-7 h-7 flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-0.5 ${"darkPlate" in tech && tech.darkPlate ? "dark:bg-gray-200 dark:rounded-md dark:p-0.5" : ""}`}>
-                    <img
-                      src={tech.icon}
-                      alt={tech.name}
-                      class={`w-full h-full object-contain opacity-70 group-hover:opacity-100 transition-opacity ${"darkPlate" in tech && tech.darkPlate ? "dark:opacity-75" : "dark:opacity-50"}`}
-                      loading="lazy"
-                      width="14"
-                      height="14"
-                    />
-                  </div>
-                  <span class="text-xs font-bold text-gray-600 dark:text-gray-300 uppercase">
-                    {tech.name}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+      categories.map((cat) => (
+        <div class={`${cat.span} border-t border-gray-200 dark:border-gray-800 pt-4`}>
+          <h4 class="text-xs font-bold uppercase tracking-widest text-gray-950 dark:text-gray-300">
+            {cat.label[lang]}
+          </h4>
+          <ul class="mt-4 flex flex-wrap gap-x-5 xl:gap-x-3 gap-y-4">
+            {cat.techs.map((tech) => (
+              <li class="flex flex-col items-center gap-2 group">
+                <div
+                  class={`w-8 h-8 flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-0.5 ${tech.darkPlate ? "dark:bg-gray-200 dark:rounded-md dark:p-0.5" : ""}`}
+                >
+                  <img
+                    src={tech.icon}
+                    alt=""
+                    class="w-full h-full object-contain opacity-85 group-hover:opacity-100 transition-opacity"
+                    loading="lazy"
+                    width="32"
+                    height="32"
+                  />
+                </div>
+                <span class="text-xs font-semibold text-gray-600 dark:text-gray-300">
+                  {tech.name}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       ))
     }
