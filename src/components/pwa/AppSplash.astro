@@ -1,0 +1,287 @@
+---
+// Animación de apertura del portafolio instalado (PWA). Continúa la pantalla de inicio del
+// sistema (mismo fondo y mismo gato que el icono), el gato escribe, y la pantalla se
+// deshace en píxeles. En el navegador normal no aparece: la activa <AppSplashHead />.
+import { SPRITE, SPRITE_COLORS, SPRITE_H, SPRITE_W, spritePaths } from "../../data/logo-sprite";
+
+const NAME = "Christopher Villamarín";
+
+// Partes móviles, en coordenadas del sprite
+const inBox = (x: number, y: number, [x0, y0, x1, y1]: number[]) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+const TAIL_TIP = [46, 21, 53, 23];
+const TAIL_MID = [46, 24, 53, 27];
+const PAW_L = [20, 30, 22, 32];
+const PAW_R = [23, 30, 25, 32];
+const MOVING = [TAIL_TIP, TAIL_MID, PAW_L, PAW_R];
+
+const part = (box: number[]) => spritePaths((x, y) => inBox(x, y, box));
+const body = spritePaths((x, y) => !MOVING.some((b) => inBox(x, y, b)));
+
+// Líneas de código de la pantalla: una tapa por línea que se retira de izquierda a derecha
+const lines = SPRITE.flatMap((row, y) => {
+  const m = y >= 20 && y <= 29 ? row.match(/D([kg]{9,})D/) : null;
+  return m && m[1].includes("g") ? [{ x: m.index! + 1, y, w: m[1].length }] : [];
+});
+---
+
+<div id="app-splash" aria-hidden="true">
+  <canvas></canvas>
+  <div class="scene">
+    <svg viewBox={`-1 -1 ${SPRITE_W + 2} ${SPRITE_H + 1}`} shape-rendering="crispEdges">
+      <g set:html={body} />
+      <rect x={PAW_L[0]} y={PAW_L[3]} width="6" height="1" fill={SPRITE_COLORS.D} />
+      <g class="tail-mid" set:html={part(TAIL_MID)} />
+      <g class="tail-tip" set:html={part(TAIL_TIP)} />
+      <g class="paw" set:html={part(PAW_L)} />
+      <g class="paw paw-r" set:html={part(PAW_R)} />
+      {
+        lines.map((l, i) => (
+          <rect
+            class="code"
+            x={l.x}
+            y={l.y}
+            width={l.w}
+            height="1"
+            fill={SPRITE_COLORS.k}
+            style={`animation-delay:${200 + i * 210}ms`}
+          />
+        ))
+      }
+      <g class="blink" fill={SPRITE_COLORS.o}>
+        <rect x="23" y="12" width="2" height="2"></rect>
+        <rect x="31" y="12" width="2" height="2"></rect>
+      </g>
+    </svg>
+    <p>
+      {[...NAME].map((ch, i) => <span style={`--d:${300 + i * 40}ms`}>{ch}</span>)}<b>_</b>
+    </p>
+  </div>
+</div>
+
+<style is:global>
+  #app-splash {
+    display: none;
+  }
+  html.splash #app-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+    display: grid;
+    place-items: center;
+    background: #f9e6c6;
+    /* Seguro: si el script fallara, la pantalla se quita sola */
+    animation: splash-off 0s 5s forwards;
+  }
+  #app-splash canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  #app-splash .scene {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: opacity 0.2s;
+  }
+  html.splash-out #app-splash {
+    background: none;
+    pointer-events: none;
+  }
+  html.splash-out #app-splash .scene {
+    opacity: 0;
+  }
+  /* 56 columnas: un número entero de px por píxel del sprite */
+  #app-splash svg {
+    width: 224px;
+    height: auto;
+    overflow: visible;
+  }
+  #app-splash p {
+    position: absolute;
+    top: 100%;
+    margin-top: 24px;
+    white-space: nowrap;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #483025;
+  }
+  #app-splash b {
+    color: #2563eb;
+    opacity: 0;
+    animation: splash-cursor 0.5s 1.18s steps(1) infinite;
+  }
+  #app-splash p span {
+    visibility: hidden;
+    position: relative;
+    animation: splash-char 0s var(--d) forwards;
+  }
+  /* Cursor que acompaña a cada letra mientras es la última escrita */
+  #app-splash p span::after {
+    content: "_";
+    position: absolute;
+    left: 100%;
+    color: #2563eb;
+    opacity: 0;
+    animation: splash-show 0.04s var(--d) steps(1);
+  }
+  #app-splash .code {
+    transform-box: fill-box;
+    transform-origin: right;
+    animation: splash-code 0.2s steps(6) forwards;
+  }
+  #app-splash .paw {
+    animation: splash-type 0.22s steps(1) infinite;
+  }
+  #app-splash .paw-r {
+    animation-delay: -0.11s;
+  }
+  #app-splash .tail-tip {
+    animation: splash-tail-tip 0.9s steps(1) infinite;
+  }
+  #app-splash .tail-mid {
+    animation: splash-tail-mid 0.9s steps(1) infinite;
+  }
+  #app-splash .blink {
+    opacity: 0;
+    animation: splash-show 0.13s 1s steps(1);
+  }
+  @media (min-width: 700px) and (min-height: 600px) {
+    #app-splash svg {
+      width: 336px;
+    }
+    #app-splash p {
+      font-size: 32px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #app-splash :is(svg *, p *),
+    #app-splash p span::after {
+      animation: none !important;
+    }
+    #app-splash :is(.code, .blink) {
+      display: none;
+    }
+    #app-splash p span {
+      visibility: visible;
+    }
+  }
+  @keyframes splash-off {
+    to {
+      visibility: hidden;
+    }
+  }
+  @keyframes splash-show {
+    0%,
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes splash-char {
+    to {
+      visibility: visible;
+    }
+  }
+  @keyframes splash-cursor {
+    0% {
+      opacity: 1;
+    }
+    60% {
+      opacity: 0;
+    }
+  }
+  @keyframes splash-code {
+    to {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes splash-type {
+    50% {
+      transform: translateY(-1px);
+    }
+  }
+  @keyframes splash-tail-tip {
+    0% {
+      transform: none;
+    }
+    17%,
+    50% {
+      transform: translateX(-1px);
+    }
+    33% {
+      transform: translateX(-2px);
+    }
+    67% {
+      transform: none;
+    }
+    83% {
+      transform: translateX(1px);
+    }
+  }
+  @keyframes splash-tail-mid {
+    33% {
+      transform: translateX(-1px);
+    }
+    50% {
+      transform: none;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const splash = document.getElementById("app-splash");
+    if (!splash || !root.classList.contains("splash")) return;
+
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const canvas = splash.querySelector("canvas");
+    let leaving = false;
+
+    const finish = () => {
+      root.classList.remove("splash", "splash-out");
+      splash.remove();
+    };
+
+    const leave = () => {
+      if (leaving) return;
+      leaving = true;
+      window.__splashRestoreTheme?.();
+      const ctx = canvas.getContext("2d");
+      if (reduced || !ctx) return finish();
+
+      // El fondo pasa al canvas y se borra en bloques, del centro hacia fuera
+      const w = (canvas.width = innerWidth);
+      const h = (canvas.height = innerHeight);
+      ctx.fillStyle = "#f9e6c6";
+      ctx.fillRect(0, 0, w, h);
+      root.classList.add("splash-out");
+      const size = Math.max(16, Math.ceil(Math.max(w, h) / 44));
+      const far = Math.hypot(w, h) / 2;
+      const blocks = [];
+      for (let y = 0; y < h; y += size)
+        for (let x = 0; x < w; x += size)
+          blocks.push([x, y, (Math.hypot(x + size / 2 - w / 2, y + size / 2 - h / 2) / far) * 0.7 + Math.random() * 0.3]);
+      blocks.sort((a, b) => a[2] - b[2]);
+
+      let next = 0;
+      let start;
+      const step = (now) => {
+        start ??= now;
+        const t = (now - start - 120) / 480; // deja que el gato se desvanezca primero
+        while (next < blocks.length && blocks[next][2] <= t) {
+          ctx.clearRect(blocks[next][0], blocks[next][1], size, size);
+          next++;
+        }
+        if (next < blocks.length) requestAnimationFrame(step);
+        else finish();
+      };
+      requestAnimationFrame(step);
+    };
+
+    setTimeout(leave, reduced ? 700 : 1800);
+    splash.addEventListener("pointerdown", leave); // tocar para saltarla
+  })();
+</script>

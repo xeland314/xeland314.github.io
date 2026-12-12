@@ -1,0 +1,27 @@
+---
+// Va en el <head> de la portada: decide si toca mostrar <AppSplash /> y pinta el fondo crema
+// desde el primer fotograma, antes de que el navegador dibuje la cabecera o un blanco.
+---
+
+<style is:inline>
+  html.splash { background: #f9e6c6; overflow: hidden; }
+  html.splash:not(.splash-out)::before { content: ""; position: fixed; inset: 0; z-index: 10000; background: #f9e6c6; }
+</style>
+<script is:inline>
+  (() => {
+    // Solo en la app instalada y una vez por apertura (no al navegar ni al recargar)
+    const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    if (!installed || document.readyState !== "loading") return;
+    try {
+      if (sessionStorage.getItem("splash")) return;
+      sessionStorage.setItem("splash", "1");
+    } catch {
+      return;
+    }
+    document.documentElement.classList.add("splash");
+    // Barra de estado del mismo color que la pantalla mientras dura
+    const metas = [...document.querySelectorAll('meta[name="theme-color"]')].map((m) => [m, m.content]);
+    for (const [m] of metas) m.content = "#f9e6c6";
+    window.__splashRestoreTheme = () => metas.forEach(([m, color]) => (m.content = color));
+  })();
+</script>

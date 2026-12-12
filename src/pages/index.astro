@@ -17,6 +17,8 @@ import BentoPixelDesk from "../components/bentos/BentoPixelDesk.astro";
 import BentoMostRead from "../components/bentos/BentoMostRead.astro";
 import BentoBlog from "../components/bentos/BentoBlog.astro";
 import ContactForm from "../components/contact/ContactForm";
+import AppSplash from "../components/pwa/AppSplash.astro";
+import AppSplashHead from "../components/pwa/AppSplashHead.astro";
 import Footer from "../components/common/Footer.astro";
 import { projects, getPosts } from "../data/content";
 
@@ -48,6 +50,8 @@ const siteImage = "https://xeland314.github.io/images/preview-es.jpg";
   image={siteImage}
   canonical={siteUrl}
 >
+  <AppSplashHead slot="head" />
+  <AppSplash />
   <main
     id="main-content"
     class="min-h-screen [background-image:radial-gradient(circle,_#94a3b8_1px,_transparent_1px)] [background-size:24px_24px] dark:[background-image:radial-gradient(circle,_#334155_1px,_transparent_1px)] text-gray-900 dark:text-gray-200 py-6 px-4 sm:px-8 transition-colors duration-300 selection:bg-blue-500/30"

@@ -1,7 +1,8 @@
 // v2: purga cachés con respuestas redirigidas (/ruta -> /ruta/) guardadas por v1
 // v3: purga el HTML viejo; las páginas ahora van primero a la red (ver fetch)
 // v4: añade las cabeceras de aislamiento (COOP/COEP) que antes ponía coi-serviceworker
-const CACHE_NAME = 'xeland-portfolio-v4';
+// v5: iconos y manifest nuevos
+const CACHE_NAME = 'xeland-portfolio-v5';
 
 // Páginas que necesitan cross-origin isolation (SharedArrayBuffer para la terminal WASM).
 // Antes lo resolvía coi-serviceworker, pero dos service workers no pueden compartir el
@@ -38,8 +39,8 @@ const isolate = (request, response) => {
 const ASSETS_TO_CACHE = [
   '/',
   '/manifest.json',
-  '/assets/images/icon-192x192.png',
-  '/assets/images/icon-512x512.png'
+  '/assets/images/pwa/icon-192.png',
+  '/assets/images/pwa/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {

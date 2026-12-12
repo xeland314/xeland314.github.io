@@ -60,7 +60,7 @@ const seoDescription =
 // así "Instalar" / "Añadir a inicio" instala solo esa app y no el portafolio.
 const pwaApp = appForPath(Astro.url.pathname);
 const manifestHref = pwaApp ? `/${pwaApp.slug}/manifest.webmanifest` : "/manifest.json";
-const appleIcon = pwaApp ? appIcon(pwaApp.slug, "icon-192.png") : "/assets/images/icon-192x192.png";
+const appleIcon = pwaApp ? appIcon(pwaApp.slug, "icon-192.png") : "/assets/images/pwa/icon-192.png";
 const canonicalUrl = /noindex/i.test(robots) ? undefined : normalizeUrl(canonical ?? Astro.url.pathname);
 ---
 
