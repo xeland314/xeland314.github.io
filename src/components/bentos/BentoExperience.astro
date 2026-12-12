@@ -27,7 +27,7 @@ const texts = {
       {
         role: "Desarrollador Freelance",
         company: "Independiente",
-        date: "Nov 2025 - Ago 2026",
+        date: "Dic 2025 - Ago 2026",
         description:
           "Servicios de desarrollo de software a medida, creación de APIs robustas y soluciones web/móviles para diversos clientes.",
         isCurrent: false,
@@ -65,7 +65,7 @@ const texts = {
       {
         role: "Freelance Developer",
         company: "Independent",
-        date: "Nov 2025 - Aug 2026",
+        date: "Dec 2025 - Aug 2026",
         description:
           "Custom software development services, robust APIs, and web/mobile solutions for various clients.",
         isCurrent: false,
@@ -103,7 +103,7 @@ const T = texts[lang as keyof typeof texts];
             role="listitem"
             class={`${index > 0 ? "pt-4 border-t border-gray-200 dark:border-gray-700" : ""}`}
           >
-            <details class="group" name="experience">
+            <details class="group" name="experience" open={job.isCurrent}>
               <summary class="flex items-start gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500">
                 <div class="flex-1 min-w-0 flex flex-col gap-1 sm:flex-row sm:justify-between sm:items-start sm:gap-4">
                   <div>

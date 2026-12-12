@@ -41,7 +41,7 @@ const hiddenCount = Math.max(ANIMATIONS.length - MAX_VISIBLE, 0);
         <li>
           <a
             href={`/animations/${anim.slug}/`}
-            class="group flex flex-col items-start gap-2 p-4 rounded-xl bg-transparent hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200 hover:-translate-y-0.5"
+            class="group flex flex-col items-center gap-2 p-4 rounded-xl bg-transparent hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200 hover:-translate-y-0.5"
           >
             <div
               aria-hidden="true"
@@ -64,14 +64,13 @@ const hiddenCount = Math.max(ANIMATIONS.length - MAX_VISIBLE, 0);
               </svg>
             </div>
 
-            <div class="text-left">
+            <div class="text-center">
+              {/* El badge ya dice el tema: "Go · defer (LIFO)" se muestra como "defer (LIFO)" */}
               <p class="text-[0.8125rem] font-bold text-gray-800 dark:text-gray-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-tight">
-                {anim.title[langKey]}
+                {anim.title[langKey].split(" · ").at(-1)}
+                <span class="sr-only"> — {anim.description[langKey]}</span>
               </p>
-              <p class="text-xs text-gray-600 dark:text-gray-400 leading-snug mt-0.5">
-                {anim.description[langKey]}
-              </p>
-              <span class="inline-block mt-1.5 text-[8.5px] font-mono font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded">
+              <span class="text-xs font-mono text-gray-600 dark:text-gray-400 uppercase tracking-wider">
                 {anim.badge[langKey]}
               </span>
             </div>
@@ -84,7 +83,7 @@ const hiddenCount = Math.max(ANIMATIONS.length - MAX_VISIBLE, 0);
         <li>
           <a
             href="/animations/"
-            class="group flex flex-col items-start justify-center gap-2 p-4 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200 hover:-translate-y-0.5"
+            class="group flex flex-col items-center justify-center gap-2 p-4 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200 hover:-translate-y-0.5"
           >
             <div
               aria-hidden="true"
@@ -107,7 +106,7 @@ const hiddenCount = Math.max(ANIMATIONS.length - MAX_VISIBLE, 0);
                 <path d="M12 5v14"></path><path d="M5 12h14"></path>
               </svg>
             </div>
-            <div class="text-left">
+            <div class="text-center">
               <p class="text-[0.8125rem] font-bold text-gray-800 dark:text-gray-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-tight">
                 {T.viewMore}
               </p>
