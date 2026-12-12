@@ -1,0 +1,67 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import BoxPage from "../home/BoxPage.astro";
+import SocialLinks from "../common/SocialLinks.astro";
+import CopyEmail from "../common/CopyEmail.astro";
+import ContactForm from "./ContactForm";
+
+interface Props { lang: "es" | "en" }
+const { lang } = Astro.props;
+
+const T = {
+  es: {
+    title: "Contacto | Christopher Villamarín",
+    description: "Escríbeme por el formulario, por correo o por redes sociales. Cuéntame qué tienes en mente y te respondo por correo.",
+    skip: "Saltar al contenido principal",
+    heading: "Contáctame",
+    lead: "Cuéntame qué tienes en mente.",
+    text: "Puede ser un proyecto, una duda sobre alguna guía o un error que encontraste en una mini app. Te respondo al correo que dejes en el formulario.",
+    other: "También me encuentras aquí:",
+  },
+  en: {
+    title: "Contact | Christopher Villamarín",
+    description: "Write to me through the form, by email or on social media. Tell me what you have in mind and I will reply by email.",
+    skip: "Skip to main content",
+    heading: "Contact me",
+    lead: "Tell me what you have in mind.",
+    text: "It can be a project, a question about one of the guides or a bug you found in a mini app. I will reply to the email address you leave in the form.",
+    other: "You can also find me here:",
+  },
+}[lang];
+const url = `https://xeland314.github.io/${lang}/contact/`;
+---
+
+<BaseLayout
+  lang={lang}
+  title={T.title}
+  description={T.description}
+  keywords="contacto, contact, Christopher Villamarín, xeland314"
+  author="Christopher Alexander Villamarín Pila"
+  url={url}
+  canonical={url}
+  image={`https://xeland314.github.io/images/preview-${lang}.jpg`}
+>
+  <link slot="head" rel="preload" href="/fonts/PixelifySans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <BoxPage skip={T.skip} narrow>
+    <div class="col">
+      <section class="comp">
+        <h1>{T.heading}</h1>
+        <p class="lead">{T.lead}</p>
+        <p>{T.text}</p>
+        <p class="otros">{T.other}</p>
+        <SocialLinks lang={lang} />
+        <div class="acciones"><CopyEmail lang={lang} /></div>
+      </section>
+    </div>
+    <div class="col form">
+      <div class="comp"><ContactForm client:load lang={lang} hideHeading /></div>
+    </div>
+  </BoxPage>
+</BaseLayout>
+
+<style>
+  .col > .comp { flex: 1 0 auto; }
+  .form { flex-grow: 1.4; }
+  .form .comp { padding: 7px 0 0; overflow: hidden; }
+  .otros { margin-top: 1rem; }
+</style>

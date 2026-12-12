@@ -43,7 +43,7 @@ const targets = computeTargets(Astro.url.pathname);
 
 const selectClasses = dynamic
   ? "bg-transparent text-gray-600 dark:text-gray-400 cursor-pointer focus:outline-none"
-  : "bg-gray-900 text-white rounded-md p-2 cursor-pointer";
+  : "bg-transparent rounded-lg p-2 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800";
 
 const optionClasses = "bg-white dark:bg-gray-900 text-gray-900 dark:text-white";
 ---
@@ -54,7 +54,7 @@ const optionClasses = "bg-white dark:bg-gray-900 text-gray-900 dark:text-white";
       <select
         data-lang-switcher
         autocomplete="off"
-        class={`${selectClasses} appearance-none uppercase text-sm font-thin`}
+        class={`${selectClasses} appearance-none uppercase text-sm font-medium`}
         aria-label="Change language"
       >
         <option data-lang-current value={targets.currentUrl} class={optionClasses} selected>

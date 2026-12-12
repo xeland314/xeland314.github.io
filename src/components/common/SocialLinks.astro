@@ -1,0 +1,16 @@
+---
+import { SOCIAL } from "../../data/social";
+
+const { lang = "es" } = Astro.props;
+---
+
+<ul class="redes" aria-label={lang === "en" ? "Social networks" : "Redes sociales"}>
+  {SOCIAL.map((s) => <li><a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.name} title={s.name} set:html={s.icon} /></li>)}
+</ul>
+
+<style>
+  .redes { display: flex; flex-wrap: wrap; gap: .15rem; margin: .9rem 0 .7rem -.6rem; }
+  .redes a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; color: var(--suave); }
+  .redes a:hover { color: var(--acento); background: var(--ficha); }
+  .redes :global(svg) { width: 24px; height: 24px; }
+</style>

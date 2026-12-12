@@ -48,10 +48,11 @@ Desarrollador backend (Go/Python). Lo que hago:
 Si tienes un proyecto técnico que resolver, escríbeme por cualquier red social como xeland314 o a christopher.villamarin@protonmail.com
 
 ## Páginas clave
-- [Inicio](https://xeland314.github.io/): presentación, proyectos destacados y caso de estudio.
+- [Inicio](https://xeland314.github.io/): presentación, proyectos, mini apps, guías y animaciones.
 - [Proyectos](https://xeland314.github.io/es/projects/): catálogo completo con fichas técnicas.
 - [Posts técnicos](https://xeland314.github.io/es/posts/): más de 40 artículos sobre Linux, redes, formatos y compiladores.
 - [Casos de estudio](https://xeland314.github.io/es/study-cases/): resultados verificables con clientes reales.
+- [Contacto](https://xeland314.github.io/es/contact/): formulario, correo y redes.
 - [Servicios](https://xeland314.github.io/es/services/): qué construyo para negocios y desarrolladores.
 - [Herramientas](https://xeland314.github.io/mini-apps/): mini apps 100% offline en el navegador.
 

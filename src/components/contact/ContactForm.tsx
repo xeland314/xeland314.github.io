@@ -11,9 +11,11 @@ type Theme = "light" | "dark";
 
 interface ContactFormProps {
   lang: "es" | "en";
+  /** Oculta el título interno cuando la página ya tiene el suyo */
+  hideHeading?: boolean;
 }
 
-const ContactForm: React.FC<ContactFormProps> = ({ lang }) => {
+const ContactForm: React.FC<ContactFormProps> = ({ lang, hideHeading = false }) => {
   const { mounted, resolvedTheme } = useAstroTheme();
 
   const texts = {
@@ -69,12 +71,12 @@ const ContactForm: React.FC<ContactFormProps> = ({ lang }) => {
       onSubmit={sendEmail}
       className="space-y-5 w-full bg-gray-50 dark:bg-gray-900 rounded-3xl p-8"
     >
-      <div className="mb-6">
+      {!hideHeading && <div className="mb-6">
         <h3 className="text-xs font-black uppercase tracking-[0.2em] text-gray-600 dark:text-gray-400 mb-1">
           {T.contact_me}
         </h3>
         <h4 className="text-xl font-bold text-gray-800 dark:text-gray-100 italic tracking-tighter">{T.contact_me_subtitle}</h4>
-      </div>
+      </div>}
 
       <div className="space-y-4">
         <div>

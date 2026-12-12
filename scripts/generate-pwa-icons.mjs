@@ -1,7 +1,7 @@
 // Genera los iconos del portafolio instalable (public/assets/images/pwa/) desde el sprite.
 // Cada píxel del sprite ocupa un número entero de píxeles del PNG: sin bordes borrosos.
 // Uso: node scripts/generate-pwa-icons.mjs   (Node >= 22.18: importa .ts sin compilar)
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -21,6 +21,14 @@ const ICONS = [
 ];
 
 await mkdir(out, { recursive: true });
+
+// Logo de la cabecera: el gato sin fondo ni sombra, para que combine en claro y oscuro
+const logo = spritePaths((x, y, color) => color !== "s" || y < 30);
+await writeFile(
+  join(out, "../logo-cat.svg"),
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SPRITE_W} ${SPRITE_H}" shape-rendering="crispEdges">${logo}</svg>\n`,
+);
+
 for (const { file, size, px } of ICONS) {
   const x = (size - SPRITE_W * px) / 2;
   const y = (size - SPRITE_H * px) / 2;

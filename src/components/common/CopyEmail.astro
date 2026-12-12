@@ -1,0 +1,24 @@
+---
+const { lang = "es" } = Astro.props;
+const [label, copied] = lang === "en" ? ["Copy email", "Email copied"] : ["Copiar correo", "Correo copiado"];
+---
+
+<button type="button" data-copy-email data-copied={copied}>{label}</button>
+
+<script>
+  // Delegado en document: sigue funcionando tras navegar con ClientRouter
+  document.addEventListener("click", async (e) => {
+    const btn = (e.target as Element).closest<HTMLElement>("[data-copy-email]");
+    if (!btn || btn.dataset.busy) return;
+    const label = btn.textContent;
+    const mail = ["christopher.villamarin", "protonmail.com"].join("@");
+    btn.dataset.busy = "1";
+    try {
+      await navigator.clipboard.writeText(mail);
+      btn.textContent = btn.dataset.copied!;
+    } catch {
+      btn.textContent = mail; // sin permiso de portapapeles: que al menos se pueda leer
+    }
+    setTimeout(() => { btn.textContent = label; delete btn.dataset.busy; }, 2500);
+  });
+</script>

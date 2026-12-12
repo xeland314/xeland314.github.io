@@ -1,34 +1,8 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import BentoHero from "../components/bentos/BentoHero.astro";
-import BentoProfile from "../components/bentos/BentoProfile.astro";
-import BentoLanguages from "../components/bentos/BentoLanguages.astro";
-import BentoEducation from "../components/bentos/BentoEducation.astro";
-import BentoExperience from "../components/bentos/BentoExperience.astro";
-import BentoAnimations from "../components/bentos/BentoAnimations.astro";
-import BentoCertificates from "../components/bentos/BentoCertificates.astro";
-import BentoProjects from "../components/bentos/BentoProjects.astro";
-import BentoTechStack from "../components/bentos/BentoTechStack.astro";
-import BentoServices from "../components/bentos/BentoServices.astro";
-import BentoDevTools from "../components/bentos/BentoDevTools.astro";
-import BentoCaseStudy from "../components/bentos/BentoCaseStudy.astro";
-import BentoAdvent from "../components/bentos/BentoAdvent.astro";
-import BentoPixelDesk from "../components/bentos/BentoPixelDesk.astro";
-import BentoMostRead from "../components/bentos/BentoMostRead.astro";
-import BentoBlog from "../components/bentos/BentoBlog.astro";
-import ContactForm from "../components/contact/ContactForm";
+import HomeBox from "../components/home/HomeBox.astro";
 import AppSplash from "../components/pwa/AppSplash.astro";
 import AppSplashHead from "../components/pwa/AppSplashHead.astro";
-import Footer from "../components/common/Footer.astro";
-import { projects, getPosts } from "../data/content";
-
-const lang = "es";
-
-const featuredProjects = projects
-  .filter((p) => p.lang === lang && p.isFeatured)
-  .slice(0, 6);
-
-const recentPosts = getPosts(lang, { recent: true, limit: 8 });
 
 const siteTitle =
   "Christopher Villamarín - Desarrollador de automatización e IA aplicada | Backend | Python y Go";
@@ -52,99 +26,6 @@ const siteImage = "https://xeland314.github.io/images/preview-es.jpg";
 >
   <AppSplashHead slot="head" />
   <AppSplash />
-  <main
-    id="main-content"
-    class="min-h-screen [background-image:radial-gradient(circle,_#94a3b8_1px,_transparent_1px)] [background-size:24px_24px] dark:[background-image:radial-gradient(circle,_#334155_1px,_transparent_1px)] text-gray-900 dark:text-gray-200 py-6 px-4 sm:px-8 transition-colors duration-300 selection:bg-blue-500/30"
-  >
-    {/* Skip to content para navegación por teclado */}
-    <a
-      href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-blue-600 focus:text-white focus:rounded-lg focus:font-bold focus:shadow-lg"
-    >
-      Saltar al contenido principal
-    </a>
-
-    <div class="max-w-5xl mx-auto space-y-6">
-      <div
-        class="h-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-3xl overflow-hidden"
-      >
-        <BentoHero lang={lang} />
-      </div>
-
-      {/* 1.2 Proyecto especial: pixel-desk, el escritorio pixel-art para Linux */}
-      <BentoPixelDesk lang={lang} />
-
-      {/* 1.5 Novedad de temporada: calendario de adviento (visible 15 nov - 6 ene) */}
-      <BentoAdvent lang={lang} />
-
-      {/* 2. Lo más leído + publicaciones recientes, junto al blog */}
-      <section aria-label="Lo más leído, publicaciones recientes y blog" id="blog" class="grid grid-cols-1 xl:grid-cols-12 gap-4">
-        <div class="xl:col-span-8">
-          <BentoMostRead lang={lang} posts={recentPosts} />
-        </div>
-        <div class="xl:col-span-4">
-          <BentoBlog lang={lang} />
-        </div>
-      </section>
-
-      {/* 3. Proyectos destacados + caso de estudio */}
-      <section aria-label="Proyectos destacados y caso de estudio" id="projects" class="space-y-4">
-        <BentoProjects projects={featuredProjects} lang={lang} />
-        <BentoCaseStudy lang={lang} />
-      </section>
-
-      {/* 4. Perfil, stack, educación y experiencia */}
-      <section
-        aria-label="Expertise técnica, educación y experiencia"
-        id="about"
-        class="grid grid-cols-1 xl:grid-cols-12 gap-4"
-      >
-        <div class="xl:col-span-8">
-          <BentoProfile lang={lang} />
-        </div>
-        <div class="xl:col-span-4">
-          <BentoCertificates lang={lang} />
-        </div>
-        <div class="xl:col-span-12">
-          <BentoTechStack lang={lang} />
-        </div>
-        <div class="xl:col-span-12 grid grid-cols-1 gap-4 xl:grid-cols-12">
-          <div class="xl:col-span-5 flex flex-col gap-4">
-            <div class="flex-1">
-              <BentoEducation lang={lang} />
-            </div>
-            <BentoLanguages lang={lang} />
-          </div>
-          <div class="xl:col-span-7">
-            <BentoExperience lang={lang} />
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Mini apps y animaciones */}
-      <section aria-label="Animaciones y mini apps" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <BentoDevTools lang={lang} />
-        <BentoAnimations lang={lang} />
-      </section>
-
-      {/* 6. Contacto y Servicios */}
-      <section aria-label="Contacto y servicios" id="contact">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div class="lg:col-span-7">
-            <div
-              class="h-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-3xl overflow-hidden"
-            >
-              <ContactForm client:visible lang={lang} />
-            </div>
-          </div>
-          <div class="lg:col-span-5">
-            <BentoServices lang={lang} />
-          </div>
-        </div>
-      </section>
-
-      {/* 7. Footer */}
-      <Footer rounded />
-    </div>
-  </main>
+  <link slot="head" rel="preload" href="/fonts/PixelifySans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <HomeBox lang="es" />
 </BaseLayout>

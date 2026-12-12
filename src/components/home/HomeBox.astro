@@ -1,0 +1,367 @@
+---
+// Inicio del portafolio (es y en): presentación, desplegables con carrusel y tecnologías.
+import BoxPage from "./BoxPage.astro";
+import SocialLinks from "../common/SocialLinks.astro";
+import CopyEmail from "../common/CopyEmail.astro";
+import { projects, getPosts, getBlogs, getCertificates, type Lang } from "../../data/content";
+import { projectHref } from "../../utils/projectLink";
+import { TOOLS } from "../bentos/tools-data";
+import { ANIMATIONS } from "../bentos/animations-data";
+import { STUDY_CASES } from "../study-cases/study-cases-data";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+type Row = [date: string, title: string, place: string];
+const T = {
+  es: {
+    skip: "Saltar al contenido principal",
+    lead: "Construyo herramientas y explico cómo funciona la programación por dentro.",
+    about: "Soy desarrollador autodidacta de Quito, Ecuador. Aquí guardo lo que hago: mini apps que funcionan en tu navegador, un escritorio pixel-art para Linux y guías para entender el código sin sufrir.",
+    speaks: "Hablo español e inglés.",
+    contact: "Contáctame",
+    projects: ["Proyectos", "Ver la lista de proyectos"],
+    apps: ["Mini apps", "Ver la lista de mini apps"],
+    blog: ["Blog y guías visuales", "Ver la lista de guías"],
+    animations: ["Animaciones", "Ver la lista de animaciones"],
+    caseStudy: "Caso de estudio",
+    back: "Retroceder en", next: "Avanzar en", of: "de",
+    experience: "Trayectoria",
+    jobs: [
+      ["2026 – hoy", "Soporte y desarrollo de software", "ICON, Corporativo GVA"],
+      ["2026", "Profesor externo", "TeamGGM"],
+      ["2025 – 2026", "Desarrollador freelance", "Independiente"],
+      ["2023 – 2025", "Desarrollador full-stack", "WanWayTech Ecuador e Indrod Group"],
+    ] as Row[],
+    education: ["Educación y certificados", "Educación", "Certificados"],
+    studies: [
+      ["2019 – 2022", "Ingeniería de Software (incompleto)", "Escuela Politécnica Nacional, 4 semestres"],
+      ["2017 – 2019", "Diploma del Bachillerato Internacional", "Nota: 31/45"],
+    ] as Row[],
+    allCerts: (n: number) => `Ver los ${n} certificados`,
+    languages: "Lenguajes de programación",
+    stack: ["Frontend", "Bases de datos", "Servidores y despliegue"],
+    advent: {
+      title: "Calendario de Adviento",
+      before: "La primera caja se abre el 1 de diciembre.",
+      today: "Hoy toca la caja {n}. Ábrela y descubre la sorpresa.",
+      after: "Ya están abiertas todas las cajas. ¡Feliz Navidad!",
+    },
+  },
+  en: {
+    skip: "Skip to main content",
+    lead: "I build tools and explain how programming works on the inside.",
+    about: "I am a self-taught developer from Quito, Ecuador. This is where I keep what I make: mini apps that run in your browser, a pixel-art desktop for Linux, and guides that make code easier to understand.",
+    speaks: "I speak Spanish and English.",
+    contact: "Contact me",
+    projects: ["Projects", "See the project list"],
+    apps: ["Mini apps", "See the mini app list"],
+    blog: ["Blog and visual guides", "See the guide list"],
+    animations: ["Animations", "See the animation list"],
+    caseStudy: "Case study",
+    back: "Back in", next: "Forward in", of: "of",
+    experience: "Experience",
+    jobs: [
+      ["2026 – now", "IT support and software development", "ICON, GVA corporate group"],
+      ["2026", "External teacher", "TeamGGM"],
+      ["2025 – 2026", "Freelance developer", "Independent"],
+      ["2023 – 2025", "Full-stack developer", "WanWayTech Ecuador and Indrod Group"],
+    ] as Row[],
+    education: ["Education and certificates", "Education", "Certificates"],
+    studies: [
+      ["2019 – 2022", "Software Engineering (incomplete)", "Escuela Politécnica Nacional, 4 semesters"],
+      ["2017 – 2019", "International Baccalaureate Diploma", "Score: 31/45"],
+    ] as Row[],
+    allCerts: (n: number) => `See all ${n} certificates`,
+    languages: "Programming languages",
+    stack: ["Frontend", "Databases", "Servers and deployment"],
+    advent: {
+      title: "Advent Calendar",
+      before: "The first box opens on December 1st.",
+      today: "Today is box {n}. Open it and find the surprise.",
+      after: "Every box is open now. Merry Christmas!",
+    },
+  },
+}[lang];
+
+// El calendario de adviento va junto a pixel-desk; fuera de temporada (15 nov - 6 ene) el script lo manda al final
+const ADVENT = "interactive-advent-calendar";
+const rank = (p: { slug: string; isFeatured: boolean }) => (p.slug === "pixel-desk" ? 0 : p.slug === ADVENT ? 1 : p.isFeatured ? 2 : 3);
+
+interface Item { advent?: boolean; href: string; title: string; text?: string; image?: string | null; icon?: string }
+const projectItems: Item[] = projects
+  .filter((p) => p.lang === lang && p.isVisible)
+  .sort((a, b) => rank(a) - rank(b))
+  .map((p) => ({ advent: p.slug === ADVENT, href: projectHref(lang, p.slug), title: p.title.split(":")[0], text: p.shortDescription, image: p.image }));
+projectItems.splice(3, 0, ...STUDY_CASES.map((c) => ({
+  href: `/${lang}/study-cases/${c.slug}/`, title: `${T.caseStudy}: ${c.client}`, text: c.summary[lang], image: c.heroImage?.src,
+})));
+
+const shelves: { id: string; title: string; all: string; allText: string; small?: boolean; items: Item[] }[] = [
+  { id: "projects", title: T.projects[0], all: `/${lang}/projects/`, allText: T.projects[1], items: projectItems },
+  {
+    id: "mini-apps", title: T.apps[0], all: "/mini-apps/", allText: T.apps[1], small: true,
+    items: TOOLS.map((t) => ({ href: t.href, title: t.title[lang], text: t.description[lang], icon: t.icon })),
+  },
+  {
+    id: "blog", title: T.blog[0], all: `/${lang}/posts/`, allText: T.blog[1],
+    items: [
+      ...getPosts(lang, { recent: true }).map((p) => ({ href: p.url, title: p.title, image: p.image })),
+      ...getBlogs(lang).map((b) => ({ href: b.url, title: b.title, text: b.description ?? "" })),
+    ],
+  },
+  {
+    id: "animations", title: T.animations[0], all: "/animations/", allText: T.animations[1], small: true,
+    items: ANIMATIONS.map((a) => ({ href: `/animations/${a.slug}/`, title: a.title[lang], text: a.description[lang], icon: a.icon })),
+  },
+];
+
+// `plate`: icono negro, lleva placa clara en modo oscuro
+interface Tech { name: string; icon: string; plate?: boolean }
+const languages: Tech[] = [
+  { name: "Python", icon: "python" }, { name: "Go", icon: "go" }, { name: "JavaScript", icon: "js" }, { name: "TypeScript", icon: "ts" },
+  { name: "PHP", icon: "php" }, { name: "Dart", icon: "dart" }, { name: "Bash", icon: "bash", plate: true }, { name: "PowerShell", icon: "powershell" },
+  { name: "Java", icon: "java" }, { name: "C", icon: "c" }, { name: "Rust", icon: "rust", plate: true }, { name: "Zig", icon: "zig" },
+];
+const stack: { title: string; list: Tech[] }[] = [
+  {
+    title: T.stack[0],
+    list: [{ name: "HTML", icon: "html" }, { name: "CSS", icon: "css" }, { name: "Tailwind", icon: "tailwind" }, { name: "React", icon: "react" }, { name: "Astro", icon: "astro" }],
+  },
+  {
+    title: T.stack[1],
+    list: [{ name: "PostgreSQL", icon: "postgres" }, { name: "MySQL", icon: "mysql" }, { name: "SQLite", icon: "sqlite" }, { name: "Redis", icon: "redis" }],
+  },
+  {
+    title: T.stack[2],
+    list: [
+      { name: "Linux", icon: "linux", plate: true }, { name: "Debian", icon: "debian" }, { name: "Docker", icon: "docker" }, { name: "Nginx", icon: "nginx" },
+      { name: "Git", icon: "git" }, { name: "GitHub Actions", icon: "githubactions" }, { name: "Cloudflare", icon: "cloudflare" }, { name: "Vercel", icon: "vercel" },
+    ],
+  },
+];
+
+const certs = getCertificates(lang, { featured: true, newestFirst: true });
+const certTotal = getCertificates(lang).length;
+---
+
+<BoxPage skip={T.skip}>
+  <div class="col">
+    <section class="comp hola">
+      <h1>Christopher Villamarín</h1>
+      <p class="lead">{T.lead}</p>
+      <p>{T.about}</p>
+      <p>{T.speaks}</p>
+      <SocialLinks lang={lang} />
+      <div class="acciones">
+        <a class="principal" href={`/${lang}/contact/`}>{T.contact}</a>
+        <CopyEmail lang={lang} />
+      </div>
+    </section>
+
+    <section class="comp" id="languages">
+      <h2>{T.languages}</h2>
+      <ul class="tec">{languages.map((l) => <li><img src={`/icons/${l.icon}.svg`} alt="" width="22" height="22" class:list={{ plate: l.plate }} />{l.name}</li>)}</ul>
+    </section>
+  </div>
+
+  <div class="col der">
+    {shelves.map((s, i) => (
+      <details class="comp" id={s.id} name="estante" open={i === 0}>
+        <summary><h2>{s.title}</h2><span class="n">{s.items.length}</span></summary>
+        <div class="estante">
+          <ul class:list={["tira", { small: s.small }]} tabindex="0" aria-label={s.title}>
+            {s.items.map((t) => (
+              <li data-advent={t.advent ? JSON.stringify(T.advent) : undefined}>
+                <a href={t.href}>
+                  {t.image && <img src={t.image} alt="" loading="lazy" />}
+                  {t.icon && <svg viewBox="0 0 24 24" aria-hidden="true"><Fragment set:html={t.icon} /></svg>}
+                  {!t.image && !t.icon && <span class="hoja">{t.title}</span>}
+                  <span class="txt">{(t.image || t.icon) && <b>{t.title}</b>}{t.text && <span>{t.text}</span>}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div class="mando">
+            <a href={s.all}>{s.allText}</a>
+            <span class="pos" aria-live="polite" data-of={T.of}></span>
+            <button type="button" data-dir="-1" aria-label={`${T.back} ${s.title}`}><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z" /></svg></button>
+            <button type="button" data-dir="1" aria-label={`${T.next} ${s.title}`}><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z" /></svg></button>
+          </div>
+        </div>
+      </details>
+    ))}
+    <details class="comp" id="experience" name="estante">
+      <summary><h2>{T.experience}</h2></summary>
+      <ol class="path">{T.jobs.map(([d, r, e]) => <li><time>{d}</time><div><b>{r}</b><p>{e}</p></div></li>)}</ol>
+    </details>
+    <details class="comp" id="education" name="estante">
+      <summary><h2>{T.education[0]}</h2></summary>
+      <div class="dos">
+        <div>
+          <h3>{T.education[1]}</h3>
+          <ol class="path">{T.studies.map(([d, r, e]) => <li><time>{d}</time><div><b>{r}</b><p>{e}</p></div></li>)}</ol>
+        </div>
+        <div>
+          <h3>{T.education[2]}</h3>
+          <ol class="path">{certs.map((c) => <li><time>{c.date.slice(0, 4)}</time><div><a href={c.credentialUrl} target="_blank" rel="noopener noreferrer"><b>{c.title}</b></a><p>{c.issuer}</p></div></li>)}</ol>
+          <a class="todos" href={`/${lang}/certificates/`}>{T.allCerts(certTotal)}</a>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="base">
+    {stack.map((g) => (
+      <section class="comp">
+        <h2>{g.title}</h2>
+        <ul class="tec">{g.list.map((l) => <li><img src={`/icons/${l.icon}.svg`} alt="" width="22" height="22" class:list={{ plate: l.plate }} />{l.name}</li>)}</ul>
+      </section>
+    ))}
+  </div>
+</BoxPage>
+
+<style>
+  .der { flex-grow: 1.75; }
+  .base { flex: 0 0 100%; display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: var(--pared-w); }
+  h2 + .tec { margin-top: .8rem; }
+  #languages .tec { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.2rem, 1fr)); }
+  #languages .tec li { padding-block: .45rem; }
+  .hola { flex: 1 0 auto; }
+  .der .comp[open], .der:not(:has([open])) .comp { flex: 1 0 auto; }
+  .hola p + p:not(.lead) { margin-top: .5rem; }
+
+  .tec { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .tec li { display: flex; align-items: center; gap: .4rem; padding: .28rem .6rem .28rem .4rem; border-radius: 8px; background: var(--ficha); border: 1px solid var(--pared); color: var(--tinta); font-weight: 600; font-size: .8rem; }
+  .tec img { width: 22px; height: 22px; object-fit: contain; }
+  :global(.dark) .tec .plate { background: var(--color-gray-200); border-radius: 5px; padding: 2px; }
+
+  /* los desplegables */
+  details.comp { padding: 0; overflow: hidden; scroll-margin-top: 90px; }
+  summary { display: flex; align-items: center; gap: .6rem; padding: 1.15rem 1.2rem .95rem; cursor: pointer; list-style: none; position: relative; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before, summary::after { content: ""; position: absolute; right: 1.2rem; top: calc(50% + 2px); width: 14px; height: 4px; background: var(--acento); transition: transform .25s; }
+  summary::after { transform: rotate(90deg); }
+  [open] > summary::after { transform: none; }
+  summary:hover h2 { color: var(--acento); }
+  .n { font-variant-numeric: tabular-nums; font-size: .85rem; }
+  .der .comp[open] { box-shadow: inset 0 7px 0 var(--acento); }
+  .tira:focus-visible { outline: 3px solid var(--acento); outline-offset: -3px; border-radius: 10px; }
+  details.comp { interpolate-size: allow-keywords; }
+  details.comp::details-content { height: 0; overflow: clip; transition: height .35s cubic-bezier(.3, 1, .4, 1), content-visibility .35s allow-discrete; }
+  details.comp[open]::details-content { height: auto; }
+
+  .tira { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 2 * .9rem) / 3); gap: .9rem; margin: 0 1.2rem; padding: .25rem 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+  .tira::-webkit-scrollbar { display: none; }
+  .tira li { scroll-snap-align: start; min-width: 0; }
+  .tira a { display: flex; flex-direction: column; height: 100%; border-radius: 12px; overflow: hidden; background: var(--ficha); border: 1px solid var(--pared); }
+  .tira a:hover { border-color: var(--acento); }
+  .tira a:hover b { color: var(--acento); }
+  .tira img, .hoja { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; flex: none; }
+  #blog :is(.tira img, .hoja) { aspect-ratio: 1; }
+  .hoja { display: flex; align-items: center; padding: 1.2rem; background: var(--fondo); color: var(--acento); font: 600 1.35rem/1.2 var(--font-pixel); }
+  .txt { display: block; padding: .7rem .8rem .8rem; }
+  .txt b { display: -webkit-box; line-height: 1.3; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .txt span { display: -webkit-box; margin-top: .25rem; font-size: .8rem; line-height: 1.45; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .tira.small { grid-template-rows: repeat(3, auto); }
+  .small a { flex-direction: row; align-items: flex-start; padding: .8rem; gap: .7rem; min-height: 6.4rem; }
+  .small svg { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--acento); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .small .txt { padding: 0; min-width: 0; }
+
+  .mando { display: flex; align-items: center; gap: .5rem; padding: .8rem 1.2rem 1.1rem; }
+  .mando a, .todos { color: var(--acento); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; margin-right: auto; }
+  .pos { font-variant-numeric: tabular-nums; font-size: .82rem; margin-right: .3rem; white-space: nowrap; }
+  .mando button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--color-blue-600); color: #fff; cursor: pointer; }
+  .mando button:hover { background: var(--color-blue-700); }
+  .mando button:disabled { background: var(--pared); color: var(--suave); opacity: .6; cursor: default; }
+  .mando [data-dir="-1"] svg { transform: scaleX(-1); }
+  .mando svg { width: 16px; height: 16px; fill: currentColor; }
+
+  .path { padding: 0 1.2rem 1.1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); column-gap: 1.5rem; }
+  .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .5rem 1.5rem; padding: 0 1.2rem 1.2rem; }
+  .dos h3 { margin: 0 0 .3rem; }
+  .dos .path { display: block; padding: 0; }
+  .dos > :last-child li { grid-template-columns: 3rem 1fr; }
+  .path a:hover b { color: var(--acento); }
+  .todos { display: inline-block; margin-top: .6rem; }
+  .path li { display: grid; grid-template-columns: 6rem 1fr; gap: .75rem; padding: .35rem 0; }
+  .path time { font-size: .8rem; padding-top: .1rem; font-variant-numeric: tabular-nums; }
+  .path b { font-weight: 600; }
+  .path p { font-size: .82rem; }
+
+  @media (max-width: 1023px) {
+    /* en una sola columna, primero los desplegables y luego las tecnologías juntas */
+    .col { display: contents; }
+    .der > * { order: 1; }
+    #languages, .base > * { order: 2; }
+    .base { display: contents; }
+    .tira { grid-auto-columns: calc((100% - .9rem) / 2); }
+  }
+  @media (max-width: 639px) {
+    .tira { grid-auto-columns: 82%; }
+    .mando a { font-size: .82rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .comp, .comp *, .comp::details-content, summary::before, summary::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+</style>
+
+<script>
+  // astro:page-load: también al volver al inicio con ClientRouter
+  document.addEventListener("astro:page-load", () => {
+    const { hash } = location;
+    // enlaces antiguos a la sección de contacto del inicio
+    if (hash === "#contact" && document.querySelector(".estante")) {
+      location.replace(`/${document.documentElement.lang}/contact/`);
+      return;
+    }
+    const advent = document.querySelector<HTMLElement>("[data-advent]");
+    if (advent) {
+      const text = JSON.parse(advent.dataset.advent!);
+      const now = new Date();
+      const [m, d] = [now.getMonth() + 1, now.getDate()];
+      if ((m === 11 && d >= 15) || m === 12 || (m === 1 && d <= 6)) {
+        advent.querySelector("a")!.href = "https://xeland314.github.io/advent-calendar/";
+        advent.querySelector("b")!.textContent = text.title;
+        advent.querySelector(".txt span")!.textContent =
+          m === 11 ? text.before : m === 12 && d <= 24 ? text.today.replace("{n}", String(d)) : text.after;
+      } else advent.parentElement!.append(advent);
+    }
+
+    document.querySelectorAll<HTMLElement>(".estante").forEach((shelf) => {
+      const strip = shelf.querySelector<HTMLElement>(".tira")!;
+      const pos = shelf.querySelector<HTMLElement>(".pos")!;
+      const [prev, next] = shelf.querySelectorAll<HTMLButtonElement>("button");
+      const items = [...strip.children] as HTMLElement[];
+      const update = () => {
+        if (!strip.clientWidth) return; // cerrado
+        const box = strip.getBoundingClientRect();
+        const seen = items.flatMap((li, i) => {
+          const r = li.getBoundingClientRect();
+          return r.left >= box.left - 8 && r.right <= box.right + 8 ? [i + 1] : [];
+        });
+        if (seen.length) pos.textContent = seen.length > 1 ? `${seen[0]}–${seen.at(-1)} ${pos.dataset.of} ${items.length}` : `${seen[0]} ${pos.dataset.of} ${items.length}`;
+        prev.disabled = strip.scrollLeft < 4;
+        next.disabled = strip.scrollLeft + strip.clientWidth > strip.scrollWidth - 4;
+      };
+      const step = items[0];
+      [prev, next].forEach((b) =>
+        b.addEventListener("click", () => {
+          // avanza tantas columnas enteras como se ven
+          const gap = parseFloat(getComputedStyle(strip).columnGap);
+          const col = step.offsetWidth + gap;
+          strip.scrollBy({ left: Number(b.dataset.dir) * col * Math.max(1, Math.floor((strip.clientWidth + gap + 1) / col)) });
+        }),
+      );
+      let t = 0;
+      strip.addEventListener("scroll", () => { clearTimeout(t); t = window.setTimeout(update, 90); }, { passive: true });
+      new ResizeObserver(update).observe(strip);
+    });
+
+    // enlace directo a un desplegable: /#blog
+    const start = document.getElementById(hash.slice(1));
+    if (start instanceof HTMLDetailsElement) {
+      start.open = true;
+      // cuando el otro desplegable termina de cerrarse, la posición ya es la definitiva
+      setTimeout(() => start.scrollIntoView(), 500);
+    }
+  });
+</script>

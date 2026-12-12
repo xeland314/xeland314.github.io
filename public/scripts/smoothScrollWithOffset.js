@@ -25,7 +25,9 @@ function smoothScrollToTarget(targetId) {
 
     // Calcula la posición final con el offset del header
     // Se resta un poco más para evitar que el texto quede justo al borde inferior del header
-    const offsetPosition = elementPosition - fixedHeaderHeight + 40;
+    // (si la sección define scroll-margin-top, manda ese valor)
+    const margin = parseFloat(getComputedStyle(targetElement).scrollMarginTop) || 0;
+    const offsetPosition = margin ? elementPosition - margin : elementPosition - fixedHeaderHeight + 40;
 
     window.scrollTo({
       top: offsetPosition,

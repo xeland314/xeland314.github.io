@@ -49,17 +49,14 @@ const links: NavLink[] = [
   { href: "/animations/", label: t.animations, prefix: true },
   { href: "/mini-apps/", label: t.miniApps, prefix: true },
   { href: "/videos/", label: t.videos, prefix: true },
-  { href: `${homeLink}#contact`, label: t.contact },
+  { href: `${sectionBase}/contact/`, label: t.contact },
 ];
 
 const normalize = (path: string) => path.replace(/\/+$/, "") || "/";
 const current = normalize(currentPath);
 
 const isActive = (link: NavLink) => {
-  const target = normalize(link.href.replace(/#.*$/, ""));
-  if (target === homeLink.replace(/\/+$/, "") && link.href.includes("#")) {
-    return false;
-  }
+  const target = normalize(link.href);
   if (target === "" || target === homeLink.replace(/\/+$/, "")) {
     return current === target;
   }
@@ -71,20 +68,20 @@ const isActive = (link: NavLink) => {
 
 <header
   id="main-header"
-  class="my-header sticky top-0 z-50 h-auto w-full bg-gray-900 text-white backdrop-blur-sm supports-backdrop-filter:bg-background/60"
+  class="my-header sticky top-0 z-50 h-auto w-full border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-900 dark:text-white"
   data-menu-open="false"
 >
   <nav class="flex justify-between items-center relative p-3">
     <a
       href={homeLink}
-      class="flex items-center text-lg font-bold hover:text-blue-500 transition-colors"
+      class="flex items-center gap-2.5 text-lg font-bold hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
     >
       <img
-        src="/assets/images/logo_v3-64.webp"
-        alt="Logo xeland314"
-        class="h-8 w-8 mr-2"
-        width="32"
-        height="32"
+        src="/assets/images/logo-cat.svg"
+        alt=""
+        class="h-[40px] w-[54px]"
+        width="54"
+        height="40"
         title="¿Por qué hay un gato aquí?"
         loading="eager"
       />
@@ -102,7 +99,7 @@ const isActive = (link: NavLink) => {
         aria-expanded="false"
         aria-controls="site-menu"
         aria-label={t.menu}
-        class="p-2 rounded-lg text-white focus:outline-none transition duration-300 ease-in-out hover:text-blue-500 hover:bg-gray-800"
+        class="p-2 rounded-lg transition-colors hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-800"
       >
         <svg
           id="icon-open"
@@ -143,7 +140,7 @@ const isActive = (link: NavLink) => {
 
     <div
       id="site-menu"
-      class="absolute top-full inset-x-0 bg-gray-900 border-b border-gray-800 shadow-xl overflow-hidden transition-all duration-200 ease-out"
+      class="absolute top-full inset-x-0 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 shadow-xl overflow-hidden transition-all duration-200 ease-out"
     >
       <ul
         class="grid grid-cols-2 sm:grid-cols-3 gap-1 p-4 max-w-3xl mx-auto list-none"
@@ -157,8 +154,8 @@ const isActive = (link: NavLink) => {
                 aria-current={isActive(link) ? "page" : undefined}
                 class={`block px-4 py-3 rounded-xl text-sm font-bold transition-colors ${
                   isActive(link)
-                    ? "text-blue-400 bg-gray-800/60"
-                    : "text-gray-200 hover:bg-gray-800 hover:text-blue-400"
+                    ? "text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-gray-800/60"
+                    : "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-blue-700 dark:hover:text-blue-400"
                 }`}
               >
                 {link.label}

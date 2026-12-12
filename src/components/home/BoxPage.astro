@@ -1,0 +1,74 @@
+---
+// Caja bento con el gato asomado: el marco común del inicio y de la página de contacto.
+// Dentro van compartimentos con la clase "comp". Los estilos comparten la paleta del sitio.
+import Footer from "../common/Footer.astro";
+import { SPRITE, SPRITE_COLORS } from "../../data/logo-sprite";
+
+interface Props { skip: string; narrow?: boolean }
+const { skip, narrow = false } = Astro.props;
+
+// El gato se asoma: solo se dibuja lo que queda por encima del borde de la caja
+const PEEK = 20;
+const cat = SPRITE.slice(0, PEEK).flatMap((row, y) =>
+  [...row.matchAll(/([^.])\1*/g)].map((m) => ({ x: m.index!, y, w: m[0].length, c: SPRITE_COLORS[m[1]] })),
+);
+---
+
+<main id="mesa">
+  <a
+    href="#caja"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:px-4 focus:py-2 focus:bg-blue-600 focus:text-white focus:rounded-lg focus:font-bold"
+    >{skip}</a
+  >
+  <div class:list={["ancho", { narrow }]}>
+    <svg class="cat" viewBox={`16 0 32 ${PEEK}`} shape-rendering="crispEdges" aria-hidden="true">
+      {cat.map((p) => <rect x={p.x} y={p.y} width={p.w} height="1" fill={p.c} />)}
+      <g class="blink" fill={SPRITE_COLORS.o}>
+        <rect x="23" y="12" width="2" height="2"></rect>
+        <rect x="31" y="12" width="2" height="2"></rect>
+      </g>
+    </svg>
+    <div id="caja" tabindex="-1"><slot /></div>
+    <div class="pie"><Footer rounded /></div>
+  </div>
+</main>
+
+<style is:global>
+  #mesa {
+    /* misma paleta que el inicio: grises de Tailwind y un solo acento azul */
+    --mesa: #fff; --punto: var(--color-slate-400); --pared: var(--color-gray-200); --filo: var(--color-gray-300); --hondo: rgb(16 24 40 / .07);
+    --fondo: var(--color-gray-50); --tinta: var(--color-gray-900); --suave: var(--color-gray-600); --acento: var(--color-blue-600); --ficha: #fff;
+    padding: 1.25rem clamp(.75rem, 2.5vw, 2.5rem) 1.5rem;
+    background: radial-gradient(circle, var(--punto) 1px, transparent 1px) 0 0 / 24px 24px var(--mesa); color: var(--tinta);
+  }
+  .dark #mesa {
+    --mesa: var(--color-gray-800); --punto: var(--color-slate-700); --pared: var(--color-gray-700); --filo: var(--color-gray-600); --hondo: rgb(0 0 0 / .3);
+    --fondo: var(--color-gray-900); --tinta: #fff; --suave: var(--color-gray-300); --acento: var(--color-blue-400); --ficha: var(--color-gray-800);
+  }
+  :where(#mesa) .ancho { max-width: 84rem; margin: 0 auto; display: flex; flex-direction: column; }
+  :where(#mesa) .cat { width: 160px; aspect-ratio: 32 / 20; align-self: flex-end; margin: 0 9% -2px 0; }
+  :where(#mesa) .blink { opacity: 0; animation: blink 5s steps(1) infinite; }
+  @keyframes blink { 96% { opacity: 1; } 99% { opacity: 0; } }
+  #caja { --pared-w: 12px; display: flex; flex-wrap: wrap; gap: var(--pared-w); padding: var(--pared-w); border-radius: 26px; background: var(--pared); box-shadow: inset 0 3px 0 var(--filo), 0 10px 0 -2px var(--hondo); }
+  :where(#mesa) .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--pared-w); }
+  :where(#mesa) .comp { border-radius: 14px; box-shadow: inset 0 7px 0 var(--hondo); background: var(--fondo); padding: 1.3rem 1.2rem 1.1rem; font-size: .88rem; line-height: 1.5; color: var(--suave); }
+  :where(#mesa) h1, :where(#mesa) h2 { font: 600 1.4rem/1.1 var(--font-pixel); color: var(--tinta); font-variant-ligatures: none; }
+  :where(#mesa) h1 { font-size: clamp(2rem, 3vw, 2.7rem); line-height: 1; }
+  :where(#mesa) .lead { font-size: 1.1rem; line-height: 1.4; margin: .9rem 0; }
+  :where(#mesa) .lead, :where(#mesa) .comp b, :where(#mesa) h3 { color: var(--tinta); }
+  :where(#mesa) .acciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+  :where(#mesa) .acciones > * { padding: .55rem .95rem; border-radius: 10px; font-weight: 600; border: 1px solid var(--pared); background: var(--ficha); color: var(--tinta); cursor: pointer; }
+  :where(#mesa) .acciones .principal { background: var(--color-blue-600); border-color: var(--color-blue-600); color: #fff; }
+  :where(#mesa) .acciones > :hover { border-color: var(--acento); color: var(--acento); }
+  :where(#mesa) .acciones .principal:hover { background: var(--color-blue-700); border-color: var(--color-blue-700); color: #fff; }
+  :where(#mesa) h3 { font-weight: 600; font-size: .88rem; margin: .8rem 0 .45rem; }
+  :where(#mesa) .pie { margin-top: 1.75rem; }
+  :where(#mesa) .ancho.narrow { max-width: 62rem; }
+  #caja:focus { outline: none; }
+  #caja :is(a, button, summary):focus-visible { outline: 3px solid var(--acento); outline-offset: -3px; border-radius: 10px; }
+  @media (max-width: 1023px) {
+    #caja { --pared-w: 9px; flex-flow: column; border-radius: 22px; }
+    :where(#mesa) .cat { width: 128px; }
+  }
+  @media (prefers-reduced-motion: reduce) { #mesa .blink { animation: none; } }
+</style>
