@@ -20,12 +20,12 @@ type Row = [date: string, title: string, place: string];
 const T = {
   es: {
     skip: "Saltar al contenido principal",
-    cases: "Ver casos de estudio",
+    contact: "Contáctame",
     explore: "Explorar proyectos", email: "Correo",
     details: "Ver detalles", code: "Código", site: "Sitio web",
     serviAutoTags: ["SEO local", "Datos estructurados", "GEO"],
     projects: ["Proyectos", "Ver todos los proyectos"],
-    apps: ["Laboratorio", "Ver la lista de mini apps"],
+    apps: ["Laboratorio de mini apps", "Ver la lista de mini apps"],
     blog: ["Blog y guías visuales", "Ver la lista de guías"],
     animations: ["Animaciones", "Ver la lista de animaciones"],
     back: "Retroceder en", next: "Avanzar en", of: "de",
@@ -52,12 +52,12 @@ const T = {
   },
   en: {
     skip: "Skip to main content",
-    cases: "View case studies",
+    contact: "Contact me",
     explore: "Explore projects", email: "Email",
     details: "See details", code: "Code", site: "Website",
     serviAutoTags: ["Local SEO", "Structured data", "GEO"],
     projects: ["Projects", "See all projects"],
-    apps: ["Lab", "See the mini app list"],
+    apps: ["Mini apps lab", "See the mini app list"],
     blog: ["Blog and visual guides", "See the guide list"],
     animations: ["Animations", "See the animation list"],
     back: "Back in", next: "Forward in", of: "of",
@@ -182,7 +182,7 @@ const certTotal = getCertificates(lang).length;
       </dl>
       <SocialLinks lang={lang} />
       <div class="acciones">
-        <a class="principal" href={`/${lang}/study-cases/`}>{T.cases}</a>
+        <a class="principal" href={`/${lang}/contact/`}>{T.contact}</a>
         <a href={`/${lang}/projects/`}>{T.explore}</a>
       </div>
     </section>
@@ -292,7 +292,7 @@ const certTotal = getCertificates(lang).length;
 
   /* los desplegables */
   details.comp { padding: 0; overflow: hidden; scroll-margin-top: 90px; }
-  summary { display: flex; align-items: center; gap: .6rem; padding: 1.15rem 1.2rem .95rem; cursor: pointer; list-style: none; position: relative; }
+  summary { display: flex; align-items: center; gap: .6rem; padding: 1.15rem 3rem .95rem 1.2rem; cursor: pointer; list-style: none; position: relative; }
   summary::-webkit-details-marker { display: none; }
   summary::before, summary::after { content: ""; position: absolute; right: 1.2rem; top: calc(50% + 2px); width: 14px; height: 4px; background: var(--acento); transition: transform .25s; }
   summary::after { transform: rotate(90deg); }
