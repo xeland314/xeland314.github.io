@@ -51,9 +51,8 @@ export default defineConfig({
     },
     react(),
     sitemap({
-      // Páginas no indexadas por ahora (landing de servicios y volantes)
-      filter: (page) =>
-        !page.includes("/es/services") && !page.includes("/es/flyers"),
+      // Páginas no indexadas por ahora (landing de servicios)
+      filter: (page) => !page.includes("/es/services"),
       // Sitios de otros repos servidos bajo el mismo dominio (GitHub Pages): no están en este build
       customPages: [
         `${MY_SITE}/advent-calendar/`,

@@ -9,7 +9,6 @@ export const projectData = [
     githubLink: "https://github.com/xeland314/pixel-desk",
     tags: ["Go", "three.js", "WebKitGTK", "Linux", "X11", "LXQt", "Pixel-art"],
     image: "/images/optimized/projects/pixel-desk/card.avif",
-    isFeatured: true,
   },
   {
     title: "Inventario de TI con Escáner de QR y Códigos de Barras",
@@ -21,7 +20,6 @@ export const projectData = [
     githubLink: "https://github.com/xeland314/inventario",
     tags: ["Go", "Astro", "React", "SQLite", "QR", "Código de barras", "WebSocket"],
     image: "/images/optimized/projects/inventario/card.avif",
-    isFeatured: true,
   },
   {
     title: "WindowsDiagnosis: Diagnóstico y Auditoría con PowerShell",
@@ -33,7 +31,6 @@ export const projectData = [
     githubLink: "https://github.com/xeland314/WindowsDiagnosis",
     tags: ["PowerShell", "Windows", "Seguridad", "Auditoría", "LOPDP"],
     image: "/images/optimized/projects/windows-diagnosis/card.avif",
-    isFeatured: true,
   },
   {
     title: "Calendario de Adviento Digital Interactivo",
@@ -46,7 +43,6 @@ export const projectData = [
     demoLink: "https://xeland314.github.io/advent-calendar/",
     tags: ["React", "Frontend", "PixelArt", "TailwindCSS"],
     image: "/images/optimized/projects/advent_calendar/card.avif",
-    isFeatured: false,
   },
   {
     title: "Juego Clásico de Tetris en Java",
@@ -72,7 +68,6 @@ export const projectData = [
     demoLink: "https://xeland314.github.io/chat_analyzer_ui/",
     tags: ["WhatsApp", "Dart", "Flutter", "Rust", "Multiplataforma"],
     image: "/images/optimized/projects/chat-analyzer/card.avif",
-    isFeatured: true,
   },
   {
     title: "GymApp 1.0 - Sistema de Gestión para Gimnasios [LEGACY]",
@@ -85,7 +80,6 @@ export const projectData = [
     demoLink: null,
     tags: ["Python", "PyQt5", "SQLite", "Legacy", "Desktop App"],
     image: "/images/optimized/projects/gymapp1/imagen1.avif",
-    isFeatured: false,
   },
   {
     title: "Juego de Memoria de Cartas",
@@ -134,7 +128,6 @@ export const projectData = [
     githubLink: "https://github.com/xeland314/conversor-de-unidades",
     tags: ["Java", "Swing", "Conversion De Unidades"],
     image: "/images/optimized/projects/conversor-de-unidades/card.avif",
-    isFeatured: false,
     isVisible: false,
   },
   {
@@ -148,7 +141,6 @@ export const projectData = [
     demoLink: "https://github.com/xeland314/simplex/releases",
     tags: ["Python", "Optimizacion", "Simplex", "DSLs", "PySide6", "GUI"],
     image: "/images/optimized/projects/simplex/card.avif",
-    isFeatured: false,
   },
   {
     title: "Buscador de Ubicaciones para Ecuador con Autocompletado",
@@ -160,7 +152,6 @@ export const projectData = [
     githubLink: "https://github.com/xeland314/autocompleter",
     tags: ["FastAPI", "Python", "Nominatim", "Redis", "Reinforcement Learning"],
     image: "/images/optimized/projects/autocompleter/card.avif",
-    isFeatured: false,
     isVisible: false,
   },
   {
@@ -173,7 +164,6 @@ export const projectData = [
     githubLink: "https://github.com/xeland314/urlshortener",
     tags: ["Django", "DRF", "Python", "Celery", "HTMX", "Redis"],
     image: "/images/optimized/projects/shortener/card.avif",
-    isFeatured: false,
   },
   {
     title: "Estimador de Proyectos de Software",
@@ -186,7 +176,6 @@ export const projectData = [
     demoLink: "https://codecraft-estimator.vercel.app/",
     tags: ["IA", "TypeScript", "Next.js"],
     image: "/images/optimized/projects/codecraft-estimator/card.avif",
-    isFeatured: false,
   },
   {
     title: "API de Geocodificación con Caché Inteligente",
@@ -207,7 +196,6 @@ export const projectData = [
       "SQLite",
     ],
     image: "/images/optimized/projects/geocoding-api/card.avif",
-    isFeatured: true,
   },
   {
     title: "Dashboard de Métricas para Redes Sociales",
@@ -219,7 +207,6 @@ export const projectData = [
     githubLink: "https://github.com/xeland314/post_metrics",
     tags: ["Go", "React", "SQLite", "IA", "Gemini", "TailwindCSS", "Cyberpunk"],
     image: "/images/optimized/projects/post-metrics/card.avif",
-    isFeatured: false,
   },
   {
     title: "Presentador de Diapositivas Markdown en C",
@@ -300,7 +287,6 @@ export const projectData = [
     demoLink: "https://xeland314.github.io/catsplash-docs/",
     tags: ["Go", "SQLite", "iptables", "Linux", "Networking", "LOPDP", "Testing"],
     image: "/images/optimized/projects/catsplash/card.avif",
-    isFeatured: true,
   },
   {
     title: "Git Evolution - Evolución de Código por Lenguaje",
@@ -313,7 +299,6 @@ export const projectData = [
     demoLink: "https://xeland314.github.io/git-evolution.html",
     tags: ["Python", "uv", "Plotly", "PyInstaller", "Chain of Responsibility", "CLI"],
     image: undefined,
-    isFeatured: true,
   },
   {
     title: "Mouse Visual - Pixel Art Animado en C con Raylib",

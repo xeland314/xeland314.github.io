@@ -2,14 +2,18 @@
 // Landing de servicios · versión sobria, distinta al portafolio (ruta /)
 // No enlazada aún desde el home ni del header; noindex hasta tener papeles.
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { CAPABILITIES } from "../../../data/capabilities";
+import { PROFILE } from "../../../data/profile";
 
 const lang = "es";
+const capacidades = CAPABILITIES.es;
+const perfil = PROFILE.es;
 const siteTitle =
-  "Desarrollo Web en Quito · Páginas Web para Negocios | Christopher Villamarín";
+  "Capacidades de Ingeniería: Backend, Automatización e Infraestructura | Christopher Villamarín";
 const siteDescription =
-  "Páginas web y sistemas de gestión para negocios en Quito. Diseño con tus fotos y procesos reales, adaptable al celular y optimizado para buscadores. Escríbeme para cotizar.";
+  "Sistemas internos e integración de APIs, pipelines de datos y OCR, web de alto rendimiento e infraestructura local-first. Desarrollo backend desde Quito, Ecuador.";
 const siteKeywords =
-  "desarrollo web Quito, páginas web Ecuador, sistemas de gestión, programador freelance, Christopher Villamarín";
+  "desarrollo backend, integración de APIs, OCR, automatización, infraestructura local-first, soberanía de datos, Quito, Ecuador, Christopher Villamarín";
 const siteAuthor = "Christopher Alexander Villamarín Pila";
 const siteUrl = "https://xeland314.github.io/es/services";
 const siteImage = "https://xeland314.github.io/images/preview-es.jpg";
@@ -17,30 +21,12 @@ const siteImage = "https://xeland314.github.io/images/preview-es.jpg";
 const email = "christopher.villamarin@protonmail.com";
 const whatsapp = "https://wa.me/593987129357";
 
-const servicios = [
-  {
-    titulo: "Sitio web para tu negocio",
-    descripcion:
-      "Páginas claras con tus servicios, fotos reales y datos de contacto. Pensadas para que te encuentren en Google y te escriban directo desde el celular.",
-  },
-  {
-    titulo: "Sistemas de gestión a medida",
-    descripcion:
-      "Registro de clientes, citas, pagos pendientes e inventario organizados según la lógica de tu negocio. Pueden funcionar sin depender de internet.",
-  },
-  {
-    titulo: "Mejoras a sitios existentes",
-    descripcion:
-      "Revisión y puesta al día de una página que ya tienes: velocidad, contenido desactualizado y funcionamiento en el móvil.",
-  },
-];
-
 const proceso = [
   {
     paso: "01",
     titulo: "Conversación inicial",
     descripcion:
-      "Me cuentas qué hace tu negocio, qué quieres mostrar y qué problemas quieres resolver.",
+      "Me cuentas cómo operas hoy, qué sistemas usas y qué problema quieres resolver.",
   },
   {
     paso: "02",
@@ -52,21 +38,21 @@ const proceso = [
     paso: "03",
     titulo: "Desarrollo y revisión",
     descripcion:
-      "Ves avances durante el camino y ajustamos contenido y diseño juntos antes de publicar.",
+      "Ves avances durante el camino y ajustamos juntos antes de pasar a producción.",
   },
   {
     paso: "04",
     titulo: "Entrega y acompañamiento",
     descripcion:
-      "Tu sitio queda publicado y te explico cómo administrar el contenido del día a día.",
+      "El sistema queda en producción y te explico cómo operarlo en el día a día.",
   },
 ];
 
 const incluido = [
-  "Diseño adaptable a celulares, tablets y computadoras",
-  "Optimización básica para buscadores (SEO local)",
-  "Botones de contacto directo: WhatsApp, llamada y correo",
-  "Capacitación breve para actualizar tu contenido",
+  "Alcance, tiempo estimado y costo definidos por escrito",
+  "Avances revisables antes de pasar a producción",
+  "Control de tus datos, sin dependencias innecesarias",
+  "Capacitación breve para operar lo entregado",
 ];
 
 const faqs = [
@@ -78,12 +64,12 @@ const faqs = [
   {
     pregunta: "¿Cuánto demora?",
     respuesta:
-      "Un sitio informativo suele estar listo en pocos días una vez que tengo el contenido. Los sistemas a medida se planifican caso por caso.",
+      "Cada proyecto se planifica caso por caso. El tiempo estimado queda por escrito en la propuesta.",
   },
   {
     pregunta: "¿Qué necesito entregar?",
     respuesta:
-      "Fotos reales de tu negocio, la lista de servicios o productos y tus datos de contacto. Con eso podemos empezar.",
+      "Una descripción del problema, los sistemas que ya usas y las restricciones que debo respetar. Con eso podemos empezar.",
   },
 ];
 ---
@@ -121,17 +107,15 @@ const faqs = [
       >
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true"
         ></span>
-        Desarrollo web · Quito, Ecuador
+        {perfil.eyebrow}
       </p>
       <h1
-        class="text-4xl sm:text-6xl font-black text-white leading-[1.05] tracking-tighter max-w-3xl"
+        class="text-4xl sm:text-5xl font-black text-white leading-[1.05] tracking-tighter max-w-3xl"
       >
-        Tu negocio, presente en internet.
+        {capacidades.subtitle}
       </h1>
       <p class="mt-6 text-lg text-slate-400 leading-relaxed max-w-2xl">
-        Diseño y desarrollo páginas web y sistemas de gestión para talleres,
-        tiendas y empresas de Quito. Nada de plantillas genéricas: el sitio se
-        construye con tu información, tus fotos y tus procesos.
+        {perfil.summary}
       </p>
       <div class="mt-10 flex flex-wrap gap-4">
         <a
@@ -140,7 +124,7 @@ const faqs = [
           rel="noopener noreferrer"
           class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-7 py-3.5 rounded-xl transition-colors"
         >
-          Consultar disponibilidad
+          {capacidades.cta}
         </a>
         <a
           href={`mailto:${email}`}
@@ -157,15 +141,18 @@ const faqs = [
         id="servicios"
         class="text-2xl sm:text-3xl font-black text-white tracking-tight mb-10"
       >
-        Qué puedo desarrollar para ti
+        {capacidades.title}
       </h2>
-      <div class="grid gap-5 sm:grid-cols-3">
+      <div class="grid gap-5 sm:grid-cols-2">
         {
-          servicios.map((s) => (
-            <article class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 hover:border-emerald-400/40 transition-colors">
-              <h3 class="font-bold text-white mb-3">{s.titulo}</h3>
+          capacidades.items.map((s) => (
+            <article class="flex flex-col rounded-2xl border border-slate-800 bg-slate-900/60 p-6 hover:border-emerald-400/40 transition-colors">
+              <h3 class="font-bold text-white mb-3">{s.title}</h3>
               <p class="text-sm text-slate-400 leading-relaxed">
-                {s.descripcion}
+                {s.text}
+              </p>
+              <p class="mt-auto pt-4 font-mono text-xs text-slate-400">
+                {s.stack.join(" · ")}
               </p>
             </article>
           ))
@@ -291,7 +278,7 @@ const faqs = [
           id="contacto-heading"
           class="text-2xl sm:text-3xl font-black text-white tracking-tight mb-4"
         >
-          Hablemos de tu proyecto
+          Hablemos de tu arquitectura
         </h2>
         <p class="text-slate-400 max-w-xl leading-relaxed mb-8">
           Cuéntame qué necesitas y te respondo con una propuesta concreta.

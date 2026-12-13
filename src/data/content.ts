@@ -66,10 +66,15 @@ export interface Blog {
 const withIds = <T extends { id: number }>(rows: Record<string, any>[], defaults: Record<string, any>): T[] =>
   rows.map((r, i) => ({ ...defaults, ...r, id: i + 1 }) as T);
 
+/** Proyectos destacados, en el orden en que se muestran en la portada, el catálogo, /llms.txt y WebMCP. */
+export const FEATURED_PROJECTS = ["catsplash", "chat-analyzer", "inventario", "windows-diagnosis"];
+
 export const projects = withIds<Project>(
   [...projectData, ...projectDataEN] as Raw<Project>[],
-  { isFeatured: false, isVisible: true, lang: "es" },
-);
+  { isVisible: true, lang: "es" },
+).map((p) => ({ ...p, isFeatured: FEATURED_PROJECTS.includes(p.slug) }));
+
+const featuredRank = (p: Project) => (p.isFeatured ? FEATURED_PROJECTS.indexOf(p.slug) : FEATURED_PROJECTS.length);
 
 export const certificates = withIds<Certificate>(
   [...certificatesES, ...certificatesEN] as Raw<Certificate>[],
@@ -89,7 +94,7 @@ export const blogs = withIds<Blog>(
 // Comparación binaria de texto (igual que ORDER BY en SQLite).
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-/** Proyectos de un idioma: destacados primero, luego por título. */
+/** Proyectos de un idioma: destacados primero (en su orden), luego por título. */
 export function getProjects(
   lang: string,
   opts: { featured?: boolean; visibleOnly?: boolean; limit?: number } = {},
@@ -101,7 +106,7 @@ export function getProjects(
         (!opts.featured || p.isFeatured) &&
         (!opts.visibleOnly || p.isVisible),
     )
-    .sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured) || cmp(a.title, b.title));
+    .sort((a, b) => featuredRank(a) - featuredRank(b) || cmp(a.title, b.title));
   return opts.limit ? result.slice(0, opts.limit) : result;
 }
 

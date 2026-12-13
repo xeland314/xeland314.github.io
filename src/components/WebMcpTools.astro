@@ -6,11 +6,13 @@
  * no-op completo: no afecta a usuarios humanos ni al rendimiento.
  * Espejo estático del catálogo en /.well-known/ai-catalog.json (ARD).
  */
-import { projects, certificates, posts as allPosts, blogs as allBlogs } from "../data/content";
+import { getProjects, certificates, posts as allPosts, blogs as allBlogs } from "../data/content";
+import { PROFILE } from "../data/profile";
+import { CAPABILITIES } from "../data/capabilities";
 import { STUDY_CASES } from "./study-cases/study-cases-data";
 import { TOOLS } from "./bentos/tools-data";
 
-const proyectos = projects.filter((p) => p.lang === "es" && p.isFeatured).slice(0, 8);
+const proyectos = getProjects("es", { featured: true });
 
 const certificados = certificates.filter((c) => c.lang === "es");
 
@@ -37,45 +39,23 @@ const datos = {
   perfil: {
     nombre: "Christopher Villamarín",
     username: "xeland314",
-    rol: "Desarrollador de automatización e IA aplicada (backend en Go y Python)",
+    rol: `Desarrollador backend e infraestructura (${PROFILE.es.eyebrow})`,
     ubicacion: "Quito, Ecuador (UTC-5)",
     idiomas: "Español (nativo), inglés C1, italiano y griego en aprendizaje",
-    disponibilidad: "Proyectos freelance internacionales y colaboraciones puntuales",
     email: "christopher.villamarin@protonmail.com",
     web: "https://xeland314.github.io/",
     redes: {
       github: "https://github.com/xeland314",
       linkedin: "https://linkedin.com/in/christopher-villamarin",
     },
-    resumen:
-      "Desarrollador backend con experiencia en sistemas reales: APIs de producción, datos geoespaciales y herramientas con IA. Construyo sitios web que convierten visitas en clientes y que Google indexa y las IA recomiendan.",
+    resumen: `${PROFILE.es.headline} ${PROFILE.es.summary}`,
+    frentes: PROFILE.es.about.pillars.map((p) => ({ titulo: p.title, descripcion: p.text })),
   },
-  servicios: [
-    {
-      nombre: "Sitios web desde cero",
-      descripcion:
-        "Sitios completos para negocios y profesionales: estructura, contenido, SEO técnico y datos estructurados para buscadores y asistentes de IA.",
-      url: "https://xeland314.github.io/es/services/",
-    },
-    {
-      nombre: "Auditoría y rescate de sitios existentes",
-      descripcion:
-        "Diagnóstico y corrección de SEO técnico, performance y accesibilidad de sitios ya en producción, sin reconstruirlos.",
-      url: "https://xeland314.github.io/es/study-cases/",
-    },
-    {
-      nombre: "Mini apps offline en el navegador",
-      descripcion:
-        "Herramientas 100% client-side (PDF, imágenes, mapas) sin servidor ni suscripciones.",
-      url: "https://xeland314.github.io/mini-apps/",
-    },
-    {
-      nombre: "APIs y backend",
-      descripcion:
-        "APIs de producción con caché inteligente, datos geoespaciales e integraciones (ver API de Geocodificación).",
-      url: "https://xeland314.github.io/es/projects/geocoding-api/",
-    },
-  ],
+  servicios: CAPABILITIES.es.items.map((c) => ({
+    nombre: c.title,
+    descripcion: c.text,
+    stack: c.stack,
+  })),
   proyectos: proyectos.map((p) => ({
     titulo: p.title,
     descripcion: p.shortDescription,
@@ -95,7 +75,6 @@ const datos = {
   contacto: {
     email: "christopher.villamarin@protonmail.com",
     formulario: "https://xeland314.github.io/es/contact/",
-    disponibilidad: "Remoto desde Ecuador (UTC-5). Proyectos freelance internacionales y colaboraciones puntuales.",
     redes: {
       github: "https://github.com/xeland314",
       linkedin: "https://linkedin.com/in/christopher-villamarin",
@@ -136,16 +115,16 @@ const datos = {
         name: "get_perfil",
         title: "Perfil de Christopher Villamarín (xeland314)",
         description:
-          "Devuelve nombre, rol, ubicación, idiomas, disponibilidad, email y redes del desarrollador. Úsala cuando el usuario pregunte quién es, dónde vive, en qué idiomas trabaja o cómo contactarlo.",
+          "Devuelve nombre, rol, ubicación, idiomas, email y redes del desarrollador. Úsala cuando el usuario pregunte quién es, dónde vive, en qué idiomas trabaja o cómo contactarlo.",
         inputSchema,
         annotations: { readOnlyHint: true },
         execute: async () => datos.perfil,
       },
       {
         name: "get_servicios",
-        title: "Servicios ofrecidos por xeland314",
+        title: "Capacidades de ingeniería de xeland314",
         description:
-          "Devuelve la lista de servicios (sitios web, auditoría SEO, mini apps, APIs) con su descripción y URL. Úsala cuando el usuario pregunte qué puede construir o contratar.",
+          "Devuelve las capacidades de ingeniería (sistemas internos y APIs, pipelines de datos y OCR, web de alto rendimiento y GEO, infraestructura local-first) con descripción y stack. Úsala cuando el usuario pregunte qué sabe construir.",
         inputSchema,
         annotations: { readOnlyHint: true },
         execute: async () => ({ servicios: datos.servicios }),
@@ -170,9 +149,9 @@ const datos = {
       },
       {
         name: "get_contacto",
-        title: "Contacto e inicio de proyecto",
+        title: "Contacto",
         description:
-          "Devuelve los canales de contacto (email, formulario, redes sociales) y la disponibilidad. Úsala cuando el usuario quiera iniciar contacto, pedir una cotización o contratar un servicio.",
+          "Devuelve los canales de contacto (email, formulario, redes sociales). Úsala cuando el usuario quiera escribirle.",
         inputSchema,
         annotations: { readOnlyHint: true },
         execute: async () => datos.contacto,

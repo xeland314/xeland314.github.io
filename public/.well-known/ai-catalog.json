@@ -25,8 +25,11 @@
       "tags": [
         "portafolio",
         "desarrollador backend",
+        "local-first",
+        "automatización",
+        "OCR",
+        "infraestructura",
         "SEO",
-        "servicios web",
         "Quito"
       ],
       "representativeQueries": [
@@ -36,7 +39,7 @@
         "resultados SEO del caso Talleres Servi Auto"
       ],
       "version": "1.0.0",
-      "updatedAt": "2026-09-27T16:00:00-05:00",
+      "updatedAt": "2026-12-12T12:00:00-05:00",
       "data": {
         "name": "com.xeland314.portfolio",
         "title": "Portafolio xeland314 — herramientas para agentes",
@@ -45,7 +48,7 @@
         "tools": [
           {
             "name": "get_perfil",
-            "description": "Devuelve nombre, rol, ubicación, idiomas, disponibilidad, email y redes del desarrollador. Úsala cuando el usuario pregunte quién es o cómo contactarlo.",
+            "description": "Devuelve nombre, rol, ubicación, idiomas, email y redes del desarrollador. Úsala cuando el usuario pregunte quién es o cómo contactarlo.",
             "inputSchema": { "type": "object", "properties": {}, "required": [] },
             "annotations": { "readOnlyHint": true },
             "returns": {
@@ -54,20 +57,20 @@
               "rol": "string",
               "ubicacion": "string",
               "idiomas": "string",
-              "disponibilidad": "string",
               "email": "string",
               "web": "string (URL)",
               "redes": "{ github: string (URL), linkedin: string (URL) }",
-              "resumen": "string"
+              "resumen": "string",
+              "frentes": "[{ titulo: string, descripcion: string }]"
             }
           },
           {
             "name": "get_servicios",
-            "description": "Devuelve los servicios ofrecidos (sitios web desde cero, auditoría y rescate, mini apps offline, APIs y backend) con descripción y URL. Úsala cuando el usuario pregunte qué puede construir o contratar.",
+            "description": "Devuelve las capacidades de ingeniería (sistemas internos y APIs, pipelines de datos y OCR, web de alto rendimiento y GEO, infraestructura local-first) con descripción y stack. Úsala cuando el usuario pregunte qué sabe construir.",
             "inputSchema": { "type": "object", "properties": {}, "required": [] },
             "annotations": { "readOnlyHint": true },
             "returns": {
-              "servicios": "[{ nombre: string, descripcion: string, url: string (URL) }]"
+              "servicios": "[{ nombre: string, descripcion: string, stack: string[] }]"
             }
           },
           {
@@ -94,13 +97,12 @@
           },
           {
             "name": "get_contacto",
-            "description": "Devuelve los canales de contacto (email, formulario, redes sociales) y la disponibilidad. Úsala cuando el usuario quiera iniciar contacto, pedir una cotización o contratar un servicio.",
+            "description": "Devuelve los canales de contacto (email, formulario, redes sociales). Úsala cuando el usuario quiera escribirle.",
             "inputSchema": { "type": "object", "properties": {}, "required": [] },
             "annotations": { "readOnlyHint": true },
             "returns": {
               "email": "string",
               "formulario": "string (URL)",
-              "disponibilidad": "string",
               "redes": "{ github: string (URL), linkedin: string (URL), instagram: string (URL) }"
             }
           },
@@ -148,7 +150,7 @@
         "páginas del sitio de Christopher Villamarín"
       ],
       "version": "1.0.0",
-      "updatedAt": "2026-09-27T16:00:00-05:00"
+      "updatedAt": "2026-12-12T12:00:00-05:00"
     }
   ]
 }

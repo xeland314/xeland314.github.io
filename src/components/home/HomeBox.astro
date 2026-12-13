@@ -3,7 +3,9 @@
 import BoxPage from "./BoxPage.astro";
 import SocialLinks from "../common/SocialLinks.astro";
 import CopyEmail from "../common/CopyEmail.astro";
-import { projects, getPosts, getBlogs, getCertificates, type Lang } from "../../data/content";
+import { getProjects, getPosts, getBlogs, getCertificates, type Lang } from "../../data/content";
+import { PROFILE } from "../../data/profile";
+import { CAPABILITIES } from "../../data/capabilities";
 import { projectHref } from "../../utils/projectLink";
 import { TOOLS } from "../bentos/tools-data";
 import { ANIMATIONS } from "../bentos/animations-data";
@@ -11,20 +13,21 @@ import { STUDY_CASES } from "../study-cases/study-cases-data";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+const profile = PROFILE[lang];
+const tags = CAPABILITIES[lang].items.map((c) => c.tag);
 
 type Row = [date: string, title: string, place: string];
 const T = {
   es: {
     skip: "Saltar al contenido principal",
-    lead: "Construyo herramientas y explico cómo funciona la programación por dentro.",
-    about: "Soy desarrollador autodidacta de Quito, Ecuador. Aquí guardo lo que hago: mini apps que funcionan en tu navegador, un escritorio pixel-art para Linux y guías para entender el código sin sufrir.",
-    speaks: "Hablo español e inglés.",
-    contact: "Contáctame",
-    projects: ["Proyectos", "Ver la lista de proyectos"],
-    apps: ["Mini apps", "Ver la lista de mini apps"],
+    cases: "Ver casos de estudio",
+    explore: "Explorar proyectos", email: "Correo",
+    details: "Ver detalles", code: "Código", site: "Sitio web",
+    serviAutoTags: ["SEO local", "Datos estructurados", "GEO"],
+    projects: ["Proyectos", "Ver todos los proyectos"],
+    apps: ["Laboratorio", "Ver la lista de mini apps"],
     blog: ["Blog y guías visuales", "Ver la lista de guías"],
     animations: ["Animaciones", "Ver la lista de animaciones"],
-    caseStudy: "Caso de estudio",
     back: "Retroceder en", next: "Avanzar en", of: "de",
     experience: "Trayectoria",
     jobs: [
@@ -39,8 +42,7 @@ const T = {
       ["2017 – 2019", "Diploma del Bachillerato Internacional", "Nota: 31/45"],
     ] as Row[],
     allCerts: (n: number) => `Ver los ${n} certificados`,
-    languages: "Lenguajes de programación",
-    stack: ["Frontend", "Bases de datos", "Servidores y despliegue"],
+    stack: ["Lenguajes", "Frontend", "Bases de datos", "Servidores y despliegue"],
     advent: {
       title: "Calendario de Adviento",
       before: "La primera caja se abre el 1 de diciembre.",
@@ -50,15 +52,14 @@ const T = {
   },
   en: {
     skip: "Skip to main content",
-    lead: "I build tools and explain how programming works on the inside.",
-    about: "I am a self-taught developer from Quito, Ecuador. This is where I keep what I make: mini apps that run in your browser, a pixel-art desktop for Linux, and guides that make code easier to understand.",
-    speaks: "I speak Spanish and English.",
-    contact: "Contact me",
-    projects: ["Projects", "See the project list"],
-    apps: ["Mini apps", "See the mini app list"],
+    cases: "View case studies",
+    explore: "Explore projects", email: "Email",
+    details: "See details", code: "Code", site: "Website",
+    serviAutoTags: ["Local SEO", "Structured data", "GEO"],
+    projects: ["Projects", "See all projects"],
+    apps: ["Lab", "See the mini app list"],
     blog: ["Blog and visual guides", "See the guide list"],
     animations: ["Animations", "See the animation list"],
-    caseStudy: "Case study",
     back: "Back in", next: "Forward in", of: "of",
     experience: "Experience",
     jobs: [
@@ -73,8 +74,7 @@ const T = {
       ["2017 – 2019", "International Baccalaureate Diploma", "Score: 31/45"],
     ] as Row[],
     allCerts: (n: number) => `See all ${n} certificates`,
-    languages: "Programming languages",
-    stack: ["Frontend", "Databases", "Servers and deployment"],
+    stack: ["Languages", "Frontend", "Databases", "Servers and deployment"],
     advent: {
       title: "Advent Calendar",
       before: "The first box opens on December 1st.",
@@ -84,27 +84,46 @@ const T = {
   },
 }[lang];
 
-// El calendario de adviento va junto a pixel-desk; fuera de temporada (15 nov - 6 ene) el script lo manda al final
+interface Item { advent?: boolean; href: string; title: string; text?: string; image?: string | null; icon?: string; tags?: string[]; links?: [label: string, href: string][] }
+const projectItems: Item[] = getProjects(lang, { featured: true })
+  .map((p) => ({ href: projectHref(lang, p.slug), title: p.title.split(/:| - /)[0], text: p.shortDescription, tags: p.tags.slice(0, 5),
+    links: ([[T.code, p.githubLink], ["Demo", p.demoLink]] as [string, string | null | undefined][]).filter((l): l is [string, string] => !!l[1]) }));
+
+const serviAuto = STUDY_CASES.find((c) => c.slug === "taller-servi-auto")!;
+projectItems.push({
+  href: `/${lang}/study-cases/${serviAuto.slug}/`, title: serviAuto.client, text: serviAuto.summary[lang],
+  tags: T.serviAutoTags, links: [[T.site, serviAuto.liveUrl]],
+});
+
+// Al laboratorio van las utilidades y los proyectos visuales; el resto queda en el catálogo (/projects/).
+// Fuera de temporada (15 nov - 6 ene) el script manda el calendario de adviento al final.
 const ADVENT = "interactive-advent-calendar";
-const rank = (p: { slug: string; isFeatured: boolean }) => (p.slug === "pixel-desk" ? 0 : p.slug === ADVENT ? 1 : p.isFeatured ? 2 : 3);
+const LAB_ICONS = {
+  [ADVENT]: `<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v9H5v-9"/><path d="M12 8S10 3 7.5 3a2.5 2.5 0 0 0 0 5"/><path d="M12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>`,
+  "pixel-desk": `<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>`,
+  "git-evolution": `<path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>`,
+};
+const tool = (t: (typeof TOOLS)[number]): Item => ({ href: t.href, title: t.title[lang], text: t.description[lang], icon: t.icon });
+const isPdf = (t: (typeof TOOLS)[number]) => t.badge.en === "PDF";
+const LAST = "/code-to-video/";
+const labItems: Item[] = [
+  // primero las más usadas
+  ...TOOLS.filter(isPdf).map(tool),
+  ...Object.entries(LAB_ICONS).flatMap(([slug, icon]) =>
+    getProjects(lang).filter((p) => p.slug === slug)
+      .map((p) => ({ advent: slug === ADVENT, href: projectHref(lang, slug), title: p.title.split(/:| - /)[0], text: p.shortDescription, icon }))),
+  ...TOOLS.filter((t) => !isPdf(t) && t.href !== LAST).map(tool),
+  ...TOOLS.filter((t) => t.href === LAST).map(tool),
+];
 
-interface Item { advent?: boolean; href: string; title: string; text?: string; image?: string | null; icon?: string }
-const projectItems: Item[] = projects
-  .filter((p) => p.lang === lang && p.isVisible)
-  .sort((a, b) => rank(a) - rank(b))
-  .map((p) => ({ advent: p.slug === ADVENT, href: projectHref(lang, p.slug), title: p.title.split(":")[0], text: p.shortDescription, image: p.image }));
-projectItems.splice(3, 0, ...STUDY_CASES.map((c) => ({
-  href: `/${lang}/study-cases/${c.slug}/`, title: `${T.caseStudy}: ${c.client}`, text: c.summary[lang], image: c.heroImage?.src,
-})));
-
-const shelves: { id: string; title: string; all: string; allText: string; small?: boolean; items: Item[] }[] = [
-  { id: "projects", title: T.projects[0], all: `/${lang}/projects/`, allText: T.projects[1], items: projectItems },
+const shelves: { id: string; title: string; all: string; allText: string; small?: boolean; cols?: number; items: Item[] }[] = [
+  { id: "projects", title: T.projects[0], all: `/${lang}/projects/`, allText: T.projects[1], cols: 2, items: projectItems },
   {
     id: "mini-apps", title: T.apps[0], all: "/mini-apps/", allText: T.apps[1], small: true,
-    items: TOOLS.map((t) => ({ href: t.href, title: t.title[lang], text: t.description[lang], icon: t.icon })),
+    items: labItems,
   },
   {
-    id: "blog", title: T.blog[0], all: `/${lang}/posts/`, allText: T.blog[1],
+    id: "blog", title: T.blog[0], all: `/${lang}/posts/`, allText: T.blog[1], cols: 4,
     items: [
       ...getPosts(lang, { recent: true }).map((p) => ({ href: p.url, title: p.title, image: p.image })),
       ...getBlogs(lang).map((b) => ({ href: b.url, title: b.title, text: b.description ?? "" })),
@@ -118,22 +137,25 @@ const shelves: { id: string; title: string; all: string; allText: string; small?
 
 // `plate`: icono negro, lleva placa clara en modo oscuro
 interface Tech { name: string; icon: string; plate?: boolean }
-const languages: Tech[] = [
-  { name: "Python", icon: "python" }, { name: "Go", icon: "go" }, { name: "JavaScript", icon: "js" }, { name: "TypeScript", icon: "ts" },
-  { name: "PHP", icon: "php" }, { name: "Dart", icon: "dart" }, { name: "Bash", icon: "bash", plate: true }, { name: "PowerShell", icon: "powershell" },
-  { name: "Java", icon: "java" }, { name: "C", icon: "c" }, { name: "Rust", icon: "rust", plate: true }, { name: "Zig", icon: "zig" },
-];
 const stack: { title: string; list: Tech[] }[] = [
   {
     title: T.stack[0],
-    list: [{ name: "HTML", icon: "html" }, { name: "CSS", icon: "css" }, { name: "Tailwind", icon: "tailwind" }, { name: "React", icon: "react" }, { name: "Astro", icon: "astro" }],
+    list: [
+      { name: "Python", icon: "python" }, { name: "Go", icon: "go" }, { name: "JavaScript", icon: "js" }, { name: "TypeScript", icon: "ts" },
+      { name: "PHP", icon: "php" }, { name: "Dart", icon: "dart" }, { name: "Bash", icon: "bash", plate: true }, { name: "PowerShell", icon: "powershell" },
+      { name: "Java", icon: "java" }, { name: "C", icon: "c" }, { name: "Rust", icon: "rust", plate: true }, { name: "Zig", icon: "zig" },
+    ],
   },
   {
     title: T.stack[1],
-    list: [{ name: "PostgreSQL", icon: "postgres" }, { name: "MySQL", icon: "mysql" }, { name: "SQLite", icon: "sqlite" }, { name: "Redis", icon: "redis" }],
+    list: [{ name: "HTML", icon: "html" }, { name: "CSS", icon: "css" }, { name: "Tailwind", icon: "tailwind" }, { name: "React", icon: "react" }, { name: "Astro", icon: "astro" }],
   },
   {
     title: T.stack[2],
+    list: [{ name: "PostgreSQL", icon: "postgres" }, { name: "MySQL", icon: "mysql" }, { name: "SQLite", icon: "sqlite" }, { name: "Redis", icon: "redis" }],
+  },
+  {
+    title: T.stack[3],
     list: [
       { name: "Linux", icon: "linux", plate: true }, { name: "Debian", icon: "debian" }, { name: "Docker", icon: "docker" }, { name: "Nginx", icon: "nginx" },
       { name: "Git", icon: "git" }, { name: "GitHub Actions", icon: "githubactions" }, { name: "Cloudflare", icon: "cloudflare" }, { name: "Vercel", icon: "vercel" },
@@ -146,23 +168,25 @@ const certTotal = getCertificates(lang).length;
 ---
 
 <BoxPage skip={T.skip}>
+  <div class="banda">
   <div class="col">
     <section class="comp hola">
+      <p class="rubro">{profile.eyebrow}</p>
       <h1>Christopher Villamarín</h1>
-      <p class="lead">{T.lead}</p>
-      <p>{T.about}</p>
-      <p>{T.speaks}</p>
+      <p class="lead">{profile.headline}</p>
+      <p>{profile.summary}</p>
+      <ul class="etiquetas">{tags.map((t) => <li>{t}</li>)}</ul>
+      <dl class="datos">
+        {profile.about.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        <div><dt>{T.email}</dt><dd><CopyEmail lang={lang} /></dd></div>
+      </dl>
       <SocialLinks lang={lang} />
       <div class="acciones">
-        <a class="principal" href={`/${lang}/contact/`}>{T.contact}</a>
-        <CopyEmail lang={lang} />
+        <a class="principal" href={`/${lang}/study-cases/`}>{T.cases}</a>
+        <a href={`/${lang}/projects/`}>{T.explore}</a>
       </div>
     </section>
 
-    <section class="comp" id="languages">
-      <h2>{T.languages}</h2>
-      <ul class="tec">{languages.map((l) => <li><img src={`/icons/${l.icon}.svg`} alt="" width="22" height="22" class:list={{ plate: l.plate }} />{l.name}</li>)}</ul>
-    </section>
   </div>
 
   <div class="col der">
@@ -170,8 +194,18 @@ const certTotal = getCertificates(lang).length;
       <details class="comp" id={s.id} name="estante" open={i === 0}>
         <summary><h2>{s.title}</h2><span class="n">{s.items.length}</span></summary>
         <div class="estante">
-          <ul class:list={["tira", { small: s.small }]} tabindex="0" aria-label={s.title}>
-            {s.items.map((t) => (
+          <ul class:list={["tira", { small: s.small }]} style={s.cols && `--cols: ${s.cols}`} tabindex="0" aria-label={s.title}>
+            {s.items.map((t) => t.tags ? (
+              <li class="ficha">
+                <h3><a href={t.href}>{t.title}</a></h3>
+                <p>{t.text}</p>
+                <p class="pila">{t.tags.join(" · ")}</p>
+                <div class="enlaces">
+                  <a href={t.href} aria-label={`${T.details}: ${t.title}`}>{T.details}</a>
+                  {t.links?.map(([label, href]) => <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label}: ${t.title}`}>{label}</a>)}
+                </div>
+              </li>
+            ) : (
               <li data-advent={t.advent ? JSON.stringify(T.advent) : undefined}>
                 <a href={t.href}>
                   {t.image && <img src={t.image} alt="" loading="lazy" />}
@@ -191,12 +225,20 @@ const certTotal = getCertificates(lang).length;
         </div>
       </details>
     ))}
-    <details class="comp" id="experience" name="estante">
-      <summary><h2>{T.experience}</h2></summary>
+  </div>
+  </div>
+
+  <div class="banda">
+  <div class="col">
+    <section class="comp" id="experience">
+      <h2>{T.experience}</h2>
       <ol class="path">{T.jobs.map(([d, r, e]) => <li><time>{d}</time><div><b>{r}</b><p>{e}</p></div></li>)}</ol>
-    </details>
-    <details class="comp" id="education" name="estante">
-      <summary><h2>{T.education[0]}</h2></summary>
+    </section>
+  </div>
+
+  <div class="col der">
+    <section class="comp" id="education">
+      <h2>{T.education[0]}</h2>
       <div class="dos">
         <div>
           <h3>{T.education[1]}</h3>
@@ -208,10 +250,11 @@ const certTotal = getCertificates(lang).length;
           <a class="todos" href={`/${lang}/certificates/`}>{T.allCerts(certTotal)}</a>
         </div>
       </div>
-    </details>
+    </section>
+  </div>
   </div>
 
-  <div class="base">
+  <div class="banda tecnologias">
     {stack.map((g) => (
       <section class="comp">
         <h2>{g.title}</h2>
@@ -223,13 +266,24 @@ const certTotal = getCertificates(lang).length;
 
 <style>
   .der { flex-grow: 1.75; }
-  .base { flex: 0 0 100%; display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: var(--pared-w); }
-  h2 + .tec { margin-top: .8rem; }
-  #languages .tec { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.2rem, 1fr)); }
-  #languages .tec li { padding-block: .45rem; }
-  .hola { flex: 1 0 auto; }
+  /* tres bandas: presentación y desplegables; trayectoria y educación; tecnologías */
+  .banda { flex: 0 0 100%; display: flex; gap: var(--pared-w); }
   .der .comp[open], .der:not(:has([open])) .comp { flex: 1 0 auto; }
-  .hola p + p:not(.lead) { margin-top: .5rem; }
+  .rubro { margin-bottom: .6rem; color: var(--acento); font-size: .8rem; font-weight: 600; }
+  .hola { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .hola .acciones { margin-top: auto; }
+  .etiquetas { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
+  .etiquetas li { padding: .15rem .6rem; border: 1px solid var(--pared); border-radius: 999px; background: var(--ficha); color: var(--tinta); font-size: .78rem; font-weight: 600; }
+  .datos { margin-top: .9rem; }
+  .datos div { display: grid; grid-template-columns: 5rem 1fr; gap: .75rem; padding: .35rem 0; border-top: 1px solid var(--pared); }
+  .datos dd { color: var(--tinta); font-weight: 600; }
+  .datos :global(button) { color: var(--acento); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  #experience, #education { flex: 1 0 auto; }
+  .tecnologias { display: grid; grid-template-columns: 1.45fr 1fr 1fr 1.25fr; }
+  .tecnologias .tec { margin-top: .8rem; }
+
+  .pila { margin-top: auto; padding-top: .6rem; font-family: var(--font-mono); font-size: .74rem; }
+  #experience .path { padding: .6rem 0 0; }
 
   .tec { display: flex; flex-wrap: wrap; gap: .4rem; }
   .tec li { display: flex; align-items: center; gap: .4rem; padding: .28rem .6rem .28rem .4rem; border-radius: 8px; background: var(--ficha); border: 1px solid var(--pared); color: var(--tinta); font-weight: 600; font-size: .8rem; }
@@ -251,7 +305,17 @@ const certTotal = getCertificates(lang).length;
   details.comp::details-content { height: 0; overflow: clip; transition: height .35s cubic-bezier(.3, 1, .4, 1), content-visibility .35s allow-discrete; }
   details.comp[open]::details-content { height: auto; }
 
-  .tira { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 2 * .9rem) / 3); gap: .9rem; margin: 0 1.2rem; padding: .25rem 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+  /* en escritorio todos los desplegables miden lo mismo abiertos: nada salta al cambiar de uno a otro */
+  @media (min-width: 1024px) {
+    .der details[open] { display: flex; flex-direction: column; }
+    .der details[open]::details-content { flex: 1 0 auto; display: flex; }
+    .estante { flex: 1; min-width: 0; min-height: var(--alto, 19.5rem); display: flex; flex-direction: column; }
+    .tira { flex: 1; contain: size; overflow-y: hidden; }
+    .tira:not(.small) { grid-template-rows: minmax(0, 1fr); }
+    .tira:not(.small) :is(img, .hoja) { flex: 1; min-height: 0; aspect-ratio: auto; }
+  }
+
+  .tira { display: grid; grid-auto-flow: column; --n: var(--cols, 3); grid-auto-columns: calc((100% - (var(--n) - 1) * .9rem) / var(--n)); gap: .9rem; margin: 0 1.2rem; padding: .25rem 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
   .tira::-webkit-scrollbar { display: none; }
   .tira li { scroll-snap-align: start; min-width: 0; }
   .tira a { display: flex; flex-direction: column; height: 100%; border-radius: 12px; overflow: hidden; background: var(--ficha); border: 1px solid var(--pared); }
@@ -263,22 +327,34 @@ const certTotal = getCertificates(lang).length;
   .txt { display: block; padding: .7rem .8rem .8rem; }
   .txt b { display: -webkit-box; line-height: 1.3; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .txt span { display: -webkit-box; margin-top: .25rem; font-size: .8rem; line-height: 1.45; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .tira.small { grid-template-rows: repeat(3, auto); }
+  .tira.small { grid-template-rows: repeat(var(--filas, 3), auto); }
+  @media (min-width: 1280px) { .tira.small { --filas: 2; } }
   .small a { flex-direction: row; align-items: flex-start; padding: .8rem; gap: .7rem; min-height: 6.4rem; }
   .small svg { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--acento); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .small .txt { padding: 0; min-width: 0; }
+  .small .txt span { -webkit-line-clamp: 2; }
+
+  /* proyectos: fichas de texto que pasan de página con las flechas */
+  .ficha { display: flex; flex-direction: column; padding: 1.1rem 1.2rem; border-radius: 12px; background: var(--ficha); border: 1px solid var(--pared); }
+  .ficha h3 { margin: 0 0 .5rem; font: 600 1.25rem/1.15 var(--font-pixel); }
+  .ficha p:not(.pila) { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .tira .enlaces { display: flex; flex-wrap: wrap; gap: 1.1rem; margin-top: .7rem; }
+  .tira .ficha a { display: inline; height: auto; border: 0; border-radius: 0; background: none; overflow: visible; }
+  .tira .ficha a:hover { color: var(--acento); }
+  .tira .enlaces a { color: var(--acento); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 
   .mando { display: flex; align-items: center; gap: .5rem; padding: .8rem 1.2rem 1.1rem; }
   .mando a, .todos { color: var(--acento); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; margin-right: auto; }
   .pos { font-variant-numeric: tabular-nums; font-size: .82rem; margin-right: .3rem; white-space: nowrap; }
   .mando button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--color-blue-600); color: #fff; cursor: pointer; }
+  .mando button[hidden] { display: none; }
   .mando button:hover { background: var(--color-blue-700); }
   .mando button:disabled { background: var(--pared); color: var(--suave); opacity: .6; cursor: default; }
   .mando [data-dir="-1"] svg { transform: scaleX(-1); }
   .mando svg { width: 16px; height: 16px; fill: currentColor; }
 
   .path { padding: 0 1.2rem 1.1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); column-gap: 1.5rem; }
-  .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .5rem 1.5rem; padding: 0 1.2rem 1.2rem; }
+  .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .5rem 1.5rem; margin-top: .9rem; }
   .dos h3 { margin: 0 0 .3rem; }
   .dos .path { display: block; padding: 0; }
   .dos > :last-child li { grid-template-columns: 3rem 1fr; }
@@ -289,13 +365,19 @@ const certTotal = getCertificates(lang).length;
   .path b { font-weight: 600; }
   .path p { font-size: .82rem; }
 
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .estante { --alto: 27rem; }
+    #blog .tira { --n: 3; }
+    .ficha p:not(.pila) { -webkit-line-clamp: 7; }
+    .tecnologias { grid-template-columns: 1fr 1fr; }
+  }
   @media (max-width: 1023px) {
-    /* en una sola columna, primero los desplegables y luego las tecnologías juntas */
-    .col { display: contents; }
+    /* en una sola columna, los desplegables, trayectoria y educación, y al final las tecnologías */
+    .banda, .col { display: contents; }
     .der > * { order: 1; }
-    #languages, .base > * { order: 2; }
-    .base { display: contents; }
-    .tira { grid-auto-columns: calc((100% - .9rem) / 2); }
+    #experience, #education { order: 2; }
+    .tecnologias > * { order: 3; }
+    .tira { --n: 2; }
   }
   @media (max-width: 639px) {
     .tira { grid-auto-columns: 82%; }
@@ -341,6 +423,8 @@ const certTotal = getCertificates(lang).length;
         if (seen.length) pos.textContent = seen.length > 1 ? `${seen[0]}–${seen.at(-1)} ${pos.dataset.of} ${items.length}` : `${seen[0]} ${pos.dataset.of} ${items.length}`;
         prev.disabled = strip.scrollLeft < 4;
         next.disabled = strip.scrollLeft + strip.clientWidth > strip.scrollWidth - 4;
+        // si todo cabe a la vista, los controles sobran
+        pos.hidden = prev.hidden = next.hidden = prev.disabled && next.disabled;
       };
       const step = items[0];
       [prev, next].forEach((b) =>

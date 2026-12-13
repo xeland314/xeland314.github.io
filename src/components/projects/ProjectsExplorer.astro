@@ -44,9 +44,9 @@ const T = {
   },
 }[lang];
 
-// Destacados en el orden del archivo de datos (los más recientes primero). Si son impares,
+// Destacados en el orden de FEATURED_PROJECTS (ya vienen ordenados). Si son impares,
 // el primero ocupa las dos columnas en formato horizontal para que no quede un hueco.
-const featured = projects.filter((p) => p.isFeatured).sort((a, b) => a.id - b.id);
+const featured = projects.filter((p) => p.isFeatured);
 const wideFirst = featured.length % 2 === 1;
 const rest = projects.filter((p) => !p.isFeatured);
 

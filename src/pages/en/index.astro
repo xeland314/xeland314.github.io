@@ -1,13 +1,11 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import HomeBox from "../../components/home/HomeBox.astro";
+import { PROFILE } from "../../data/profile";
 
-const siteTitle =
-  "Christopher Villamarín - Automation & Applied AI Developer | Backend | Python & Go";
-const siteDescription =
-  "Christopher Villamarín - Automation & applied AI developer (Go/Python): automation & operations, document processing & OCR, scraping, APIs & services, desktop tools and reporting.";
+const { seoTitle: siteTitle, seoDescription: siteDescription } = PROFILE.en;
 const siteKeywords =
-  "applied AI developer, AI automation, backend developer, Go, Python, automation, OCR, document processing, scraping, APIs, desktop applications, reporting, Quito, Ecuador, xeland314";
+  "backend engineer, local-first, offline-first, infrastructure, Linux, applied AI, Go, Python, Rust, C, automation, OCR, document processing, scraping, APIs, desktop applications, reporting, Quito, Ecuador, xeland314";
 const siteAuthor = "Christopher Alexander Villamarín Pila";
 const siteUrl = "https://xeland314.github.io/en/";
 const siteImage = "https://xeland314.github.io/images/preview-en.jpg";

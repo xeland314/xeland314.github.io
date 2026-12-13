@@ -9,7 +9,6 @@ export const projectDataEN = [
     githubLink: "https://github.com/xeland314/pixel-desk",
     tags: ["Go", "three.js", "WebKitGTK", "Linux", "X11", "LXQt", "Pixel-art"],
     image: "/images/optimized/projects/pixel-desk/card.avif",
-    isFeatured: true,
     lang: "en",
   },
   {
@@ -22,7 +21,6 @@ export const projectDataEN = [
     githubLink: "https://github.com/xeland314/inventario",
     tags: ["Go", "Astro", "React", "SQLite", "QR", "Barcode", "WebSocket"],
     image: "/images/optimized/projects/inventario/card.avif",
-    isFeatured: true,
 
     lang: "en",
   },
@@ -36,7 +34,6 @@ export const projectDataEN = [
     githubLink: "https://github.com/xeland314/WindowsDiagnosis",
     tags: ["PowerShell", "Windows", "Security", "Auditing", "LOPDP"],
     image: "/images/optimized/projects/windows-diagnosis/card.avif",
-    isFeatured: true,
 
     lang: "en",
   },
@@ -51,7 +48,6 @@ export const projectDataEN = [
     demoLink: "https://xeland314.github.io/advent-calendar/",
     tags: ["React", "Frontend", "PixelArt", "TailwindCSS"],
     image: "/images/optimized/projects/advent_calendar/card.avif",
-    isFeatured: false,
     lang: "en",
   },
   {
@@ -80,7 +76,6 @@ export const projectDataEN = [
     tags: ["Dart", "WhatsApp", "Flutter", "Rust", "Multiplatform"],
     image: "/images/optimized/projects/chat-analyzer/card.avif",
     lang: "en",
-    isFeatured: true,
   },
   {
     title: "GymApp 1.0 - Gym Management System [LEGACY]",
@@ -93,7 +88,6 @@ export const projectDataEN = [
     demoLink: null,
     tags: ["Python", "PyQt5", "SQLite", "Legacy", "Desktop App"],
     image: "/images/optimized/projects/gymapp1/imagen1.avif",
-    isFeatured: false,
     lang: "en",
   },
   {
@@ -146,7 +140,6 @@ export const projectDataEN = [
     githubLink: "https://github.com/xeland314/conversor-de-unidades",
     tags: ["Java", "Swing", "Unit Conversion"],
     image: "/images/optimized/projects/conversor-de-unidades/card.avif",
-    isFeatured: false,
     lang: "en",
     isVisible: false,
   },
@@ -161,7 +154,6 @@ export const projectDataEN = [
     demoLink: "https://github.com/xeland314/simplex/releases",
     tags: ["Python", "Optimization", "Simplex", "DSLs", "PySide6", "GUI"],
     image: "/images/optimized/projects/simplex/card.avif",
-    isFeatured: false,
     lang: "en",
   },
   {
@@ -174,7 +166,6 @@ export const projectDataEN = [
     githubLink: "https://github.com/xeland314/autocompleter",
     tags: ["FastAPI", "Python", "Nominatim", "Redis", "Reinforcement Learning"],
     image: "/images/optimized/projects/autocompleter/card.avif",
-    isFeatured: false,
     lang: "en",
     isVisible: false,
   },
@@ -188,7 +179,6 @@ export const projectDataEN = [
     githubLink: "https://github.com/xeland314/urlshortener",
     tags: ["Django", "DRF", "Python", "Celery", "HTMX", "Redis"],
     image: "/images/optimized/projects/shortener/card.avif",
-    isFeatured: false,
     lang: "en",
   },
   {
@@ -202,7 +192,6 @@ export const projectDataEN = [
     demoLink: "https://codecraft-estimator.vercel.app/",
     tags: ["AI", "Gemini", "TypeScript", "Next.js"],
     image: "/images/optimized/projects/codecraft-estimator/card.avif",
-    isFeatured: false,
     lang: "en",
   },
   {
@@ -224,7 +213,6 @@ export const projectDataEN = [
       "SQLite",
     ],
     image: "/images/optimized/projects/geocoding-api/card.avif",
-    isFeatured: true,
     lang: "en",
   },
   {
@@ -237,7 +225,6 @@ export const projectDataEN = [
     githubLink: "https://github.com/xeland314/post_metrics",
     tags: ["Go", "React", "SQLite", "AI", "Gemini", "TailwindCSS", "Cyberpunk"],
     image: "/images/optimized/projects/post-metrics/card.avif",
-    isFeatured: false,
     lang: "en",
   },
   {
@@ -325,7 +312,6 @@ export const projectDataEN = [
     demoLink: "https://xeland314.github.io/catsplash-docs/en/",
     tags: ["Go", "SQLite", "iptables", "Linux", "Networking", "Data Protection", "Testing"],
     image: "/images/optimized/projects/catsplash/card.avif",
-    isFeatured: true,
     lang: "en",
   },
   {
@@ -339,7 +325,6 @@ export const projectDataEN = [
     demoLink: "https://xeland314.github.io/git-evolution.html",
     tags: ["Python", "uv", "Plotly", "PyInstaller", "Chain of Responsibility", "CLI"],
     image: undefined,
-    isFeatured: true,
     lang: "en",
   },
   {
