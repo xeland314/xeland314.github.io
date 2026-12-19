@@ -33,6 +33,7 @@ const pageImageAlt =
 const pageRobots = "index, follow";
 const pageCanonical = pageUrl;
 const pubDate = new Date("2026-12-19T00:00:00");
+const githubLink = "https://github.com/xeland314/zte-blade-a3-lite-rom";
 ---
 
 <BlogLayout
@@ -47,6 +48,7 @@ const pubDate = new Date("2026-12-19T00:00:00");
   robots={pageRobots}
   canonical={pageCanonical}
   pubDate={pubDate}
+  githubLink={githubLink}
 >
   <section id="introduccion">
     <figure class="flex flex-col items-center mb-8">
@@ -442,6 +444,9 @@ reset`}
       <li>Los FDL no hay que buscarlos en páginas raras: están dentro de la ROM de tu modelo, junto con sus direcciones.</li>
       <li>Un teléfono viejo con un botón roto no es basura.</li>
     </ul>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      Los scripts, la lista de particiones, el informe y las diapositivas están en <a href={githubLink} target="_blank" rel="noopener noreferrer">el repositorio de GitHub</a>. La ROM y mis particiones no, por lo del IMEI.
+    </p>
     <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
       Y ahora, cada vez que lo enciendo, me saluda mi gato.
     </p>

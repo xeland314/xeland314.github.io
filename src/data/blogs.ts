@@ -55,5 +55,6 @@ export const blogData = [
     lang: "es",
     isPublished: true,
     pubDate: new Date("2026-12-19"),
+    githubLink: "https://github.com/xeland314/zte-blade-a3-lite-rom",
   },
 ];
