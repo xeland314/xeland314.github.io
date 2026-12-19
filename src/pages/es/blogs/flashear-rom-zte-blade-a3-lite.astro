@@ -1,0 +1,449 @@
+---
+import CodeBlock from "../../../components/common/CodeBlock.tsx";
+import BlogLayout from "../../../layouts/BlogLayout.astro";
+import { Image } from "astro:assets";
+
+// --- METADATA ---
+const pageTitle =
+  "Extraer y flashear la ROM de un ZTE Blade A3 Lite desde Linux";
+const pageDescription =
+  "Cómo sacar FDL1 y FDL2 de un archivo .pac, extraer la ROM original de un teléfono Unisoc, flashearla y cambiar el logo de arranque por mi gato.";
+const pageKeywords = [
+  "ZTE Blade A3 Lite",
+  "P932F20",
+  "Unisoc SC9832E",
+  "FDL1 FDL2",
+  "extraer archivo pac",
+  "spd_dump",
+  "modo download",
+  "BROM",
+  "Linux",
+  "Christopher Villamarín",
+  "xeland314",
+].join(", ");
+
+const pageSlug = "flashear-rom-zte-blade-a3-lite";
+const pageAuthor = "Christopher Villamarín";
+const applicationName = "Blog de Christopher Villamarín";
+const pageUrl = `https://xeland314.github.io/es/blogs/${pageSlug}`;
+const pageImage =
+  "https://xeland314.github.io/images/blog/zte-gato-arranque.webp";
+const pageImageAlt =
+  "ZTE Blade A3 Lite arrancando con un gato pixelado como logo";
+const pageRobots = "index, follow";
+const pageCanonical = pageUrl;
+const pubDate = new Date("2026-12-19T00:00:00");
+---
+
+<BlogLayout
+  title={pageTitle}
+  description={pageDescription}
+  keywords={pageKeywords}
+  author={pageAuthor}
+  applicationName={applicationName}
+  url={pageUrl}
+  image={pageImage}
+  imageAlt={pageImageAlt}
+  robots={pageRobots}
+  canonical={pageCanonical}
+  pubDate={pubDate}
+>
+  <section id="introduccion">
+    <figure class="flex flex-col items-center mb-8">
+      <Image src="/images/blog/zte-gato-arranque.webp" alt="ZTE Blade A3 Lite arrancando con un gato pixelado como logo" width="320" height="570" />
+      <figcaption class="mt-3 text-sm text-gray-500 dark:text-gray-400">El ZTE arrancando con mi gato en lugar del logo de fábrica.</figcaption>
+    </figure>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      Tenía guardado un ZTE Blade A3 Lite con el botón de encendido dañado. Para una práctica del instituto lo reparé, le extraje su propia ROM, la volví a flashear y, ya que estaba ahí, cambié el logo de arranque por mi gato.
+    </p>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      Todo se hizo desde Linux, con una herramienta libre y sin desbloquear el bootloader. Aquí está el proceso completo, incluido <b>de dónde salen los archivos FDL1 y FDL2</b>.
+    </p>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      <b>Antes de copiar nada:</b> esto es para un modelo concreto, el P932F20 con chip Unisoc SC9832E. Escribir en la partición equivocada puede dejar el teléfono inservible, y el último paso borra todos los datos. Hazlo solo en un equipo tuyo y con respaldo.
+    </p>
+  </section>
+
+  <section id="botones">
+    <h2 class="mt-10 mb-4 text-2xl font-semibold text-gray-900 dark:text-gray-100">
+      Sin botones no hay modo download
+    </h2>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      Para entrar en modo download hay que encender el teléfono con una combinación de botones, y el mío no respondía. Lo comprobé con el multímetro en continuidad: al presionar el botón, el contacto no cerraba. Como no tenía repuesto del flex, soldé cables directamente a los contactos. Después dejaron de funcionar los de volumen, así que hice lo mismo con ellos.
+    </p>
+    <div class="mb-6 overflow-x-auto">
+      <table class="w-full text-left text-base border-collapse">
+        <thead>
+          <tr class="text-gray-900 dark:text-gray-100"><th class="border border-gray-300 dark:border-gray-600 px-4 py-2">Cables que se unen</th><th class="border border-gray-300 dark:border-gray-600 px-4 py-2">Equivale a</th></tr>
+        </thead>
+        <tbody class="text-gray-800 dark:text-gray-200">
+          <tr><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">Negro + blanco</td><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">Encendido</td></tr>
+          <tr><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">Blanco + verde</td><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">Bajar volumen</td></tr>
+          <tr><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">Rojo + blanco</td><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">Subir volumen</td></tr>
+          <tr><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">Negro + blanco + verde</td><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">Encendido + bajar volumen</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figure class="flex flex-col items-center mb-8">
+      <Image src="/images/blog/zte-cables.webp" alt="Cables soldados a la placa del teléfono junto a la pasta de soldar" width="320" height="568" />
+      <figcaption class="mt-3 text-sm text-gray-500 dark:text-gray-400">Los cables soldados a los contactos del botón.</figcaption>
+    </figure>
+  </section>
+
+  <section id="brom">
+    <h2 class="mt-10 mb-4 text-2xl font-semibold text-gray-900 dark:text-gray-100">
+      BROM, FDL1 y FDL2
+    </h2>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      El chip tiene un programa grabado de fábrica, el <b>BROM</b>, que arranca antes que Android. En modo download se queda esperando órdenes por USB, pero sabe hacer muy poco. Por eso la computadora le envía dos programas más:
+    </p>
+    <ul class="mb-6 list-disc pl-8 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      <li><b>FDL1</b> es pequeño y prepara la memoria RAM.</li>
+      <li><b>FDL2</b> se carga en esa RAM y ya sabe leer y escribir el almacenamiento.</li>
+    </ul>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      Los dos viven en la RAM: al reiniciar desaparecen. Van firmados por el fabricante y el BROM comprueba la firma de FDL1, así que no sirve cualquiera. Hay que sacarlos de una ROM del mismo modelo.
+    </p>
+  </section>
+
+  <section id="extraer-fdl">
+    <h2 class="mt-10 mb-4 text-2xl font-semibold text-gray-900 dark:text-gray-100">
+      Cómo sacar los FDL de la ROM descargada
+    </h2>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      Descargué una ROM para el P932F20. Era la de Colombia, distinta de la que traía mi teléfono, así que <b>no la instalé</b>: solo la usé para obtener los FDL. Venía en un <code>.zip</code> con un archivo <code>.pac</code> de 2,1 GB y sus sumas de verificación:
+    </p>
+    <CodeBlock
+      client:visible
+      language="bash"
+      code={String.raw`mkdir rom_colombia
+unzip ROM.zip -d rom_colombia
+cd rom_colombia
+sha256sum -c SHA256SUMS`}
+    />
+    <div class="mb-6"></div>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      Si todas las sumas coinciden, la descarga no está dañada. Eso no demuestra que venga de ZTE, solo que llegó completa.
+    </p>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      Un <code>.pac</code> es el paquete de firmware de Spreadtrum/Unisoc: una cabecera, un índice y los archivos uno detrás de otro, sin comprimir. Cada entrada del índice mide 2580 bytes y guarda el identificador, el nombre, el tamaño y la posición. Con eso basta un script corto de Python, sin dependencias:
+    </p>
+    <CodeBlock
+      client:visible
+      language="python"
+      code={String.raw`import struct
+import sys
+from pathlib import Path
+
+CABECERA, ENTRADA = 2124, 2580  # tamaños fijos del formato .pac
+
+
+def texto(datos):
+    """Los nombres vienen en UTF-16 y rellenos con ceros."""
+    return datos.decode("utf-16le", "replace").split("\0")[0]
+
+
+pac, salida = Path(sys.argv[1]), Path(sys.argv[2])
+salida.mkdir(exist_ok=True)
+
+with pac.open("rb") as f:
+    # En el byte 1076: cuántos archivos hay y dónde empieza el índice
+    cantidad, indice = struct.unpack_from("<II", f.read(CABECERA), 1076)
+    f.seek(indice)
+    entradas = [f.read(ENTRADA) for _ in range(cantidad)]
+
+    for e in entradas:
+        if struct.unpack_from("<I", e)[0] != ENTRADA:
+            sys.exit("Este .pac usa otra versión del formato")
+        ident, nombre = texto(e[4:516]), texto(e[516:1028])
+        tam_alto, pos_alto, tam, _, _, pos = struct.unpack_from("<6I", e, 1532)
+        tam |= tam_alto << 32
+        pos |= pos_alto << 32
+        print(f"{ident:20} {tam:>12}  {nombre}")
+
+        if ident in ("FDL", "FDL2") or nombre.endswith(".xml"):
+            f.seek(pos)
+            destino = salida / Path(nombre.replace("\\", "/")).name
+            destino.write_bytes(f.read(tam))
+            print("   guardado en", destino)`}
+    />
+    <div class="mb-6"></div>
+    <CodeBlock
+      client:visible
+      language="bash"
+      code={String.raw`python3 extraer_fdl.py GEN_CO_P932F20V1.0.0B09_DL.pac fdl`}
+    />
+    <div class="mb-6"></div>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      De los 39 elementos del paquete, estos son los que interesan:
+    </p>
+    <CodeBlock
+      client:visible
+      language="text"
+      code={String.raw`FDL                         37268  fdl1-sign.bin
+FDL2                       538724  fdl2-sign.bin
+                            24543  sp9832e_1h10.xml`}
+    />
+    <div class="mb-6"></div>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      El XML también importa, porque dice <b>en qué dirección de memoria</b> se carga cada uno:
+    </p>
+    <CodeBlock
+      client:visible
+      language="bash"
+      code={String.raw`grep -A5 '<ID>FDL' fdl/sp9832e_1h10.xml | grep -E 'ID>|Base'`}
+    />
+    <div class="mb-6"></div>
+    <CodeBlock
+      client:visible
+      language="markup"
+      code={String.raw`<ID>FDL</ID>
+    <Base>0x00005000</Base>
+<ID>FDL2</ID>
+    <Base>0x9EFFFE00</Base>`}
+    />
+    <div class="mb-6"></div>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      Ya tenemos todo: FDL1 va en <code>0x5000</code> y FDL2 en <code>0x9EFFFE00</code>. En otro modelo estas direcciones pueden cambiar, así que conviene leerlas siempre del XML.
+    </p>
+  </section>
+
+  <section id="conexion">
+    <h2 class="mt-10 mb-4 text-2xl font-semibold text-gray-900 dark:text-gray-100">
+      Conectar el teléfono
+    </h2>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      La herramienta es <code>spd_dump</code>, del proyecto <a href="https://github.com/TomKing062/spreadtrum_flash" target="_blank" rel="noopener noreferrer">spreadtrum_flash</a>, que compilé desde el código fuente. Primero se deja esperando y después se conecta el teléfono:
+    </p>
+    <CodeBlock
+      client:visible
+      language="bash"
+      code={String.raw`sudo ./spd_dump --wait 900 \
+  fdl fdl/fdl1-sign.bin 0x5000 \
+  fdl fdl/fdl2-sign.bin 0x9EFFFE00 \
+  exec`}
+    />
+    <div class="mb-6"></div>
+    <ul class="mb-6 list-disc pl-8 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      <li><code>--wait 900</code>: espera hasta 900 segundos a que aparezca el teléfono.</li>
+      <li><code>fdl archivo dirección</code>: envía un programa a esa dirección de la RAM.</li>
+      <li><code>exec</code>: ejecuta FDL2. Si no hay más órdenes, abre una consola <code>FDL2 &gt;</code>.</li>
+    </ul>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      Con el teléfono apagado, uní los cables negro, blanco y verde y conecté el USB. La pantalla se queda negra, y en mi caso se encendió la linterna. Parece muerto, pero <code>lsusb</code> lo muestra como <code>1782:4d00 Spreadtrum</code>. Si no aparece nada, prueba otro cable: mi primero solo servía para cargar.
+    </p>
+    <figure class="flex flex-col items-center mb-8">
+      <Image src="/images/blog/zte-modo-download.webp" alt="Teléfono en modo download con la pantalla negra y los cables a la vista" width="320" height="568" />
+      <figcaption class="mt-3 text-sm text-gray-500 dark:text-gray-400">Así se ve el modo download: pantalla negra.</figcaption>
+    </figure>
+  </section>
+
+  <section id="extraer-rom">
+    <h2 class="mt-10 mb-4 text-2xl font-semibold text-gray-900 dark:text-gray-100">
+      Extraer la ROM original
+    </h2>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      Antes de escribir nada, copié lo que el teléfono ya tenía. Mi FDL2 no entregaba la tabla de particiones, así que tuve que pedirlas por nombre con una lista en XML:
+    </p>
+    <CodeBlock
+      client:visible
+      language="bash"
+      code={String.raw`path rom_original
+blk_size 0x3000
+read_parts lista.xml`}
+    />
+    <div class="mb-6"></div>
+    <ul class="mb-6 list-disc pl-8 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      <li><code>path</code>: la carpeta donde se guarda lo que se lee.</li>
+      <li><code>blk_size 0x3000</code>: transfiere en bloques de 12 288 bytes.</li>
+      <li><code>read_parts</code>: lee una por una las particiones de la lista.</li>
+    </ul>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      Fueron 37 particiones en unos 32 minutos, a 1,15 MB/s. Solo <code>system</code> tardó 27. Guarda esa copia en privado: incluye particiones con el <b>IMEI</b> y la calibración de tu equipo.
+    </p>
+  </section>
+
+  <section id="logo">
+    <h2 class="mt-10 mb-4 text-2xl font-semibold text-gray-900 dark:text-gray-100">
+      Cambiar el logo por mi gato
+    </h2>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      El logo de arranque está en su propia partición, <code>logo</code>. En este teléfono esa partición no aparece en la cadena de verificación de <code>vbmeta</code>, y por eso se puede cambiar con el bootloader bloqueado.
+    </p>
+    <h3 class="mt-8 mb-3 text-xl font-semibold text-gray-900 dark:text-gray-100">
+      Cómo armar el archivo del logo
+    </h3>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      La partición no es una imagen suelta. Empieza con un índice de texto que dice el nombre, la posición y el tamaño de cada imagen:
+    </p>
+    <CodeBlock
+      client:visible
+      language="bash"
+      code={String.raw`head -c 170 rom_original/logo`}
+    />
+    <div class="mb-6"></div>
+    <CodeBlock
+      client:visible
+      language="text"
+      code={String.raw`boot_logo.bmp 0 462848 boot_lowbatt.bmp 462848 462848
+chargelogo.bmp 925696 462848 chargelogo2.bmp 1388544 462848`}
+    />
+    <div class="mb-6"></div>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      Las posiciones se cuentan desde el byte 4096, que es donde empieza <code>boot_logo.bmp</code>. Las otras tres son las de batería baja y carga, y no las toqué. Cada una es un BMP de 480×960 con 8 bits por píxel:
+    </p>
+    <ul class="mb-6 list-disc pl-8 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      <li><b>Cabecera</b> (54 bytes): se deja tal cual.</li>
+      <li><b>Paleta</b> (1024 bytes): 256 colores de 4 bytes, en orden azul, verde, rojo y un cero.</li>
+      <li><b>Píxeles</b> (480 × 960 bytes): cada uno es un número de color de la paleta, con las filas de abajo hacia arriba.</li>
+    </ul>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      La idea es partir de la partición original y cambiar solo la paleta y los píxeles de la primera imagen. Así el archivo final mide lo mismo y conserva todo lo demás. Este script lo hace con Pillow (<code>pip install pillow</code>):
+    </p>
+    <CodeBlock
+      client:visible
+      language="python"
+      code={String.raw`import struct
+import sys
+from io import BytesIO
+from PIL import Image
+
+original, dibujo, salida = sys.argv[1:4]
+INICIO = 4096  # aquí empieza la primera imagen, boot_logo.bmp
+
+particion = bytearray(open(original, "rb").read())
+
+# Leer la cabecera del BMP que ya trae el teléfono
+tam, _, datos = struct.unpack_from("<III", particion, INICIO + 2)
+ancho, alto, _, bits = struct.unpack_from("<iiHH", particion, INICIO + 18)
+if particion[INICIO:INICIO + 2] != b"BM" or (bits, datos) != (8, 1078) or ancho % 4:
+    sys.exit("El formato del logo no es el esperado")
+
+# Tapar el logo de fábrica, dejando el "powered by android" de abajo
+lienzo = Image.open(BytesIO(particion[INICIO:INICIO + tam])).convert("RGB")
+lienzo.paste("black", (0, 0, ancho, 780))
+
+# Poner el dibujo (PNG con transparencia) sin suavizar los píxeles
+gato = Image.open(dibujo).convert("RGBA").resize((440, 440), Image.NEAREST)
+lienzo.paste(gato, ((ancho - 440) // 2, 200), gato)
+
+# Un BMP de 8 bits guarda una paleta de 256 colores y las filas al revés
+final = lienzo.quantize(256, dither=Image.Dither.NONE)
+rgb = final.getpalette()[:768]
+rgb += [0] * (768 - len(rgb))
+paleta = b"".join(bytes((rgb[i + 2], rgb[i + 1], rgb[i], 0)) for i in range(0, 768, 3))
+pixeles = final.transpose(Image.FLIP_TOP_BOTTOM).tobytes()
+
+# Reemplazar solo la paleta y los píxeles: cabecera y tamaño no cambian
+particion[INICIO + 54:INICIO + datos] = paleta
+particion[INICIO + datos:INICIO + datos + ancho * alto] = pixeles
+open(salida, "wb").write(particion)`}
+    />
+    <div class="mb-6"></div>
+    <CodeBlock
+      client:visible
+      language="bash"
+      code={String.raw`python3 armar_logo.py rom_original/logo gato.png logo_gato.img`}
+    />
+    <div class="mb-6"></div>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      El dibujo es un PNG cuadrado con fondo transparente. Si el tuyo no es pixel art, cambia <code>Image.NEAREST</code> por <code>Image.LANCZOS</code> para que no salga dentado. Los números 440, 200 y 780 son el tamaño y la posición para esta pantalla.
+    </p>
+    <h3 class="mt-8 mb-3 text-xl font-semibold text-gray-900 dark:text-gray-100">
+      Escribirlo en el teléfono
+    </h3>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      Primero hice una prueba inofensiva: escribir <code>fbootlogo</code> con su propio contenido. Luego, el gato:
+    </p>
+    <CodeBlock
+      client:visible
+      language="bash"
+      code={String.raw`w fbootlogo rom_original/fbootlogo
+w logo logo_gato.img
+path verificacion
+r logo`}
+    />
+    <div class="mb-6"></div>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      <code>w</code> escribe un archivo en una partición y <code>r</code> la lee. Ojo: en la versión que usé, <code>w</code> no pide confirmación. Al final comparé lo leído con lo enviado usando <code>cmp</code>, y eran idénticos.
+    </p>
+  </section>
+
+  <section id="flashear">
+    <h2 class="mt-10 mb-4 text-2xl font-semibold text-gray-900 dark:text-gray-100">
+      Flashear y borrar
+    </h2>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      Con la escritura comprobada, volví a grabar las particiones del sistema:
+    </p>
+    <CodeBlock
+      client:visible
+      language="bash"
+      code={String.raw`w product rom_original/product
+w vendor rom_original/vendor
+w boot rom_original/boot
+w recovery rom_original/recovery
+w system rom_original/system`}
+    />
+    <div class="mb-6"></div>
+    <div class="mb-6 overflow-x-auto">
+      <table class="w-full text-left text-base border-collapse">
+        <thead>
+          <tr class="text-gray-900 dark:text-gray-100"><th class="border border-gray-300 dark:border-gray-600 px-4 py-2">Partición</th><th class="border border-gray-300 dark:border-gray-600 px-4 py-2">Contenido</th><th class="border border-gray-300 dark:border-gray-600 px-4 py-2">Tamaño</th><th class="border border-gray-300 dark:border-gray-600 px-4 py-2">Velocidad</th></tr>
+        </thead>
+        <tbody class="text-gray-800 dark:text-gray-200">
+          <tr><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">product</td><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">Módulos del producto</td><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">10 MiB</td><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">13,12 MB/s</td></tr>
+          <tr><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">vendor</td><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">Controladores del fabricante</td><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">150 MiB</td><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">13,63 MB/s</td></tr>
+          <tr><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">boot</td><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">Núcleo de Android</td><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">35 MiB</td><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">11,02 MB/s</td></tr>
+          <tr><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">recovery</td><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">Modo de recuperación</td><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">35 MiB</td><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">10,33 MB/s</td></tr>
+          <tr><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">system</td><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">Sistema Android</td><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">1790 MiB</td><td class="border border-gray-300 dark:border-gray-600 px-4 py-2">19,25 MB/s</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      Para el borrado de fábrica no hace falta tocar <code>userdata</code>. Android reserva la partición <code>misc</code> para dejarle mensajes al recovery, y basta con escribir uno al inicio. Partí de una copia de mi propia <code>misc</code>:
+    </p>
+    <CodeBlock
+      client:visible
+      language="python"
+      code={String.raw`misc = bytearray(open('rom_original/misc', 'rb').read())
+
+mensaje = bytearray(2048)
+mensaje[0:13] = b'boot-recovery'
+orden = b'recovery\n--wipe_data\n'
+mensaje[0x40:0x40 + len(orden)] = orden
+
+misc[:2048] = mensaje
+open('misc_reset.img', 'wb').write(misc)`}
+    />
+    <div class="mb-6"></div>
+    <CodeBlock
+      client:visible
+      language="bash"
+      code={String.raw`w misc misc_reset.img
+reset`}
+    />
+    <div class="mb-6"></div>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      Al reiniciar, el recovery lee la orden, borra los datos y arranca Android como nuevo. <b>Este es el punto sin retorno</b>: se van cuentas, apps y fotos. Si el teléfono tiene una cuenta de Google, quítala antes o ten a mano la contraseña.
+    </p>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      Lo que nunca toqué fueron las particiones del IMEI, la calibración y el bootloader.
+    </p>
+  </section>
+
+  <section id="conclusion">
+    <h2 class="mt-10 mb-4 text-2xl font-semibold text-gray-900 dark:text-gray-100">
+      Lo que me llevo
+    </h2>
+    <ul class="mb-6 list-disc pl-8 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      <li>Primero respaldar, después escribir.</li>
+      <li>Empezar con una prueba pequeña que no cambie nada.</li>
+      <li>Los FDL no hay que buscarlos en páginas raras: están dentro de la ROM de tu modelo, junto con sus direcciones.</li>
+      <li>Un teléfono viejo con un botón roto no es basura.</li>
+    </ul>
+    <p class="mb-6 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
+      Y ahora, cada vez que lo enciendo, me saluda mi gato.
+    </p>
+  </section>
+</BlogLayout>
