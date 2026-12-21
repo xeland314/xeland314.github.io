@@ -1,0 +1,40 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PixelDesk from "../components/tools/pixel-desk/PixelDesk";
+
+const title = "Pixel Desk · Crea gatos pixel-art para tu pantalla";
+const description =
+  "Diseña gatos pixel-art, a mano o describiéndolos con palabras, y arma un único archivo .html que camina por tu pantalla: sin three.js ni internet, para compus viejas y celulares. Con los sprites del escritorio pixel-desk.";
+const keywords =
+  "pixel desk, gato pixel art, mascota de escritorio, desktop pet, shimeji, pixel art, crear gato, generador de gatos, three.js alternativo, xeland314";
+const author = "Christopher Alexander Villamarín Pila";
+const url = "https://xeland314.github.io/pixel-desk/";
+const image = "https://xeland314.github.io/assets/images/logo_v3.png";
+---
+
+<BaseLayout showHeader={false}
+  title={title}
+  description={description}
+  keywords={keywords}
+  author={author}
+  url={url}
+  image={image}
+  canonical={url}
+  applicationName="Pixel Desk"
+>
+  <style is:inline slot="head">
+    /* Tipografías pixel del portafolio (las de pixel-desk, en public/fonts/pixel) */
+    @font-face {
+      font-family: "Press Start 2P";
+      src: url("/fonts/pixel/PressStart2P-Regular.ttf") format("truetype");
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Silkscreen";
+      src: url("/fonts/pixel/Silkscreen-Regular.ttf") format("truetype");
+      font-display: swap;
+    }
+  </style>
+
+  <PixelDesk client:only="react" />
+</BaseLayout>
