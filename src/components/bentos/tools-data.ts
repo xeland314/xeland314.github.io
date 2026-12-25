@@ -76,6 +76,17 @@ export const TOOLS: ToolCard[] = [
     icon: `<rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" x2="12" y1="3" y2="21"/><circle cx="8" cy="8" r="1"/><circle cx="16" cy="16" r="1"/>`,
   },
   {
+    href: "/intruso/",
+    title: { es: "El Intruso", en: "Odd One Out" },
+    description: {
+      es: "Halla el elemento que solo está en un grupo",
+      en: "Find the character unique to one group",
+    },
+    badge: { es: "Lógica", en: "Logic" },
+    gradient: "from-rose-500 to-pink-600",
+    icon: `<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 7v5"/><path d="M11 15h.01"/>`,
+  },
+  {
     href: "/recortar-pdf/",
     title: { es: "Recortar PDF", en: "Crop PDF" },
     description: {
