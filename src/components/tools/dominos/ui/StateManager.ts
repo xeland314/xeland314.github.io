@@ -5,7 +5,7 @@ import { generatePattern, generateMatrixPattern } from "../pattern";
 import { layoutTiles, getBoundingBox } from "../layout";
 import type { PipCount, TileSize, TileOrientation, DominoTile, LayoutConfig, LayoutMode, PatternRule } from "../types";
 import { renderTileSVG, tileLabel, renderMatrixHTML } from "../svg";
-import { chip } from "./estilos";
+import { chip } from "../../shared/estilos";
 
 export const state = {
   sequence: [] as DominoTile[],

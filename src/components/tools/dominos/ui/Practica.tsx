@@ -8,7 +8,7 @@ import { formatearFicha, FORMAS, type Forma } from "../estrategias";
 import { renderFicha, renderPregunta, renderTablero } from "../tablero";
 import Dibujo from "./Dibujo";
 import Explicacion, { capital, PISTAS } from "./Explicacion";
-import { CAMPO, chip, ETIQUETA, PANEL, PRIMARIO, SECUNDARIO, TARJETA, TITULO } from "./estilos";
+import { CAMPO, chip, ETIQUETA, PANEL, PRIMARIO, SECUNDARIO, TARJETA, TITULO } from "../../shared/estilos";
 
 const NOMBRE_FORMA: Record<Forma, string> = {
   fila: "Fila", matriz: "Matriz", circular: "Circular", cascada: "Cascada",

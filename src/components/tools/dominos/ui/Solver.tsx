@@ -4,7 +4,7 @@ import { GUIA_POR_REGLA } from "../guia";
 import { renderFicha, renderTablero } from "../tablero";
 import Dibujo from "./Dibujo";
 import Explicacion from "./Explicacion";
-import { CAMPO, chip, ETIQUETA, PANEL, TARJETA, TITULO } from "./estilos";
+import { CAMPO, chip, ETIQUETA, PANEL, TARJETA, TITULO } from "../../shared/estilos";
 
 const EJEMPLOS = [
   ["d01d12d23", "Salto constante"],

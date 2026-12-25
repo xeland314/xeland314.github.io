@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { CAMPO, ETIQUETA, PRIMARIO, TARJETA } from "../components/tools/shared/estilos";
 
 const siteTitle =
   "El Intruso — Detector de elemento exclusivo";
@@ -12,7 +13,7 @@ const siteUrl = "https://xeland314.github.io/intruso/";
 const siteImage = "https://xeland314.github.io/assets/images/logo_v3.png";
 ---
 
-<BaseLayout showHeader={false}
+<BaseLayout
   title={siteTitle}
   description={siteDescription}
   keywords={siteKeywords}
@@ -21,48 +22,41 @@ const siteImage = "https://xeland314.github.io/assets/images/logo_v3.png";
   image={siteImage}
   canonical={siteUrl}
 >
-  <div 
-    class="min-h-screen py-10 px-5 text-sheet-ink font-mono bg-sheet-bg"
-    style="background-image: linear-gradient(var(--color-sheet-grid) 1px, transparent 1px), linear-gradient(90deg, var(--color-sheet-grid) 1px, transparent 1px); background-size: 100% 32px, 32px 100%;"
-  >
-    <div class="max-w-[720px] mx-auto bg-sheet-card/55 border border-sheet-line rounded p-8 sm:p-9 shadow-[0_1px_0_rgba(0,0,0,0.03)]">
-      <p class="text-[11px] tracking-[0.16em] text-sheet-faint uppercase mb-1.5">Razonamiento verbal · elemento exclusivo</p>
-      <h1 class="font-serif font-bold text-[28px] mb-1.5 text-sheet-ink">El Intruso</h1>
-      <p class="text-sheet-mute font-serif text-[14.5px] leading-relaxed mb-[26px] max-w-[56ch]">
-        Pega los grupos de letras o números. La herramienta marca, en cada
-        grupo, el elemento que no aparece en ningún otro — y explica cuál es la
-        respuesta preferida cuando hay más de un candidato.
-      </p>
-
-      <div class="mb-[22px]">
-        <label for="input-groups" class="block text-xs tracking-[0.06em] uppercase text-sheet-mute mb-2">
-          Grupos (uno por línea, o separados por coma)
-        </label>
-        <textarea
-          id="input-groups"
-          class="w-full min-h-[110px] bg-sheet-card border border-sheet-line rounded-[3px] py-3 px-3.5 font-mono text-base tracking-[0.04em] text-sheet-ink resize-y focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-          placeholder="NMOPS
-MSOPQ
-PQRSM
-QRSPM"
-        ></textarea>
-        <p class="text-[11.5px] text-sheet-faint mt-1.5 font-serif italic">
-          Funciona igual con números o combinaciones alfanuméricas.
+  <main class="min-h-screen py-8 sm:py-12 px-4 bg-gray-50 dark:bg-gray-950 text-gray-800 dark:text-gray-200">
+    <div class="max-w-6xl mx-auto">
+      <header class="mb-6">
+        <p class="inline-flex items-center px-3 py-1 rounded-full border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400 text-xs font-mono tracking-widest uppercase mb-4">
+          Razonamiento verbal · elemento exclusivo
         </p>
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-gray-900 dark:text-white mb-3">El Intruso</h1>
+        <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed max-w-3xl">
+          Pega los grupos de letras o números. La herramienta marca, en cada grupo, el elemento que no aparece en ningún
+          otro, y explica cuál es la respuesta preferida cuando hay más de un candidato.
+        </p>
+      </header>
+
+      <div class="grid lg:grid-cols-2 gap-6 items-start">
+        <section class={TARJETA}>
+          <label for="input-groups" class={ETIQUETA}>Grupos (uno por línea, o separados por coma)</label>
+          <textarea
+            id="input-groups"
+            rows="6"
+            spellcheck="false"
+            aria-describedby="ayuda-grupos"
+            class={`${CAMPO} font-mono !text-base tracking-wider resize-y`}
+            placeholder={"NMOPS\nMSOPQ\nPQRSM\nQRSPM"}></textarea>
+          <p id="ayuda-grupos" class="text-xs text-gray-600 dark:text-gray-400 mt-2 mb-5">
+            Funciona igual con números o combinaciones alfanuméricas.
+          </p>
+          <button type="button" id="btn-analizar" class={PRIMARIO}>Analizar grupos</button>
+        </section>
+
+        <section id="resultado" class={`${TARJETA} min-w-0`} aria-live="polite" aria-label="Resultado"></section>
       </div>
-
-      <button
-        id="btn-analizar"
-        class="font-serif font-bold text-sm bg-sheet-solid text-white border-0 py-[11px] px-[22px] rounded-[3px] cursor-pointer tracking-[0.02em] hover:bg-sheet-solid-hover focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-      >
-        Analizar grupos
-      </button>
-
-      <div id="resultado" class="mt-[30px]"></div>
     </div>
-  </div>
+  </main>
 
-  <style>
+  <style is:global>
     .exclusive-char::after {
       content: "";
       position: absolute;
@@ -70,13 +64,18 @@ QRSPM"
       right: -3px;
       top: -4px;
       bottom: -3px;
-      border: 1.5px solid var(--color-sheet-red);
+      border: 1.5px solid var(--color-rose-500);
       border-radius: 50%;
       transform: rotate(-4deg);
     }
   </style>
 
   <script is:inline>
+    // Lo que pega el usuario se inserta con innerHTML: hay que escaparlo.
+    function escapar(texto) {
+      return texto.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+    }
+
     function parseGroups(raw) {
       return raw
         .split(/[\n,]/)
@@ -126,7 +125,7 @@ QRSPM"
         .split("")
         .map(
           (ch, i) =>
-            `<span class="relative px-[1px]${exclusivePositions.has(i) ? " text-sheet-accent font-bold exclusive-char" : ""}">${ch}</span>`,
+            `<span class="relative px-[1px]${exclusivePositions.has(i) ? " text-rose-700 dark:text-rose-300 font-bold exclusive-char" : ""}">${escapar(ch)}</span>`,
         )
         .join("");
     }
@@ -136,7 +135,7 @@ QRSPM"
       const { owners, perGroup, candidates, winner } = analysis;
 
       if (candidates.length === 0) {
-        container.innerHTML = `<p class="text-sheet-faint font-serif text-sm">Ningún grupo tiene un elemento que esté ausente en todos los demás. Revisa los datos, o puede que este set no siga ese patrón.</p>`;
+        container.innerHTML = `<p class="text-sm text-gray-600 dark:text-gray-400">Ningún grupo tiene un elemento que esté ausente en todos los demás. Revisa los datos, o puede que este set no siga ese patrón.</p>`;
         return;
       }
 
@@ -144,10 +143,10 @@ QRSPM"
         .map((g) => {
           const isCandidate = g.exclusiveChars.length > 0;
           return `
-      <div class="flex items-center gap-3.5 py-2 px-2.5 rounded-[3px]${isCandidate ? " bg-sheet-red/[0.06]" : ""}">
-        <span class="font-serif italic text-sheet-faint text-xs w-[18px] shrink-0">${g.gi + 1}</span>
-        <span class="text-[19px] tracking-[0.12em] relative">${renderWord(g.word, g.exclusiveChars)}</span>
-        ${isCandidate ? `<span class="font-serif text-[11px] text-sheet-mute">exclusivo: ${g.exclusiveChars.map((e) => `${e.ch} (pos. ${e.pos + 1})`).join(", ")}</span>` : ""}
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5 px-4 rounded-xl border ${isCandidate ? "border-rose-300 bg-rose-50 dark:border-rose-900 dark:bg-rose-950/30" : "border-gray-200 dark:border-gray-800"}">
+        <span class="font-mono text-gray-600 dark:text-gray-400 text-xs w-5 shrink-0">${g.gi + 1}</span>
+        <span class="font-mono text-lg tracking-widest relative break-all">${renderWord(g.word, g.exclusiveChars)}</span>
+        ${isCandidate ? `<span class="text-xs text-gray-600 dark:text-gray-400">exclusivo: ${g.exclusiveChars.map((e) => `${escapar(e.ch)} (pos. ${e.pos + 1})`).join(", ")}</span>` : ""}
       </div>`;
         })
         .join("");
@@ -156,49 +155,49 @@ QRSPM"
       if (candidates.length === 1) {
         const w = winner;
         const first = w.exclusiveChars[0];
-        reasoningHtml = `La letra <code class="bg-sheet-card border border-sheet-line rounded-[2px] py-[1px] px-[5px] font-mono text-sheet-ink">${first.ch}</code> es la única de todo el conjunto que aparece en un solo grupo — el grupo ${w.gi + 1} (<code class="bg-sheet-card border border-sheet-line rounded-[2px] py-[1px] px-[5px] font-mono text-sheet-ink">${w.word}</code>), en la posición ${first.pos + 1}. Ningún otro grupo tiene un elemento exclusivo, así que no hay ambigüedad.`;
+        reasoningHtml = `La letra <code class="bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md py-0.5 px-1.5 font-mono text-gray-900 dark:text-white">${escapar(first.ch)}</code> es la única de todo el conjunto que aparece en un solo grupo — el grupo ${w.gi + 1} (<code class="bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md py-0.5 px-1.5 font-mono text-gray-900 dark:text-white">${escapar(w.word)}</code>), en la posición ${first.pos + 1}. Ningún otro grupo tiene un elemento exclusivo, así que no hay ambigüedad.`;
       } else {
         const others = candidates.filter((c) => c.gi !== winner.gi);
         const othersList = others
           .map(
             (c) =>
-              `<code class="bg-sheet-card border border-sheet-line rounded-[2px] py-[1px] px-[5px] font-mono text-sheet-ink">${c.exclusiveChars[0].ch}</code> en el grupo ${c.gi + 1} (posición ${c.exclusiveChars[0].pos + 1})`,
+              `<code class="bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md py-0.5 px-1.5 font-mono text-gray-900 dark:text-white">${escapar(c.exclusiveChars[0].ch)}</code> en el grupo ${c.gi + 1} (posición ${c.exclusiveChars[0].pos + 1})`,
           )
           .join("; ");
         const w = winner;
         const first = w.exclusiveChars[0];
-        reasoningHtml = `Hay ${candidates.length} grupos con un elemento exclusivo: ${candidates.map((c) => `<code class="bg-sheet-card border border-sheet-line rounded-[2px] py-[1px] px-[5px] font-mono text-sheet-ink">${c.exclusiveChars[0].ch}</code> (grupo ${c.gi + 1})`).join(", ")}. Como puede haber varias respuestas válidas, se prioriza la que aparece primero dentro de su palabra: <code class="bg-sheet-card border border-sheet-line rounded-[2px] py-[1px] px-[5px] font-mono text-sheet-ink">${first.ch}</code> está en la posición ${first.pos + 1} del grupo ${w.gi + 1} (<code class="bg-sheet-card border border-sheet-line rounded-[2px] py-[1px] px-[5px] font-mono text-sheet-ink">${w.word}</code>), antes que ${othersList}.`;
+        reasoningHtml = `Hay ${candidates.length} grupos con un elemento exclusivo: ${candidates.map((c) => `<code class="bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md py-0.5 px-1.5 font-mono text-gray-900 dark:text-white">${escapar(c.exclusiveChars[0].ch)}</code> (grupo ${c.gi + 1})`).join(", ")}. Como puede haber varias respuestas válidas, se prioriza la que aparece primero dentro de su palabra: <code class="bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md py-0.5 px-1.5 font-mono text-gray-900 dark:text-white">${escapar(first.ch)}</code> está en la posición ${first.pos + 1} del grupo ${w.gi + 1} (<code class="bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md py-0.5 px-1.5 font-mono text-gray-900 dark:text-white">${escapar(w.word)}</code>), antes que ${othersList}.`;
       }
 
       const freqRows = [...owners.entries()]
         .sort((a, b) => a[1].size - b[1].size || a[0].localeCompare(b[0]))
         .map(
           ([ch, set]) => `
-      <tr class="border-b border-sheet-line">
-        <td class="py-1.5 px-2 text-left">${ch}</td>
-        <td class="py-1.5 px-2 text-left ${set.size === 1 ? "text-sheet-accent font-bold" : "text-sheet-faint"}">${set.size}</td>
+      <tr class="border-b border-gray-200 dark:border-gray-800">
+        <td class="py-1.5 px-2 text-left">${escapar(ch)}</td>
+        <td class="py-1.5 px-2 text-left ${set.size === 1 ? "text-rose-700 dark:text-rose-300 font-bold" : "text-gray-600 dark:text-gray-400"}">${set.size}</td>
         <td class="py-1.5 px-2 text-left">${[...set].map((gi) => gi + 1).join(", ")}</td>
       </tr>`,
         )
         .join("");
 
       container.innerHTML = `
-      <div class="flex flex-col gap-2.5 my-[18px] mb-[22px]">${groupsHtml}</div>
-      <div class="border-t border-dashed border-sheet-line pt-5 mt-1.5">
+      <div class="flex flex-col gap-2 mb-6">${groupsHtml}</div>
+      <div class="border-t border-gray-200 dark:border-gray-800 pt-5">
         <div class="flex items-baseline gap-2.5 mb-2.5">
-          <span class="text-sheet-accent font-serif font-bold text-[13px] uppercase tracking-[0.08em]">Respuesta</span>
-          <span class="text-2xl text-sheet-accent font-bold tracking-[0.1em]">${winner.word}</span>
+          <span class="text-xs font-bold tracking-widest uppercase text-rose-700 dark:text-rose-300">Respuesta</span>
+          <span class="font-mono text-2xl text-rose-700 dark:text-rose-300 font-bold tracking-widest break-all">${escapar(winner.word)}</span>
         </div>
-        <p class="font-serif text-[14.5px] leading-[1.65] text-sheet-ink">${reasoningHtml}</p>
+        <p class="text-sm leading-relaxed">${reasoningHtml}</p>
       </div>
-      <details class="mt-[22px] font-serif text-[13px]">
-        <summary class="cursor-pointer text-sheet-mute tracking-[0.02em]">Ver tabla de frecuencias por letra</summary>
-        <table class="w-full border-collapse mt-3 font-mono text-[13px]">
+      <details class="mt-6 text-sm">
+        <summary class="cursor-pointer font-semibold text-gray-700 dark:text-gray-300 hover:text-rose-700 dark:hover:text-rose-300">Ver tabla de frecuencias por letra</summary>
+        <table class="w-full border-collapse mt-3 font-mono text-sm">
           <thead>
-            <tr class="border-b border-sheet-line">
-              <th class="text-sheet-mute font-semibold font-serif text-[11.5px] uppercase tracking-[0.04em] text-left py-1.5 px-2">Carácter</th>
-              <th class="text-sheet-mute font-semibold font-serif text-[11.5px] uppercase tracking-[0.04em] text-left py-1.5 px-2">Nº de grupos</th>
-              <th class="text-sheet-mute font-semibold font-serif text-[11.5px] uppercase tracking-[0.04em] text-left py-1.5 px-2">Aparece en grupo(s)</th>
+            <tr class="border-b border-gray-200 dark:border-gray-800">
+              <th class="text-xs font-semibold font-inter text-gray-600 dark:text-gray-400 text-left py-1.5 px-2">Carácter</th>
+              <th class="text-xs font-semibold font-inter text-gray-600 dark:text-gray-400 text-left py-1.5 px-2">Nº de grupos</th>
+              <th class="text-xs font-semibold font-inter text-gray-600 dark:text-gray-400 text-left py-1.5 px-2">Aparece en grupo(s)</th>
             </tr>
           </thead>
           <tbody>${freqRows}</tbody>
@@ -212,7 +211,7 @@ QRSPM"
       const groups = parseGroups(raw);
       if (groups.length < 2) {
         document.getElementById("resultado").innerHTML =
-          `<p class="text-sheet-faint font-serif text-sm">Ingresa al menos dos grupos.</p>`;
+          `<p class="text-sm text-gray-600 dark:text-gray-400">Ingresa al menos dos grupos.</p>`;
         return;
       }
       render(groups, analyze(groups));

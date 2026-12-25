@@ -1,4 +1,4 @@
-/** Clases compartidas de la sección, en el estilo de las demás mini apps. */
+/** Clases compartidas por Dominós y El Intruso, en el estilo de las demás mini apps. */
 export const TARJETA =
   "bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-3xl p-5 sm:p-8 shadow-sm";
 export const PANEL =

@@ -1,5 +1,5 @@
 import { conSigno, mod7, type Hallazgo, type Serie } from "../estrategias";
-import { PANEL } from "./estilos";
+import { PANEL } from "../../shared/estilos";
 
 /** Arriba siempre azul, abajo siempre ámbar: en la serie, en la rueda y en la cuenta. */
 const TONOS = [
