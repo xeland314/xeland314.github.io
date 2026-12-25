@@ -1,0 +1,61 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  keywords: string;
+  /** Ruta dentro del sitio, con "/" final. */
+  path: string;
+  etiqueta: string;
+  heading: string;
+}
+
+const { title, description, keywords, path, etiqueta, heading } = Astro.props;
+const url = `https://xeland314.github.io${path}`;
+
+const secciones = [
+  { href: "/dominos/", label: "Constructor" },
+  { href: "/dominos/practica/", label: "Práctica" },
+  { href: "/dominos/solver/", label: "Solver" },
+  { href: "/dominos/patterns/", label: "Estrategias" },
+];
+const activa = (href: string) => (href === "/dominos/" ? path === href : path.startsWith(href));
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  keywords={keywords}
+  author="Christopher Alexander Villamarín Pila"
+  url={url}
+  image="https://xeland314.github.io/assets/images/logo_v3.png"
+  canonical={url}
+>
+  <main class="min-h-screen py-8 sm:py-12 px-4 bg-gray-50 dark:bg-gray-950 text-gray-800 dark:text-gray-200">
+    <div class="max-w-6xl mx-auto">
+      <header class="mb-6">
+        <p class="inline-flex items-center px-3 py-1 rounded-full border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400 text-xs font-mono tracking-widest uppercase mb-4">
+          {etiqueta}
+        </p>
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-gray-900 dark:text-white mb-3">{heading}</h1>
+        <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed max-w-3xl"><slot name="intro" /></p>
+      </header>
+      <nav aria-label="Secciones de dominós" class="flex flex-wrap gap-2 mb-6">
+        {secciones.map((s) => (
+          <a
+            href={s.href}
+            aria-current={activa(s.href) ? "page" : undefined}
+            class:list={[
+              "px-4 py-2 rounded-xl border text-sm font-bold transition-colors",
+              activa(s.href)
+                ? "bg-rose-600 border-rose-600 text-white"
+                : "bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-rose-500",
+            ]}
+          >{s.label}</a>
+        ))}
+      </nav>
+      <slot />
+    </div>
+  </main>
+</BaseLayout>

@@ -68,8 +68,8 @@ export const TOOLS: ToolCard[] = [
     href: "/dominos/",
     title: { es: "Dominós", en: "Dominos" },
     description: {
-      es: "Visualizador, solver y patrones de fichas",
-      en: "Tile visualizer, solver & patterns",
+      es: "Ejercicios con pistas, solver y estrategias",
+      en: "Guided exercises, solver & strategies",
     },
     badge: { es: "Mini Wiki", en: "Mini Wiki" },
     gradient: "from-red-500 to-rose-600",

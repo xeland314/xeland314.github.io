@@ -7,7 +7,7 @@ export function getTileDimensions(tile: { size: TileSize; orientation: TileOrien
   return tile.orientation === "horizontal" ? { w: dim.h, h: dim.w } : { w: dim.w, h: dim.h };
 }
 
-function getPips(value: PipCount, isBottomHalf: boolean): string {
+export function getPips(value: PipCount, isBottomHalf: boolean, horizontal = false): string {
   const offsetY = isBottomHalf ? 100 : 0;
   const left = 25;
   const midX = 50;
@@ -50,11 +50,15 @@ function getPips(value: PipCount, isBottomHalf: boolean): string {
       break;
   }
 
-  return pips.map((p) => `<circle cx="${p.cx}" cy="${p.cy}" r="9" fill="${color}"/>`).join("");
+  // Acostada, la ficha gira 90°: la mitad superior queda a la izquierda.
+  return pips
+    .map(({ cx, cy }) => (horizontal ? { cx: cy, cy: 100 - cx } : { cx, cy }))
+    .map((p) => `<circle cx="${p.cx}" cy="${p.cy}" r="9" fill="${color}"/>`)
+    .join("");
 }
 
 export function renderTileSVG(tile: DominoTile): string {
-  const dim = TILE_DIMENSIONS[tile.size];
+  const dim = getTileDimensions(tile);
   const isH = tile.orientation === "horizontal";
   const vw = isH ? 200 : 100;
   const vh = isH ? 100 : 200;
@@ -66,8 +70,8 @@ export function renderTileSVG(tile: DominoTile): string {
 </svg>`;
   }
 
-  const topPipsSVG = getPips(tile.top, false);
-  const bottomPipsSVG = getPips(tile.bottom, true);
+  const topPipsSVG = getPips(tile.top, false, isH);
+  const bottomPipsSVG = getPips(tile.bottom, true, isH);
 
   const divider = isH
     ? `<line x1="100" y1="2" x2="100" y2="98" stroke="#8b98a3" stroke-width="2"/>`
@@ -99,9 +103,9 @@ export function renderLayoutHTML(tiles: DominoTile[], config: LayoutConfig): str
   const tilesHtml = placed.map((p) => {
     const svg = renderTileSVG(p.tile);
     const label = tileLabel(p.tile);
-    return `<div style="position:absolute;left:${p.x + ox}px;top:${p.y + oy}px;display:flex;flex-direction:column;align-items:center;">${svg}<span style="font-size:9px;color:var(--color-sheet-faint,#8b98a3);font-family:monospace;margin-top:2px;">${label}</span></div>`;
+    return `<div style="position:absolute;left:${p.x + ox + 16}px;top:${p.y + oy + 16}px;display:flex;flex-direction:column;align-items:center;">${svg}<span style="font-size:12px;color:#4b5563;font-family:monospace;margin-top:2px;">${label}</span></div>`;
   }).join("");
-  return `<div style="position:relative;background:var(--color-sheet-card,white);border:1px solid var(--color-sheet-line-soft,#e8edef);border-radius:3px;padding:16px;width:${bbox.width}px;height:${bbox.height}px;">${tilesHtml}</div>`;
+  return `<div style="position:relative;background:white;width:${bbox.width + 32}px;height:${bbox.height + 56}px;">${tilesHtml}</div>`;
 }
 
 export function renderCircularLayoutHTML(tiles: DominoTile[], direction: "horario" | "antihorario" | "lineal", radius: number = 120): string {
@@ -113,9 +117,9 @@ export function renderCircularLayoutHTML(tiles: DominoTile[], direction: "horari
   const tilesHtml = placed.map((p) => {
     const svg = renderTileSVG(p.tile);
     const label = tileLabel(p.tile);
-    return `<div style="position:absolute;left:${p.x + ox}px;top:${p.y + oy}px;display:flex;flex-direction:column;align-items:center;">${svg}<span style="font-size:9px;color:var(--color-sheet-faint,#8b98a3);font-family:monospace;margin-top:2px;">${label}</span></div>`;
+    return `<div style="position:absolute;left:${p.x + ox + 16}px;top:${p.y + oy + 16}px;display:flex;flex-direction:column;align-items:center;">${svg}<span style="font-size:12px;color:#4b5563;font-family:monospace;margin-top:2px;">${label}</span></div>`;
   }).join("");
-  return `<div style="position:relative;background:var(--color-sheet-card,white);border:1px solid var(--color-sheet-line-soft,#e8edef);border-radius:3px;padding:16px;width:${bbox.width}px;height:${bbox.height}px;">${tilesHtml}</div>`;
+  return `<div style="position:relative;background:white;width:${bbox.width + 32}px;height:${bbox.height + 56}px;">${tilesHtml}</div>`;
 }
 
 export function renderMatrixHTML(matrix: DominoTile[][]): string {
@@ -133,9 +137,9 @@ export function renderMatrixHTML(matrix: DominoTile[][]): string {
       const y = gap + r * (dim.h + 20 + gap);
       const svg = renderTileSVG(tile);
       const label = tileLabel(tile);
-      return `<div style="position:absolute;left:${x}px;top:${y}px;display:flex;flex-direction:column;align-items:center;">${svg}<span style="font-size:9px;color:var(--color-sheet-faint,#8b98a3);font-family:monospace;margin-top:2px;">${label}</span></div>`;
+      return `<div style="position:absolute;left:${x}px;top:${y}px;display:flex;flex-direction:column;align-items:center;">${svg}<span style="font-size:12px;color:#4b5563;font-family:monospace;margin-top:2px;">${label}</span></div>`;
     })
   ).join("");
 
-  return `<div style="position:relative;background:var(--color-sheet-card,white);border:1px solid var(--color-sheet-line-soft,#e8edef);border-radius:3px;padding:16px;width:${totalW}px;height:${totalH}px;">${tilesHtml}</div>`;
+  return `<div style="position:relative;background:white;border-radius:12px;width:${totalW}px;height:${totalH}px;">${tilesHtml}</div>`;
 }

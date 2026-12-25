@@ -1,5 +1,5 @@
 import { getSubsets } from "../layout";
-import { renderLayoutHTML, tileLabel } from "../svg";
+import { renderLayoutHTML, renderMatrixHTML, tileLabel } from "../svg";
 import type { PartialExportConfig } from "../types";
 import { state, readLayout } from "./StateManager";
 import { toBlob } from "html-to-image";
@@ -23,15 +23,15 @@ function renderExportSelection() {
   }
   container.classList.remove("hidden");
   container.innerHTML = `
-    <div class="bg-sheet-card border border-sheet-line rounded-[3px] p-2 max-h-[160px] overflow-y-auto">
-      <p class="text-[10px] text-sheet-faint uppercase tracking-wider mb-1.5 px-1">Selecciona fichas para exportar</p>
+    <div class="border border-gray-200 dark:border-gray-800 rounded-2xl p-3 max-h-48 overflow-y-auto">
+      <p class="text-xs text-gray-600 dark:text-gray-400 mb-2">Selecciona fichas para exportar</p>
       <div class="flex flex-wrap gap-1.5">
         ${state.sequence.map((tile, i) => {
           const label = tileLabel(tile);
           return `
-            <label class="flex items-center gap-1 bg-sheet-soft border border-sheet-line rounded px-1.5 py-0.5 cursor-pointer hover:border-sheet-mute transition-all">
-              <input type="checkbox" data-export-idx="${i}" class="export-checkbox w-3 h-3 accent-sheet-red" />
-              <span class="text-[10px] font-mono text-sheet-ink">${i + 1}. ${label}</span>
+            <label class="flex items-center gap-1 border border-gray-300 dark:border-gray-600 rounded-lg px-2 py-1 cursor-pointer hover:border-rose-500 transition-colors">
+              <input type="checkbox" data-export-idx="${i}" class="export-checkbox w-3.5 h-3.5 accent-rose-600" />
+              <span class="text-xs font-mono">${i + 1}. ${label}</span>
             </label>
           `;
         }).join("")}
@@ -57,7 +57,7 @@ export function initExportController() {
 
   document.getElementById("btn-export")?.addEventListener("click", async () => {
     const btn = document.getElementById("btn-export") as HTMLButtonElement;
-    if (!btn || state.sequence.length === 0) return;
+    if (!btn || (!state.matrix && state.sequence.length === 0)) return;
 
     const mode = exportModeSelect.value;
     const ghost = document.getElementById("export-ghost");
@@ -69,7 +69,7 @@ export function initExportController() {
 
     try {
       let exportConfig: PartialExportConfig;
-      if (mode === "seleccion") {
+      if (mode === "seleccion" && !state.matrix) {
         const checkboxes = document.querySelectorAll<HTMLInputElement>(".export-checkbox:checked");
         const indices = Array.from(checkboxes).map((cb) => parseInt(cb.dataset.exportIdx!)).filter((n) => !isNaN(n));
         if (indices.length === 0) { btn.textContent = originalText; btn.disabled = false; return; }
@@ -81,12 +81,14 @@ export function initExportController() {
         exportConfig = { mode: "completa" };
       }
 
-      const subsets = getSubsets(state.sequence, exportConfig);
       const currentLayout = readLayout();
+      // Una matriz se exporta siempre entera: trocearla rompería la regla por filas y columnas.
+      const paginas = state.matrix
+        ? [renderMatrixHTML(state.matrix)]
+        : getSubsets(state.sequence, exportConfig).map((subset) => renderLayoutHTML(subset, currentLayout));
       const blobs: Blob[] = [];
 
-      for (const subset of subsets) {
-        const html = renderLayoutHTML(subset, currentLayout);
+      for (const html of paginas) {
         ghost.innerHTML = html;
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 
@@ -99,7 +101,7 @@ export function initExportController() {
             cacheBust: true,
           });
           if (blob) blobs.push(blob);
-          else console.warn("toBlob devolvió null para subset", subset.map(t => tileLabel(t)));
+          else console.warn("toBlob devolvió null para una de las imágenes");
         } catch (err) {
           console.error("Falló la captura de un subset:", err);
         }

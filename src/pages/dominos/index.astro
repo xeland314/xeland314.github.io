@@ -1,680 +1,241 @@
 ---
-import BaseLayout from "../../layouts/BaseLayout.astro";
+import DominosLayout from "../../layouts/DominosLayout.astro";
+import {
+  CAMPO, chip, ETIQUETA, PANEL, PRIMARIO, SECUNDARIO, TARJETA, TITULO,
+} from "../../components/tools/dominos/ui/estilos";
 
-const siteTitle = "Dominos — Visualizador de fichas de dominó";
-const siteDescription =
-  "Visualiza y construye cadenas de dominó con SVG. Genera fichas estándar con puntos, prueba cadenas y exporta.";
-const siteKeywords =
-  "dominó, fichas, dominó visualización, cadena de dominó, SVG dominó";
-const siteAuthor = "Christopher Alexander Villamarín Pila";
-const siteUrl = "https://xeland314.github.io/dominos";
-const siteImage = "https://xeland314.github.io/assets/images/logo_v3.png";
+const REGLAS = [
+  ["fraccion", "Salto independiente"],
+  ["suma-constante", "Suma constante"],
+  ["espejo", "Espejo"],
+  ["encadenado-clasico", "Encadenado"],
+  ["operacion-interna", "Operación interna"],
+  ["series-alternadas", "Saltos alternados"],
+  ["lectura-z", "Lectura en Z"],
+  ["progresion-geometrica", "Progresión geométrica"],
+  ["inversion-polar", "Complemento a 6"],
+];
+const VALORES = [0, 1, 2, 3, 4, 5, 6];
+
+/** Parámetros de la regla; StateManager muestra solo los de la regla elegida. */
+const PARAMETROS = [
+  { wrap: "param-fraccion-top", id: "gen-top-delta", label: "Salto arriba", value: 2, min: -6 },
+  { wrap: "param-fraccion-bottom", id: "gen-bottom-delta", label: "Salto abajo", value: 3, min: -6 },
+  { wrap: "param-delta", id: "gen-delta", label: "Salto", value: 1, min: -6 },
+  { wrap: "param-factor", id: "gen-factor", label: "Factor", value: 2, min: 1 },
+  { wrap: "param-delta-a", id: "gen-delta-a", label: "Primer salto", value: 1, min: -6 },
+  { wrap: "param-delta-b", id: "gen-delta-b", label: "Segundo salto", value: -1, min: -6 },
+];
+const INICIOS_SECUENCIA = [
+  { id: "gen-start-top", label: "Inicio arriba", value: 1 },
+  { id: "gen-start-bottom", label: "Inicio abajo", value: 2 },
+];
+const REGLAS_MATRIZ = [
+  { id: "gen-matrix-row-rule", label: "Regla de fila" },
+  { id: "gen-matrix-col-rule", label: "Regla de columna" },
+];
+const NUMEROS_MATRIZ = [
+  { id: "gen-matrix-row-delta", label: "Salto por fila", value: 1, min: -6, max: 6 },
+  { id: "gen-matrix-col-delta", label: "Salto por columna", value: 2, min: -6, max: 6 },
+  { id: "gen-matrix-rows", label: "Filas", value: 3, min: 1, max: 10 },
+  { id: "gen-matrix-cols", label: "Columnas", value: 3, min: 1, max: 10 },
+];
+const INICIOS_MATRIZ = [
+  { id: "gen-matrix-start-top", label: "Inicio arriba" },
+  { id: "gen-matrix-start-bottom", label: "Inicio abajo" },
+];
 ---
 
-<BaseLayout showHeader={false}
-  title={siteTitle}
-  description={siteDescription}
-  keywords={siteKeywords}
-  author={siteAuthor}
-  url={siteUrl}
-  image={siteImage}
-  canonical={siteUrl}
+<DominosLayout
+  title="Dominós — Constructor de series y matrices"
+  description="Construye series y matrices de dominós con reglas matemáticas módulo 7, oculta la ficha incógnita y exporta la imagen en PNG para tus ejercicios."
+  keywords="dominó, fichas, generador de dominós, series, matrices, SVG, razonamiento abstracto, exportar PNG"
+  path="/dominos/"
+  etiqueta="Razonamiento abstracto · 100% en tu navegador"
+  heading="Dominós"
 >
-  <div
-    class="min-h-screen py-10 px-5 text-sheet-ink font-mono bg-sheet-bg"
-    style="background-image: linear-gradient(var(--color-sheet-grid) 1px, transparent 1px), linear-gradient(90deg, var(--color-sheet-grid) 1px, transparent 1px); background-size: 100% 32px, 32px 100%;"
-  >
-    <div
-      class="max-w-[720px] mx-auto bg-sheet-card/55 border border-sheet-line rounded p-8 sm:p-9 shadow-[0_1px_0_rgba(0,0,0,0.03)]"
-    >
-      <p class="text-[11px] tracking-[0.16em] text-sheet-faint uppercase mb-1.5">
-        Juegos de mesa · dominó
-      </p>
-      <h1 class="font-serif font-bold text-[28px] mb-1.5 text-sheet-ink">
-        Dominós
-      </h1>
-      <p
-        class="text-sheet-mute font-serif text-[14.5px] leading-relaxed mb-[26px] max-w-[56ch]"
-      >
-        Genera fichas de dominó con SVG puro. Selecciona valores, arma cadenas y
-        visualiza cómo encajan las piezas.
-        <a
-          href="/dominos/solver"
-          class="text-sheet-accent hover:underline">Probar el solver →</a
-        >
-      </p>
+  <Fragment slot="intro">
+    Construye tus propias series y matrices de fichas y expórtalas como imagen. Para ejercicios ya armados, con opciones
+    y solución, ve a <a href="/dominos/practica/" class="font-semibold text-rose-700 dark:text-rose-300 hover:underline">Práctica</a>.
+  </Fragment>
 
-      <!-- Generador (Secuencia / Matriz) -->
-      <details class="mb-[22px] group">
-        <summary
-          class="cursor-pointer select-none list-none flex items-center gap-2 text-xs tracking-[0.06em] uppercase text-sheet-mute mb-2 hover:text-sheet-ink transition-colors"
-        >
-          <span
-            class="text-[10px] text-sheet-faint transition-transform group-open:rotate-90"
-            >▶</span
-          >
-          Generador
-        </summary>
-        <div class="pl-4">
-          <p
-            class="text-sheet-mute font-serif text-[13px] leading-relaxed mb-[18px] max-w-[56ch]"
-          >
-            Genera secuencias o cuadrículas de fichas según reglas matemáticas.
-            <a
-              href="/dominos/patterns/fraccion"
-              class="text-sheet-accent hover:underline">Ver guía →</a
-            >
-          </p>
-
-          <div class="flex gap-1 mb-3">
-            <button
-              id="gen-mode-seq"
-              class="gen-mode-btn font-serif font-bold text-[11px] py-1.5 px-4 rounded-[3px] cursor-pointer transition-all bg-sheet-solid text-white border border-sheet-solid"
-              >Secuencia</button
-            >
-            <button
-              id="gen-mode-matrix"
-              class="gen-mode-btn font-serif font-bold text-[11px] py-1.5 px-4 rounded-[3px] cursor-pointer transition-all bg-sheet-card text-sheet-mute border border-sheet-line hover:bg-sheet-hover"
-              >Matriz</button
-            >
-          </div>
-
-          <!-- Parámetros comunes -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-[18px]">
-            <div>
-              <label
-                for="gen-rule"
-                class="block text-[11px] text-sheet-faint mb-1">Regla</label
-              >
-              <select
-                id="gen-rule"
-                class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-              >
-                <option value="fraccion">Fracción (delta independiente)</option>
-                <option value="suma-constante">Suma constante</option>
-                <option value="espejo">Espejo</option>
-                <option value="encadenado-clasico">Encadenado clásico</option>
-                <option value="operacion-interna">Operación interna</option>
-                <option value="series-alternadas">Series alternadas</option>
-                <option value="lectura-z">Lectura en Z</option>
-                <option value="progresion-geometrica"
-                  >Progresión geométrica</option
-                >
-                <option value="inversion-polar">Inversión polar</option>
-              </select>
-            </div>
-            <div id="param-fraccion-top">
-              <label
-                for="gen-top-delta"
-                class="block text-[11px] text-sheet-faint mb-1">Top Δ</label
-              >
-              <input
-                type="number"
-                id="gen-top-delta"
-                value="2"
-                min="-6"
-                max="6"
-                class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-              />
-            </div>
-            <div id="param-fraccion-bottom">
-              <label
-                for="gen-bottom-delta"
-                class="block text-[11px] text-sheet-faint mb-1">Bottom Δ</label
-              >
-              <input
-                type="number"
-                id="gen-bottom-delta"
-                value="3"
-                min="-6"
-                max="6"
-                class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-              />
-            </div>
-            <div id="param-delta" class="hidden">
-              <label
-                for="gen-delta"
-                class="block text-[11px] text-sheet-faint mb-1">Delta</label
-              >
-              <input
-                type="number"
-                id="gen-delta"
-                value="1"
-                min="-6"
-                max="6"
-                class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-              />
-            </div>
-            <div id="param-factor" class="hidden">
-              <label
-                for="gen-factor"
-                class="block text-[11px] text-sheet-faint mb-1">Factor</label
-              >
-              <input
-                type="number"
-                id="gen-factor"
-                value="2"
-                min="1"
-                max="6"
-                class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-              />
-            </div>
-            <div id="param-delta-a" class="hidden">
-              <label
-                for="gen-delta-a"
-                class="block text-[11px] text-sheet-faint mb-1"
-                >Delta A (pares)</label
-              >
-              <input
-                type="number"
-                id="gen-delta-a"
-                value="1"
-                min="-6"
-                max="6"
-                class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-              />
-            </div>
-            <div id="param-delta-b" class="hidden">
-              <label
-                for="gen-delta-b"
-                class="block text-[11px] text-sheet-faint mb-1"
-                >Delta B (impares)</label
-              >
-              <input
-                type="number"
-                id="gen-delta-b"
-                value="-1"
-                min="-6"
-                max="6"
-                class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-              />
-            </div>
-          </div>
-
-          <!-- Parámetros de secuencia (ocultos si modo matriz) -->
-          <div
-            id="gen-seq-params"
-            class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-[18px]"
-          >
-            <div>
-              <label
-                for="gen-start-top"
-                class="block text-[11px] text-sheet-faint mb-1">Inicio top</label
-              >
-              <select
-                id="gen-start-top"
-                class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-              >
-                <option value="0">0</option>
-                <option value="1" selected>1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6">6</option>
-              </select>
-            </div>
-            <div>
-              <label
-                for="gen-start-bottom"
-                class="block text-[11px] text-sheet-faint mb-1"
-                >Inicio bottom</label
-              >
-              <select
-                id="gen-start-bottom"
-                class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-              >
-                <option value="0">0</option>
-                <option value="1">1</option>
-                <option value="2" selected>2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6">6</option>
-              </select>
-            </div>
-            <div>
-              <label
-                for="gen-length"
-                class="block text-[11px] text-sheet-faint mb-1">Longitud</label
-              >
-              <input
-                type="number"
-                id="gen-length"
-                value="9"
-                min="1"
-                max="28"
-                class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-              />
-            </div>
-            <div>
-              <label
-                for="gen-hide"
-                class="block text-[11px] text-sheet-faint mb-1"
-                >Ocultar (índices)</label
-              >
-              <input
-                type="text"
-                id="gen-hide"
-                placeholder="ej: 7,8"
-                class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-              />
-            </div>
-          </div>
-
-          <!-- Parámetros de matriz (ocultos si modo secuencia) -->
-          <div id="gen-matrix-params" class="hidden">
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-[18px]">
-              <div>
-                <label
-                  for="gen-matrix-row-rule"
-                  class="block text-[11px] text-sheet-faint mb-1"
-                  >Regla de fila</label
-                >
-                <select
-                  id="gen-matrix-row-rule"
-                  class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-                >
-                  <option value="fraccion">Fracción</option>
-                  <option value="suma-constante" selected>Suma constante</option
-                  >
-                  <option value="espejo">Espejo</option>
-                  <option value="encadenado-clasico">Encadenado clásico</option>
-                  <option value="operacion-interna">Operación interna</option>
-                  <option value="series-alternadas">Series alternadas</option>
-                  <option value="lectura-z">Lectura en Z</option>
-                  <option value="progresion-geometrica"
-                    >Progresión geométrica</option
-                  >
-                  <option value="inversion-polar">Inversión polar</option>
-                </select>
-              </div>
-              <div>
-                <label
-                  for="gen-matrix-col-rule"
-                  class="block text-[11px] text-sheet-faint mb-1"
-                  >Regla de columna</label
-                >
-                <select
-                  id="gen-matrix-col-rule"
-                  class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-                >
-                  <option value="fraccion">Fracción</option>
-                  <option value="suma-constante" selected>Suma constante</option
-                  >
-                  <option value="espejo">Espejo</option>
-                  <option value="encadenado-clasico">Encadenado clásico</option>
-                  <option value="operacion-interna">Operación interna</option>
-                  <option value="series-alternadas">Series alternadas</option>
-                  <option value="lectura-z">Lectura en Z</option>
-                  <option value="progresion-geometrica"
-                    >Progresión geométrica</option
-                  >
-                  <option value="inversion-polar">Inversión polar</option>
-                </select>
-              </div>
-              <div>
-                <label
-                  for="gen-matrix-rows"
-                  class="block text-[11px] text-sheet-faint mb-1">Filas</label
-                >
-                <input
-                  type="number"
-                  id="gen-matrix-rows"
-                  value="4"
-                  min="1"
-                  max="10"
-                  class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-                />
-              </div>
-              <div>
-                <label
-                  for="gen-matrix-cols"
-                  class="block text-[11px] text-sheet-faint mb-1">Columnas</label
-                >
-                <input
-                  type="number"
-                  id="gen-matrix-cols"
-                  value="4"
-                  min="1"
-                  max="10"
-                  class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-                />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-[18px]">
-              <div>
-                <label
-                  for="gen-matrix-row-delta"
-                  class="block text-[11px] text-sheet-faint mb-1">Δ fila</label
-                >
-                <input
-                  type="number"
-                  id="gen-matrix-row-delta"
-                  value="1"
-                  min="-6"
-                  max="6"
-                  class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-                />
-              </div>
-              <div>
-                <label
-                  for="gen-matrix-col-delta"
-                  class="block text-[11px] text-sheet-faint mb-1">Δ columna</label
-                >
-                <input
-                  type="number"
-                  id="gen-matrix-col-delta"
-                  value="2"
-                  min="-6"
-                  max="6"
-                  class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-                />
-              </div>
-              <div>
-                <label
-                  for="gen-matrix-hidden-row"
-                  class="block text-[11px] text-sheet-faint mb-1"
-                  >Fila oculta</label
-                >
-                <input
-                  type="number"
-                  id="gen-matrix-hidden-row"
-                  value=""
-                  min="0"
-                  max="9"
-                  placeholder="—"
-                  class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-                />
-              </div>
-              <div>
-                <label
-                  for="gen-matrix-hidden-col"
-                  class="block text-[11px] text-sheet-faint mb-1"
-                  >Columna oculta</label
-                >
-                <input
-                  type="number"
-                  id="gen-matrix-hidden-col"
-                  value=""
-                  min="0"
-                  max="9"
-                  placeholder="—"
-                  class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-                />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-[18px]">
-              <div>
-                <label
-                  for="gen-matrix-start-top"
-                  class="block text-[11px] text-sheet-faint mb-1"
-                  >Inicio top</label
-                >
-                <select
-                  id="gen-matrix-start-top"
-                  class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-                >
-                  <option value="0" selected>0</option>
-                  <option value="1">1</option>
-                  <option value="2">2</option>
-                  <option value="3">3</option>
-                  <option value="4">4</option>
-                  <option value="5">5</option>
-                  <option value="6">6</option>
-                </select>
-              </div>
-              <div>
-                <label
-                  for="gen-matrix-start-bottom"
-                  class="block text-[11px] text-sheet-faint mb-1"
-                  >Inicio bottom</label
-                >
-                <select
-                  id="gen-matrix-start-bottom"
-                  class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-                >
-                  <option value="0" selected>0</option>
-                  <option value="1">1</option>
-                  <option value="2">2</option>
-                  <option value="3">3</option>
-                  <option value="4">4</option>
-                  <option value="5">5</option>
-                  <option value="6">6</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <button
-            id="btn-generate"
-            class="font-serif font-bold text-sm bg-sheet-red text-white border-0 py-[11px] px-[22px] rounded-[3px] cursor-pointer tracking-[0.02em] hover:bg-sheet-red-hover focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-          >
-            Generar
-          </button>
+  <div class="grid lg:grid-cols-2 gap-6 items-start">
+    <div class="space-y-6 min-w-0">
+      <section class={TARJETA}>
+        <h2 class={`${TITULO} mb-4`}>Generar con una regla</h2>
+        <div class="flex gap-2 mb-4">
+          <button type="button" id="gen-mode-seq" class={chip(true)}>Secuencia</button>
+          <button type="button" id="gen-mode-matrix" class={chip(false)}>Matriz</button>
         </div>
-      </details>
 
-      <!-- Secuencia -->
-      <details class="mb-[22px] group" open>
-        <summary
-          class="cursor-pointer select-none list-none flex items-center gap-2 text-xs tracking-[0.06em] uppercase text-sheet-mute mb-2 hover:text-sheet-ink transition-colors"
-        >
-          <span
-            class="text-[10px] text-sheet-faint transition-transform group-open:rotate-90"
-            >▶</span
-          >
-          Secuencia
-        </summary>
-        <div class="pl-4">
-          <div class="flex gap-2 items-end mb-3">
+        <div id="gen-seq-params" class="grid grid-cols-2 gap-3 mb-5">
+          <div class="col-span-2">
+            <label for="gen-rule" class={ETIQUETA}>Regla</label>
+            <select id="gen-rule" class={CAMPO}>
+              {REGLAS.map(([id, nombre]) => <option value={id}>{nombre}</option>)}
+            </select>
+          </div>
+          {PARAMETROS.map((p) => (
+            <div id={p.wrap}>
+              <label for={p.id} class={ETIQUETA}>{p.label}</label>
+              <input type="number" id={p.id} value={p.value} min={p.min} max="6" class={CAMPO} />
+            </div>
+          ))}
+          {INICIOS_SECUENCIA.map((c) => (
             <div>
-              <label
-                for="seq-layout"
-                class="block text-[11px] text-sheet-faint mb-1">Layout</label
-              >
-              <select
-                id="seq-layout"
-                class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-              >
-                <option value="grid">Cuadrícula</option>
-                <option value="row">Fila</option>
-                <option value="column">Columna</option>
-                <option value="free">Libre</option>
+              <label for={c.id} class={ETIQUETA}>{c.label}</label>
+              <select id={c.id} class={CAMPO}>
+                {VALORES.map((v) => <option value={v} selected={v === c.value}>{v}</option>)}
               </select>
             </div>
-            <div id="seq-columns-wrap">
-              <label
-                for="seq-columns"
-                class="block text-[11px] text-sheet-faint mb-1">Columnas</label
-              >
-              <input
-                type="number"
-                id="seq-columns"
-                value="3"
-                min="1"
-                max="7"
-                class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-              />
-            </div>
-            <div>
-              <label for="seq-gap" class="block text-[11px] text-sheet-faint mb-1"
-                >Gap</label
-              >
-              <input
-                type="number"
-                id="seq-gap"
-                value="12"
-                min="0"
-                max="60"
-                class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-              />
-            </div>
-            <button
-              id="btn-clear-sequence"
-              class="font-serif font-bold text-sm bg-sheet-card text-sheet-mute border border-sheet-line py-[11px] px-[18px] rounded-[3px] cursor-pointer tracking-[0.02em] hover:bg-sheet-hover focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-            >
-              Vaciar
-            </button>
-          </div>
-
-          <div class="flex gap-2 items-end mb-3">
-            <div class="flex-1">
-              <label for="seq-top" class="block text-[11px] text-sheet-faint mb-1"
-                >Top</label
-              >
-              <select
-                id="seq-top"
-                class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-              >
-                <option value="0">0</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3" selected>3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6">6</option>
-              </select>
-            </div>
-            <div class="flex-1">
-              <label
-                for="seq-bottom"
-                class="block text-[11px] text-sheet-faint mb-1">Bottom</label
-              >
-              <select
-                id="seq-bottom"
-                class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-              >
-                <option value="0">0</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5" selected>5</option>
-                <option value="6">6</option>
-              </select>
-            </div>
-            <div class="flex-1">
-              <label
-                for="seq-size"
-                class="block text-[11px] text-sheet-faint mb-1">Tamaño</label
-              >
-              <select
-                id="seq-size"
-                class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-              >
-                <option value="small">Pequeña</option>
-                <option value="medium" selected>Mediana</option>
-                <option value="large">Grande</option>
-              </select>
-            </div>
-            <div class="flex-1">
-              <label
-                for="seq-orientation"
-                class="block text-[11px] text-sheet-faint mb-1">Orientación</label
-              >
-              <select
-                id="seq-orientation"
-                class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-              >
-                <option value="vertical">Vertical</option>
-                <option value="horizontal">Horizontal</option>
-              </select>
-            </div>
-            <button
-              id="btn-seq-add"
-              class="font-serif font-bold text-sm bg-sheet-solid text-white border-0 py-[11px] px-[18px] rounded-[3px] cursor-pointer tracking-[0.02em] hover:bg-sheet-solid-hover focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-            >
-              Agregar
-            </button>
-          </div>
-
-          <div id="seq-operations" class="mb-3"></div>
-          <div
-            id="seq-preview"
-            class="bg-sheet-soft border border-sheet-line-soft rounded-[3px] p-3"
-          >
-          </div>
-        </div>
-      </details>
-
-      <!-- Exportar -->
-      <div class="border-t border-dashed border-sheet-line pt-5 mt-4">
-        <p
-          class="text-[11px] tracking-[0.16em] text-sheet-faint uppercase mb-1.5"
-        >
-          Exportación
-        </p>
-        <h2 class="font-serif font-bold text-[20px] mb-1.5 text-sheet-ink">
-          Exportar imágenes
-        </h2>
-        <p
-          class="text-sheet-mute font-serif text-[13px] leading-relaxed mb-[18px] max-w-[56ch]"
-        >
-          Exporta la secuencia como imagen PNG. Exporta todo, selecciona fichas
-          específicas o divide en segmentos para generar un ZIP.
-        </p>
-
-        <div class="flex gap-2 items-end mb-3">
+          ))}
           <div>
-            <label
-              for="export-mode"
-              class="block text-[11px] text-sheet-faint mb-1">Modo</label
-            >
-            <select
-              id="export-mode"
-              class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-            >
+            <label for="gen-length" class={ETIQUETA}>Número de fichas</label>
+            <input type="number" id="gen-length" value="6" min="1" max="28" class={CAMPO} />
+          </div>
+          <div>
+            <label for="gen-hide" class={ETIQUETA}>Ocultar fichas (posición)</label>
+            <input type="text" id="gen-hide" value="6" placeholder="ej: 5, 6" class={CAMPO} />
+          </div>
+        </div>
+
+        <div id="gen-matrix-params" class="hidden mb-5">
+          <div class="grid grid-cols-2 gap-3">
+            {REGLAS_MATRIZ.map((c) => (
+              <div>
+                <label for={c.id} class={ETIQUETA}>{c.label}</label>
+                <select id={c.id} class={CAMPO}>
+                  {REGLAS.map(([id, nombre]) => <option value={id} selected={id === "suma-constante"}>{nombre}</option>)}
+                </select>
+              </div>
+            ))}
+            {NUMEROS_MATRIZ.map((c) => (
+              <div>
+                <label for={c.id} class={ETIQUETA}>{c.label}</label>
+                <input type="number" id={c.id} value={c.value} min={c.min} max={c.max} class={CAMPO} />
+              </div>
+            ))}
+            {INICIOS_MATRIZ.map((c) => (
+              <div>
+                <label for={c.id} class={ETIQUETA}>{c.label}</label>
+                <select id={c.id} class={CAMPO}>{VALORES.map((v) => <option value={v}>{v}</option>)}</select>
+              </div>
+            ))}
+            <div>
+              <label for="gen-matrix-hidden-row" class={ETIQUETA}>Ocultar: fila</label>
+              <input type="number" id="gen-matrix-hidden-row" value="3" min="1" max="10" placeholder="ninguna" class={CAMPO} />
+            </div>
+            <div>
+              <label for="gen-matrix-hidden-col" class={ETIQUETA}>Ocultar: columna</label>
+              <input type="number" id="gen-matrix-hidden-col" value="3" min="1" max="10" placeholder="ninguna" class={CAMPO} />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-generate" class={PRIMARIO}>Generar</button>
+          <a href="/dominos/patterns/" class={SECUNDARIO}>Ver qué hace cada regla</a>
+        </div>
+      </section>
+
+      <section class={TARJETA}>
+        <h2 class={`${TITULO} mb-4`}>Agregar una ficha</h2>
+        <div class="grid grid-cols-2 gap-3 mb-5">
+          <div>
+            <label for="seq-top" class={ETIQUETA}>Arriba</label>
+            <select id="seq-top" class={CAMPO}>{VALORES.map((v) => <option value={v} selected={v === 3}>{v}</option>)}</select>
+          </div>
+          <div>
+            <label for="seq-bottom" class={ETIQUETA}>Abajo</label>
+            <select id="seq-bottom" class={CAMPO}>{VALORES.map((v) => <option value={v} selected={v === 5}>{v}</option>)}</select>
+          </div>
+          <div>
+            <label for="seq-size" class={ETIQUETA}>Tamaño</label>
+            <select id="seq-size" class={CAMPO}>
+              <option value="small">Pequeña</option>
+              <option value="medium" selected>Mediana</option>
+              <option value="large">Grande</option>
+            </select>
+          </div>
+          <div>
+            <label for="seq-orientation" class={ETIQUETA}>Orientación</label>
+            <select id="seq-orientation" class={CAMPO}>
+              <option value="vertical">Vertical</option>
+              <option value="horizontal">Horizontal</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" id="btn-seq-add" class={SECUNDARIO}>Agregar ficha</button>
+      </section>
+    </div>
+
+    <div class="space-y-6 min-w-0">
+      <section class={TARJETA}>
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <h2 class={TITULO}>Vista previa</h2>
+          <button type="button" id="btn-clear-sequence" class={SECUNDARIO}>Vaciar</button>
+        </div>
+        <div id="seq-preview" class={`${PANEL} p-4 mb-4 overflow-auto`}></div>
+        <div class="grid grid-cols-3 gap-3 mb-4">
+          <div>
+            <label for="seq-layout" class={ETIQUETA}>Disposición</label>
+            <select id="seq-layout" class={CAMPO}>
+              <option value="grid">Cuadrícula</option>
+              <option value="row">Fila</option>
+              <option value="column">Columna</option>
+              <option value="free">Libre</option>
+            </select>
+          </div>
+          <div id="seq-columns-wrap">
+            <label for="seq-columns" class={ETIQUETA}>Columnas</label>
+            <input type="number" id="seq-columns" value="6" min="1" max="7" class={CAMPO} />
+          </div>
+          <div>
+            <label for="seq-gap" class={ETIQUETA}>Separación</label>
+            <input type="number" id="seq-gap" value="24" min="0" max="60" class={CAMPO} />
+          </div>
+        </div>
+        <div id="seq-operations"></div>
+      </section>
+
+      <section class={TARJETA}>
+        <h2 class={`${TITULO} mb-2`}>Exportar</h2>
+        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+          Descarga todo como PNG, solo algunas fichas, o la secuencia en segmentos dentro de un ZIP. Las matrices se exportan enteras.
+        </p>
+        <div class="flex flex-wrap gap-3 items-end mb-3">
+          <div>
+            <label for="export-mode" class={ETIQUETA}>Modo</label>
+            <select id="export-mode" class={CAMPO}>
               <option value="completa">Completa</option>
               <option value="seleccion">Selección</option>
-              <option value="segmentado">Segmentado</option>
+              <option value="segmentado">Segmentos</option>
             </select>
           </div>
           <div id="export-segment-wrap" class="hidden">
-            <label
-              for="export-segment-size"
-              class="block text-[11px] text-sheet-faint mb-1"
-              >Tamaño segmento</label
-            >
-            <input
-              type="number"
-              id="export-segment-size"
-              value="4"
-              min="1"
-              max="28"
-              class="w-full bg-sheet-card border border-sheet-line rounded-[3px] py-2 px-3 font-mono text-sm text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-            />
+            <label for="export-segment-size" class={ETIQUETA}>Fichas por segmento</label>
+            <input type="number" id="export-segment-size" value="4" min="1" max="28" class={CAMPO} />
           </div>
-          <button
-            id="btn-export"
-            class="font-serif font-bold text-sm bg-sheet-solid text-white border-0 py-[11px] px-[22px] rounded-[3px] cursor-pointer tracking-[0.02em] hover:bg-sheet-solid-hover focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1"
-          >
-            Exportar
-          </button>
+          <button type="button" id="btn-export" class={PRIMARIO}>Exportar PNG</button>
         </div>
-
-        <div id="export-selection" class="hidden mb-3"></div>
-      </div>
-
-      <div id="resultado" class="mt-[30px]"></div>
+        <div id="export-selection" class="hidden"></div>
+      </section>
     </div>
   </div>
 
-  <div
-    style="position:fixed;top:0;left:0;width:0;height:0;overflow:hidden;z-index:-1;"
-  >
+  <div class="fixed top-0 left-0 w-0 h-0 overflow-hidden -z-10" aria-hidden="true">
     <div id="export-ghost" style="background:white;width:max-content;"></div>
   </div>
 
   <script>
     import { initStateManager } from "../../components/tools/dominos/ui/StateManager";
-    import { initDragHandlers } from "../../components/tools/dominos/ui/DragController";
     import { initExportController } from "../../components/tools/dominos/ui/ExportController";
 
-    initDragHandlers();
-    initExportController();
-    initStateManager();
+    // Con ClientRouter el módulo se ejecuta una sola vez: hay que reconectar en cada visita.
+    document.addEventListener("astro:page-load", () => {
+      if (!document.getElementById("seq-preview")) return;
+      initExportController();
+      initStateManager();
+    });
   </script>
-</BaseLayout>
+</DominosLayout>

@@ -251,8 +251,8 @@ describe('renderTileSVG', () => {
 
   it('has correct dimensions for horizontal large tile', () => {
     const svg = renderTileSVG(createTile(1, 2, "horizontal", "large"));
-    expect(svg).toContain('width="72"');
-    expect(svg).toContain('height="144"');
+    expect(svg).toContain('width="144"');
+    expect(svg).toContain('height="72"');
     expect(svg).toContain('viewBox="0 0 200 100"');
   });
 
@@ -553,6 +553,20 @@ describe('generatePattern', () => {
     expect(result[2].bottom).toBe(4);
     expect(result[3].top).toBe(5);
     expect(result[3].bottom).toBe(2);
+  });
+});
+
+describe('renderTileSVG horizontal', () => {
+  it('keeps every pip inside the tile, top half on the left', () => {
+    const svg = renderTileSVG(createTile(1, 6, "horizontal"));
+    const pips = [...svg.matchAll(/cx="(\d+)" cy="(\d+)"/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    expect(pips).toHaveLength(7);
+    expect(pips[0]).toEqual([50, 50]);
+    for (const [x, y] of pips.slice(1)) {
+      expect(x).toBeGreaterThan(100);
+      expect(x).toBeLessThan(200);
+      expect(y).toBeLessThan(100);
+    }
   });
 });
 

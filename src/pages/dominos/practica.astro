@@ -1,0 +1,21 @@
+---
+import DominosLayout from "../../layouts/DominosLayout.astro";
+import Practica from "../../components/tools/dominos/ui/Practica";
+---
+
+<DominosLayout
+  title="Dominós — Práctica de razonamiento abstracto"
+  description="Ejercicios de dominós sin límite: filas, matrices, círculos y cascadas, con pistas paso a paso, explicación visual módulo 7 y hojas para imprimir en clase."
+  keywords="dominós, razonamiento abstracto, ejercicios, práctica, examen de admisión, series, módulo 7, hoja de ejercicios"
+  path="/dominos/practica/"
+  etiqueta="Razonamiento abstracto · práctica"
+  heading="Práctica de dominós"
+>
+  <Fragment slot="intro">
+    Resuelve ejercicios como los de un examen. Cada uno tiene una sola respuesta, comprobada por el solver, y cada opción
+    falsa sale de un error típico que se explica al elegirla.
+  </Fragment>
+  <Practica client:only="react">
+    <p slot="fallback" class="text-sm text-gray-600 dark:text-gray-400">Preparando el primer ejercicio…</p>
+  </Practica>
+</DominosLayout>

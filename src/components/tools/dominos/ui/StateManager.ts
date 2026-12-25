@@ -5,6 +5,7 @@ import { generatePattern, generateMatrixPattern } from "../pattern";
 import { layoutTiles, getBoundingBox } from "../layout";
 import type { PipCount, TileSize, TileOrientation, DominoTile, LayoutConfig, LayoutMode, PatternRule } from "../types";
 import { renderTileSVG, tileLabel, renderMatrixHTML } from "../svg";
+import { chip } from "./estilos";
 
 export const state = {
   sequence: [] as DominoTile[],
@@ -12,12 +13,18 @@ export const state = {
   matrix: null as DominoTile[][] | null,
 };
 
+/** Lee un número del formulario; el 0 es válido (un salto de 0 = "no cambia"). */
+function num(id: string, porDefecto: number): number {
+  const n = parseInt((document.getElementById(id) as HTMLInputElement | null)?.value ?? "");
+  return Number.isNaN(n) ? porDefecto : n;
+}
+
 export function readLayout(): LayoutConfig {
   const mode = (document.getElementById("seq-layout") as HTMLSelectElement)?.value as LayoutMode || "grid";
-  const columns = parseInt((document.getElementById("seq-columns") as HTMLInputElement)?.value) || 3;
-  const gap = parseInt((document.getElementById("seq-gap") as HTMLInputElement)?.value) || 12;
+  const columns = num("seq-columns", 3);
+  const gap = num("seq-gap", 12);
   const colsWrap = document.getElementById("seq-columns-wrap");
-  if (colsWrap) colsWrap.classList.toggle("hidden", mode === "free");
+  if (colsWrap) colsWrap.classList.toggle("hidden", mode !== "grid");
   return { mode, gap, columns };
 }
 
@@ -28,7 +35,7 @@ export function updatePreview() {
   state.currentLayout = readLayout();
 
   if (state.sequence.length === 0) {
-    container.innerHTML = '<p class="text-[11.5px] text-sheet-faint font-serif italic">Agrega fichas o genera un patrón para ver la vista previa.</p>';
+    container.innerHTML = '<p class="text-sm text-gray-600 dark:text-gray-400">Agrega fichas o genera un patrón para ver la vista previa.</p>';
     return;
   }
 
@@ -45,13 +52,13 @@ export function updatePreview() {
     return `
       <div ${dragAttr} class="flex flex-col items-center">
         ${svg}
-        <span class="text-[9px] text-sheet-faint font-mono mt-0.5">${label}</span>
+        <span class="text-xs text-gray-600 dark:text-gray-400 font-mono mt-0.5">${label}</span>
       </div>
     `;
   }).join("");
 
   container.innerHTML = `
-    <div class="relative bg-sheet-card border border-sheet-line-soft rounded-[3px] p-4" style="width:${bbox.width}px;height:${bbox.height}px;">
+    <div class="relative" style="width:${bbox.width}px;height:${bbox.height + 24}px;">
       ${tilesHtml}
     </div>
   `;
@@ -74,27 +81,27 @@ function buildRule(): PatternRule {
     case "fraccion":
       return {
         type: "fraccion",
-        topDelta: parseInt((document.getElementById("gen-top-delta") as HTMLInputElement).value) || 2,
-        bottomDelta: parseInt((document.getElementById("gen-bottom-delta") as HTMLInputElement).value) || 3,
+        topDelta: num("gen-top-delta", 2),
+        bottomDelta: num("gen-bottom-delta", 3),
       };
     case "suma-constante":
-      return { type: "suma-constante", delta: parseInt((document.getElementById("gen-delta") as HTMLInputElement).value) || 1 };
+      return { type: "suma-constante", delta: num("gen-delta", 1) };
     case "espejo":
       return { type: "espejo" };
     case "encadenado-clasico":
       return { type: "encadenado-clasico" };
     case "operacion-interna":
-      return { type: "operacion-interna", delta: parseInt((document.getElementById("gen-delta") as HTMLInputElement).value) || 2 };
+      return { type: "operacion-interna", delta: num("gen-delta", 2) };
     case "series-alternadas":
       return {
         type: "series-alternadas",
-        deltaA: parseInt((document.getElementById("gen-delta-a") as HTMLInputElement).value) || 1,
-        deltaB: parseInt((document.getElementById("gen-delta-b") as HTMLInputElement).value) || -1,
+        deltaA: num("gen-delta-a", 1),
+        deltaB: num("gen-delta-b", -1),
       };
     case "lectura-z":
-      return { type: "lectura-z", delta: parseInt((document.getElementById("gen-delta") as HTMLInputElement).value) || 1 };
+      return { type: "lectura-z", delta: num("gen-delta", 1) };
     case "progresion-geometrica":
-      return { type: "progresion-geometrica", factor: parseInt((document.getElementById("gen-factor") as HTMLInputElement).value) || 2 };
+      return { type: "progresion-geometrica", factor: num("gen-factor", 2) };
     case "inversion-polar":
       return { type: "inversion-polar" };
     default:
@@ -103,7 +110,7 @@ function buildRule(): PatternRule {
 }
 
 function buildMatrixRuleFromDOM(prefix: string, ruleType: string): PatternRule {
-  const delta = parseInt((document.getElementById(`${prefix}-delta`) as HTMLInputElement)?.value) || 1;
+  const delta = num(`${prefix}-delta`, 1);
   switch (ruleType) {
     case "fraccion":
       return { type: "fraccion" as const, topDelta: delta, bottomDelta: delta };
@@ -132,7 +139,8 @@ export function renderOperationsList() {
   const container = document.getElementById("seq-operations");
   if (!container) return;
 
-  if (state.sequence.length === 0) {
+  // Con una matriz en pantalla, la lista de la secuencia anterior no corresponde a lo que se ve.
+  if (state.matrix || state.sequence.length === 0) {
     container.innerHTML = "";
     return;
   }
@@ -142,48 +150,36 @@ export function renderOperationsList() {
   const rows = state.sequence.map((tile, i) => {
     const label = tileLabel(tile);
     const hiddenBtnClass = tile.isHidden
-      ? "bg-sheet-red text-white border-sheet-red"
-      : "text-sheet-mute border-sheet-line";
-    const hiddenBtnText = tile.isHidden ? "Visible" : "Oculta";
+      ? "bg-rose-600 text-white border-rose-600"
+      : "border-gray-300 dark:border-gray-600";
+    const hiddenBtnText = tile.isHidden ? "Mostrar" : "Ocultar";
 
     const freeInputs = isFree ? `
-      <input type="number" data-seq-idx="${i}" data-seq-field="x" value="${tile.x ?? 0}" class="seq-free-input w-16 bg-sheet-card border border-sheet-line rounded-[3px] py-1 px-2 font-mono text-[11px] text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1" />
-      <input type="number" data-seq-idx="${i}" data-seq-field="y" value="${tile.y ?? 0}" class="seq-free-input w-16 bg-sheet-card border border-sheet-line rounded-[3px] py-1 px-2 font-mono text-[11px] text-sheet-ink focus:outline-2 focus:outline-sheet-accent focus:outline-offset-1" />
+      <input type="number" data-seq-idx="${i}" data-seq-field="x" value="${tile.x ?? 0}" class="seq-free-input w-16 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg py-1 px-2 font-mono text-xs" />
+      <input type="number" data-seq-idx="${i}" data-seq-field="y" value="${tile.y ?? 0}" class="seq-free-input w-16 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg py-1 px-2 font-mono text-xs" />
     ` : "";
 
     return `
-      <div class="flex items-center gap-2 py-1.5 px-2 border-b border-sheet-line-soft text-[12px]">
-        <span class="text-sheet-faint font-mono w-5 text-right shrink-0">${i + 1}</span>
-        <span class="font-mono text-sheet-ink shrink-0">${label}</span>
-        <span class="text-sheet-faint font-mono text-[10px] shrink-0">${tile.orientation === "horizontal" ? "H" : "V"} · ${tile.size}</span>
+      <div class="flex flex-wrap items-center gap-2 py-2 px-3 border-b last:border-b-0 border-gray-200 dark:border-gray-800 text-sm">
+        <span class="text-gray-600 dark:text-gray-400 font-mono w-5 text-right shrink-0">${i + 1}</span>
+        <span class="font-mono font-bold shrink-0">${label}</span>
+        <span class="text-gray-600 dark:text-gray-400 font-mono text-xs shrink-0">${tile.orientation === "horizontal" ? "H" : "V"} · ${{ small: "pequeña", medium: "mediana", large: "grande" }[tile.size]}</span>
         <div class="flex items-center gap-1 ml-auto shrink-0">
           ${freeInputs}
-          <button data-seq-toggle="${i}" class="btn-seq-toggle font-serif text-[9px] ${hiddenBtnClass} border rounded px-1.5 py-0.5 cursor-pointer hover:opacity-80 transition-all">${hiddenBtnText}</button>
-          <button data-seq-up="${i}" class="font-serif text-[10px] text-sheet-mute hover:text-sheet-ink cursor-pointer bg-transparent border border-sheet-line rounded px-1 py-0.5 hover:border-sheet-mute transition-all" title="Subir">↑</button>
-          <button data-seq-down="${i}" class="font-serif text-[10px] text-sheet-mute hover:text-sheet-ink cursor-pointer bg-transparent border border-sheet-line rounded px-1 py-0.5 hover:border-sheet-mute transition-all" title="Bajar">↓</button>
-          <button data-seq-delete="${i}" class="font-serif text-[10px] text-sheet-accent hover:text-sheet-accent-hover cursor-pointer bg-transparent border border-sheet-line rounded px-1 py-0.5 hover:border-sheet-red transition-all" title="Eliminar">✖</button>
+          <button data-seq-toggle="${i}" class="btn-seq-toggle text-xs font-semibold ${hiddenBtnClass} border rounded-lg px-2 py-1 cursor-pointer hover:border-rose-500 transition-colors">${hiddenBtnText}</button>
+          <button data-seq-up="${i}" class="text-xs border border-gray-300 dark:border-gray-600 rounded-lg px-2 py-1 cursor-pointer hover:border-rose-500 transition-colors" title="Subir" aria-label="Subir ficha ${i + 1}">↑</button>
+          <button data-seq-down="${i}" class="text-xs border border-gray-300 dark:border-gray-600 rounded-lg px-2 py-1 cursor-pointer hover:border-rose-500 transition-colors" title="Bajar" aria-label="Bajar ficha ${i + 1}">↓</button>
+          <button data-seq-delete="${i}" class="text-xs border border-gray-300 dark:border-gray-600 rounded-lg px-2 py-1 cursor-pointer hover:border-rose-500 transition-colors" title="Eliminar" aria-label="Eliminar ficha ${i + 1}">✖</button>
         </div>
       </div>
     `;
   }).join("");
 
   container.innerHTML = `
-    <div class="bg-sheet-card border border-sheet-line rounded-[3px] mb-1">
-      <div class="flex items-center gap-2 py-1 px-2 border-b border-sheet-line-soft text-[10px] text-sheet-faint uppercase tracking-wider">
-        <span class="w-5 text-right shrink-0">#</span>
-        <span class="shrink-0">Ficha</span>
-        <span class="shrink-0">Conf</span>
-        <div class="flex items-center gap-1 ml-auto shrink-0">
-          ${isFree ? '<span class="w-16 text-center">X</span><span class="w-16 text-center">Y</span>' : ""}
-          <span class="w-12"></span>
-          <span class="w-5"></span>
-          <span class="w-5"></span>
-          <span class="w-5"></span>
-        </div>
-      </div>
+    <div class="border border-gray-200 dark:border-gray-800 rounded-2xl mb-2 max-h-96 overflow-y-auto">
       ${rows}
     </div>
-    <p class="text-[10px] text-sheet-faint font-mono">${state.sequence.length} fichas en secuencia</p>
+    <p class="text-xs text-gray-600 dark:text-gray-400 font-mono">${state.sequence.length} fichas en secuencia</p>
   `;
 }
 
@@ -284,9 +280,7 @@ export function initStateManager() {
 
   ["seq-layout", "seq-columns", "seq-gap"].forEach((id) => {
     document.getElementById(id)?.addEventListener("change", () => {
-      state.currentLayout = readLayout();
-      updatePreview();
-      renderOperationsList();
+      renderAll();
     });
   });
 
@@ -300,12 +294,8 @@ export function initStateManager() {
   function setGenMode(mode: "seq" | "matrix") {
     genMode = mode;
     if (btnSeq && btnMatrix) {
-      btnSeq.className = `gen-mode-btn font-serif font-bold text-[11px] py-1.5 px-4 rounded-[3px] cursor-pointer transition-all ${
-        mode === "seq" ? "bg-sheet-solid text-white border border-sheet-solid" : "bg-sheet-card text-sheet-mute border border-sheet-line hover:bg-sheet-hover"
-      }`;
-      btnMatrix.className = `gen-mode-btn font-serif font-bold text-[11px] py-1.5 px-4 rounded-[3px] cursor-pointer transition-all ${
-        mode === "matrix" ? "bg-sheet-solid text-white border border-sheet-solid" : "bg-sheet-card text-sheet-mute border border-sheet-line hover:bg-sheet-hover"
-      }`;
+      btnSeq.className = chip(mode === "seq");
+      btnMatrix.className = chip(mode === "matrix");
     }
     if (seqParams) seqParams.classList.toggle("hidden", mode !== "seq");
     if (matrixParams) matrixParams.classList.toggle("hidden", mode !== "matrix");
@@ -341,14 +331,14 @@ export function initStateManager() {
     if (genMode === "matrix") {
       const rowRuleType = (document.getElementById("gen-matrix-row-rule") as HTMLSelectElement).value;
       const colRuleType = (document.getElementById("gen-matrix-col-rule") as HTMLSelectElement).value;
-      const rows = parseInt((document.getElementById("gen-matrix-rows") as HTMLInputElement).value) || 4;
-      const cols = parseInt((document.getElementById("gen-matrix-cols") as HTMLInputElement).value) || 4;
+      const rows = num("gen-matrix-rows", 4);
+      const cols = num("gen-matrix-cols", 4);
       const startTop = parseInt((document.getElementById("gen-matrix-start-top") as HTMLSelectElement).value) as PipCount || 0;
       const startBottom = parseInt((document.getElementById("gen-matrix-start-bottom") as HTMLSelectElement).value) as PipCount || 0;
       const hiddenRowRaw = (document.getElementById("gen-matrix-hidden-row") as HTMLInputElement).value;
       const hiddenColRaw = (document.getElementById("gen-matrix-hidden-col") as HTMLInputElement).value;
       const hiddenCell = (hiddenRowRaw !== "" && hiddenColRaw !== "")
-        ? { row: parseInt(hiddenRowRaw), col: parseInt(hiddenColRaw) }
+        ? { row: parseInt(hiddenRowRaw) - 1, col: parseInt(hiddenColRaw) - 1 }
         : undefined;
 
       state.matrix = generateMatrixPattern({
@@ -363,9 +353,9 @@ export function initStateManager() {
     } else {
       const startTop = parseInt((document.getElementById("gen-start-top") as HTMLSelectElement).value) as PipCount;
       const startBottom = parseInt((document.getElementById("gen-start-bottom") as HTMLSelectElement).value) as PipCount;
-      const length = parseInt((document.getElementById("gen-length") as HTMLInputElement).value) || 9;
+      const length = num("gen-length", 9);
       const hideInput = (document.getElementById("gen-hide") as HTMLInputElement).value;
-      const hideIndices = hideInput ? hideInput.split(",").map(s => parseInt(s.trim())).filter(n => !isNaN(n)) : [];
+      const hideIndices = hideInput ? hideInput.split(",").map(s => parseInt(s.trim()) - 1).filter(n => !isNaN(n)) : [];
 
       state.sequence = generatePattern({
         rule: buildRule(),
@@ -380,5 +370,6 @@ export function initStateManager() {
     renderAll();
   });
 
+  if (state.sequence.length === 0 && !state.matrix) document.getElementById("btn-generate")?.click();
   renderAll();
 }
