@@ -1,0 +1,5 @@
+# audit-kit - lanzador para Linux. Uso: curl -fsSL xeland314.github.io/linux | bash
+# Menu y codigo: https://github.com/xeland314/LinuxDiagnosis (iniciar.sh)
+KIT_BASE="${KIT_BASE:-https://raw.githubusercontent.com/xeland314}"
+export KIT_BASE
+bash -c "$(curl -fsSL "$KIT_BASE/LinuxDiagnosis/main/iniciar.sh")" iniciar "$@"

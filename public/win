@@ -1,4 +1,5 @@
-# WindowsDiagnosis - lanzador. Uso: irm xeland314.github.io/win | iex
-# Codigo: https://github.com/xeland314/WindowsDiagnosis
+# audit-kit / WindowsDiagnosis - lanzador. Uso: irm xeland314.github.io/win | iex
+# Codigo: https://github.com/xeland314/WindowsDiagnosis (Iniciar.ps1). Base cambiable con $env:KIT_BASE.
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
-& ([scriptblock]::Create((Invoke-RestMethod -UseBasicParsing https://raw.githubusercontent.com/xeland314/WindowsDiagnosis/main/Iniciar.ps1))) @args
+$kitBase = if ($env:KIT_BASE) { $env:KIT_BASE.TrimEnd('/') } else { "https://raw.githubusercontent.com/xeland314" }
+& ([scriptblock]::Create((Invoke-RestMethod -UseBasicParsing "$kitBase/WindowsDiagnosis/main/Iniciar.ps1"))) @args
