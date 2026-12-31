@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { Image } from "astro:assets";
+import ChatAnalyzerEngineering from "../../../components/projects/ChatAnalyzerEngineering.astro";
 import chatAnalyzerImg from "../../../../public/assets/chat_analyzer_logo_app.jpg";
 
 const title = "Chat Analyzer - Exporta, Procesa y Analiza Chats de WhatsApp";
@@ -48,7 +49,7 @@ const features = [
   },
   {
     title: "Análisis de Sentimiento",
-    desc: "Analiza el tono emocional de las conversaciones.",
+    desc: "Tono positivo, negativo o sin señal, con un diccionario de español e inglés.",
     icon: "heart",
   },
   {
@@ -314,6 +315,8 @@ const features = [
         allow="clipboard-read; clipboard-write"></iframe>
     </section>
 
+    <ChatAnalyzerEngineering lang="es" />
+
     <section class="py-24 bg-gray-50 dark:bg-gray-900">
       <div class="container mx-auto px-6">
         <div class="max-w-4xl mx-auto">
@@ -408,10 +411,7 @@ const features = [
               <p class="text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
                 Flutter requiere aceleración por GPU. Si la aplicación no
                 inicia, es probable que se deba a incompatibilidad con drivers
-                gráficos antiguos. En la <strong>versión web</strong>, la carga
-                de archivos mediante explorador está limitada; utiliza <strong
-                  >arrastrar y soltar (Drag & Drop)</strong
-                >.
+                gráficos antiguos.
               </p>
               <p class="text-gray-600 dark:text-gray-400 mb-4">
                 Si el navegador presenta problemas en Linux, intenta forzar el
@@ -531,12 +531,6 @@ const features = [
             >
             <span class="font-semibold text-gray-700 dark:text-gray-300"
               >Material 3</span
-            >
-          </div>
-          <div class="flex flex-col items-center gap-2">
-            <Image width={144} height={144} src="/icons/rust.svg" alt="Rust" class="h-12 md:h-16 w-auto" />
-            <span class="font-semibold text-gray-700 dark:text-gray-300"
-              >Rust</span
             >
           </div>
         </div>

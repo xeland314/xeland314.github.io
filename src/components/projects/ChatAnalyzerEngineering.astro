@@ -1,0 +1,144 @@
+---
+interface Props {
+  lang: "es" | "en";
+}
+const { lang } = Astro.props;
+
+const repo = "https://github.com/xeland314/chat_analyzer_ui";
+
+const content = {
+  es: {
+    title: "Cómo está hecho y qué aprendí",
+    intro:
+      "Lo que cambia en la versión 1.2.0: por qué quité Rust, qué demostré con Lean y dónde estaba de verdad la lentitud.",
+    speedTitle: "El problema no era el lenguaje",
+    speed: [
+      "La primera versión leía los chats con Rust. Después pasé a Dart para tener también versión web, y Rust quedó dentro de la app sin usarse: 6,6 MB de más en cada APK. Además, adelantaba o atrasaba las horas según la zona horaria.",
+      "Al medir por partes apareció el verdadero freno: la expresión que busca emojis recorría cada mensaje entero, dos veces. Ahora solo mira los tramos donde puede haber alguno, con el mismo resultado. Un prototipo en Rust seguía siendo más rápido, pero no compensaba mantener dos implementaciones.",
+    ],
+    tableCaption:
+      "Análisis completo de 100.000 mensajes generados, en un PC con i7-13620H (mediana de 3 mediciones)",
+    headers: ["Versión", "Vocabulario variado", "Textos repetidos y muchos emojis"],
+    rows: [
+      ["Dart, 1.1.0", "4,2 s", "5,7 s"],
+      ["Rust, tal como se publicó", "3,5 s", "4,8 s"],
+      ["Dart, 1.2.0", "1,8 s", "1,9 s"],
+    ],
+    leanTitle: "Qué garantiza Lean y qué no",
+    lean: [
+      "Con ayuda de IA, escribí en Lean 4 las definiciones de la lectura del chat y de las métricas, y demostré sus propiedades. Por ejemplo, que al leer no se pierde ninguna línea, o que el índice de equidad va siempre de 0 a 1.",
+      "También sirvió para descartar ideas: en un chat de dos personas la reciprocidad sale alta por fuerza, así que esa métrica ya solo aparece en grupos.",
+      "Las demostraciones hablan de las definiciones, no del código Dart. Que el código las siga se comprueba con pruebas de datos aleatorios.",
+    ],
+    leanLink: "Ver las demostraciones",
+    limitsTitle: "Límites",
+    limits: [
+      "El sentimiento usa un diccionario de español e inglés. Acertó 62 de 81 mensajes de prueba que no se usaron para ajustarlo; la versión anterior, 47. Es una muestra pequeña, en parte escrita con IA: sirve para comparar versiones, no como precisión general.",
+      "No entiende la ironía. Si no reconoce ninguna palabra emocional, marca el mensaje como «sin señal» en vez de llamarlo neutral.",
+      "Si nada en el archivo aclara si 1/5 es 1 de mayo o 5 de enero, supone día/mes.",
+    ],
+  },
+  en: {
+    title: "How it is built and what I learned",
+    intro:
+      "What changes in version 1.2.0: why I removed Rust, what I proved with Lean, and where the slowness really was.",
+    speedTitle: "The language was not the problem",
+    speed: [
+      "The first version read chats with Rust. I later moved to Dart to have a web version too, and Rust stayed inside the app unused: 6.6 MB extra in every APK. It also shifted message times by the time zone.",
+      "Measuring each part showed the real bottleneck: the expression that finds emojis went through every whole message, twice. Now it only looks at the stretches that may contain one, with the same result. A Rust prototype was still faster, but not by enough to maintain two implementations.",
+    ],
+    tableCaption:
+      "Full analysis of 100,000 generated messages on a PC with an i7-13620H (median of 3 runs)",
+    headers: ["Version", "Varied vocabulary", "Repeated texts, many emojis"],
+    rows: [
+      ["Dart, 1.1.0", "4.2 s", "5.7 s"],
+      ["Rust, as released", "3.5 s", "4.8 s"],
+      ["Dart, 1.2.0", "1.8 s", "1.9 s"],
+    ],
+    leanTitle: "What Lean guarantees, and what it does not",
+    lean: [
+      "With help from AI, I wrote the definitions for reading the chat and for the metrics in Lean 4, and proved their properties. For example, that no line is lost while reading, or that the equity index always goes from 0 to 1.",
+      "It also helped discard ideas: in a chat between two people reciprocity is always high, so that metric now appears only in groups.",
+      "The proofs are about the definitions, not the Dart code. Tests with random data check that the code follows them.",
+    ],
+    leanLink: "See the proofs",
+    limitsTitle: "Limits",
+    limits: [
+      "Sentiment uses a Spanish and English dictionary. It got 62 of 81 test messages right, none of them used to tune it; the previous version got 47. The sample is small and partly written with AI: it is good for comparing versions, not as a general accuracy.",
+      "It does not understand irony. When it recognises no emotional word, it marks the message as “no signal” instead of calling it neutral.",
+      "If nothing in the file settles whether 1/5 is 1 May or January 5, it assumes day/month.",
+    ],
+  },
+}[lang];
+
+const heading = "text-2xl font-bold mb-4 text-gray-900 dark:text-white";
+const text = "text-gray-600 dark:text-gray-300 leading-relaxed";
+---
+
+<section class="py-24 bg-white dark:bg-gray-800/50">
+  <div class="container mx-auto px-6">
+    <div class="max-w-3xl mx-auto space-y-14">
+      <header>
+        <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-900 dark:text-white">
+          {content.title}
+        </h2>
+        <p class="text-lg text-gray-600 dark:text-gray-300">{content.intro}</p>
+      </header>
+
+      <div>
+        <h3 class={heading}>{content.speedTitle}</h3>
+        <div class="space-y-4">
+          {content.speed.map((p) => <p class={text}>{p}</p>)}
+        </div>
+        <table class="w-full mt-8 text-left text-sm sm:text-base">
+          <caption class="caption-bottom pt-3 text-left text-sm text-gray-600 dark:text-gray-400">
+            {content.tableCaption}
+          </caption>
+          <thead>
+            <tr class="border-b border-gray-300 dark:border-gray-600 align-bottom">
+              {content.headers.map((h) => (
+                <th scope="col" class="py-3 pr-4 font-semibold text-gray-900 dark:text-white">{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {content.rows.map(([name, ...times], i) => {
+              const current = i === content.rows.length - 1;
+              return (
+                <tr class:list={[
+                  "border-b border-gray-200 dark:border-gray-700",
+                  current ? "font-bold text-teal-700 dark:text-teal-300" : "text-gray-600 dark:text-gray-300",
+                ]}>
+                  <th scope="row" class="py-3 pr-4 font-[inherit]">{name}</th>
+                  {times.map((t) => <td class="py-3 pr-4 tabular-nums whitespace-nowrap">{t}</td>)}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <h3 class={heading}>{content.leanTitle}</h3>
+        <div class="space-y-4">
+          {content.lean.map((p) => <p class={text}>{p}</p>)}
+        </div>
+        <a
+          href={`${repo}/tree/main/formal`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-block mt-4 font-semibold text-teal-700 dark:text-teal-300 underline underline-offset-4"
+        >
+          {content.leanLink}
+        </a>
+      </div>
+
+      <div>
+        <h3 class={heading}>{content.limitsTitle}</h3>
+        <ul class="list-disc pl-5 space-y-3">
+          {content.limits.map((l) => <li class={text}>{l}</li>)}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

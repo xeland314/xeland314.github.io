@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { Image } from "astro:assets";
+import ChatAnalyzerEngineering from "../../../components/projects/ChatAnalyzerEngineering.astro";
 import chatAnalyzerImg from "../../../../public/assets/chat_analyzer_logo_app.jpg";
 
 const title = "Chat Analyzer - Export, Parse, and Analyze WhatsApp Chats";
@@ -48,7 +49,7 @@ const features = [
   },
   {
     title: "Sentiment Analysis",
-    desc: "Analyze the emotional tone of conversations.",
+    desc: "Positive, negative or no signal, from a Spanish and English dictionary.",
     icon: "heart",
   },
   {
@@ -310,6 +311,8 @@ const features = [
       ></iframe>
     </section>
 
+    <ChatAnalyzerEngineering lang="en" />
+
     <section class="py-24 bg-gray-50 dark:bg-gray-900">
       <div class="container mx-auto px-6">
         <div class="max-w-4xl mx-auto">
@@ -367,7 +370,6 @@ const features = [
               </h3>
               <p class="text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
                 Flutter relies on GPU acceleration. If the app fails to load, it is likely due to outdated graphics drivers.
-                In the <strong>web version</strong>, file browsing is currently restricted; please use <strong>Drag & Drop</strong> to analyze your chats.
               </p>
               <p class="text-gray-600 dark:text-gray-400 mb-4">
                 For Linux users facing browser rendering issues, try the following configuration:
@@ -491,18 +493,6 @@ const features = [
             >
             <span class="font-semibold text-gray-700 dark:text-gray-300"
               >Material 3</span
-            >
-          </div>
-          <!-- Rust -->
-          <div class="flex flex-col items-center gap-2">
-            <Image
-                width={144} height={144}
-                src="/icons/rust.svg"
-              alt="Rust"
-              class="h-12 md:h-16 w-auto"
-            />
-            <span class="font-semibold text-gray-700 dark:text-gray-300"
-              >Rust</span
             >
           </div>
         </div>
