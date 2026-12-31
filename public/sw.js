@@ -2,7 +2,14 @@
 // v3: purga el HTML viejo; las páginas ahora van primero a la red (ver fetch)
 // v4: añade las cabeceras de aislamiento (COOP/COEP) que antes ponía coi-serviceworker
 // v5: iconos y manifest nuevos
-const CACHE_NAME = 'xeland-portfolio-v5';
+// v6: deja de interceptar las apps publicadas desde otros repositorios (ver EXTERNAL_APPS)
+const CACHE_NAME = 'xeland-portfolio-v6';
+
+// Apps que viven en este dominio pero se publican desde su propio repositorio. Sus archivos
+// no llevan hash en el nombre (main.dart.js), así que servirlos desde la caché tras un deploy
+// mezcla versiones y rompe la app. Van directas a la red.
+const EXTERNAL_APPS = ['/chat_analyzer_ui'];
+const isExternalApp = (path) => EXTERNAL_APPS.some((p) => path === p || path.startsWith(p + '/'));
 
 // Páginas que necesitan cross-origin isolation (SharedArrayBuffer para la terminal WASM).
 // Antes lo resolvía coi-serviceworker, pero dos service workers no pueden compartir el
@@ -70,11 +77,12 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' || !event.request.url.startsWith('http')) return;
   // Solo mismo origen: lo externo (CDN, APIs) va directo a la red
   if (new URL(event.request.url).origin !== self.location.origin) return;
+  const path = new URL(event.request.url).pathname;
+  if (isExternalApp(path)) return;
 
   // Páginas (HTML): primero la red y la caché solo sin conexión. Servir HTML viejo desde
   // la caché tras un deploy rompe la página: enlaza /_astro/*.js con hashes que ya no existen.
   // (ClientRouter pide las páginas con fetch(), sin mode 'navigate': se reconocen por la ruta.)
-  const path = new URL(event.request.url).pathname;
   const isPage = event.request.mode === 'navigate' || path.endsWith('/') || path.endsWith('.html') ||
     !/\.[a-z0-9]+$/i.test(path);
   if (isPage) {
