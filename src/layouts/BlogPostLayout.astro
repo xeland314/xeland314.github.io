@@ -17,8 +17,9 @@ const {
   lang = "es",
 } = Astro.props;
 
+// Inter no se pide aquí: ya la sirve global.css, y la de Google la pisaría mientras descarga
 const googleFontUrl = extraFonts
-  ? `https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900${extraFonts}&display=swap`
+  ? `https://fonts.googleapis.com/css2?${extraFonts.replace(/^&/, "")}&display=swap`
   : "";
 ---
 
