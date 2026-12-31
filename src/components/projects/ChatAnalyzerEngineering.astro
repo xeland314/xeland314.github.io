@@ -1,10 +1,13 @@
 ---
+import { Image } from "astro:assets";
+
 interface Props {
   lang: "es" | "en";
 }
 const { lang } = Astro.props;
 
 const repo = "https://github.com/xeland314/chat_analyzer_ui";
+const ci = `${repo}/actions/workflows/ci.yml`;
 
 const content = {
   es: {
@@ -31,6 +34,8 @@ const content = {
       "Las demostraciones hablan de las definiciones, no del código Dart. Que el código las siga se comprueba con pruebas de datos aleatorios.",
     ],
     leanLink: "Ver las demostraciones",
+    ci: "GitHub ejecuta las pruebas y revisa las demostraciones con cada cambio.",
+    ciAlt: "Estado actual de las comprobaciones en GitHub",
     limitsTitle: "Límites",
     limits: [
       "El sentimiento usa un diccionario de español e inglés. Acertó 62 de 81 mensajes de prueba que no se usaron para ajustarlo; la versión anterior, 47. Es una muestra pequeña, en parte escrita con IA: sirve para comparar versiones, no como precisión general.",
@@ -62,6 +67,8 @@ const content = {
       "The proofs are about the definitions, not the Dart code. Tests with random data check that the code follows them.",
     ],
     leanLink: "See the proofs",
+    ci: "GitHub runs the tests and checks the proofs on every change.",
+    ciAlt: "Current status of the checks on GitHub",
     limitsTitle: "Limits",
     limits: [
       "Sentiment uses a Spanish and English dictionary. It got 62 of 81 test messages right, none of them used to tune it; the previous version got 47. The sample is small and partly written with AI: it is good for comparing versions, not as a general accuracy.",
@@ -131,6 +138,12 @@ const text = "text-gray-600 dark:text-gray-300 leading-relaxed";
         >
           {content.leanLink}
         </a>
+        <p class={`${text} mt-6 flex flex-wrap items-center gap-x-3 gap-y-2`}>
+          <a href={ci} target="_blank" rel="noopener noreferrer" class="shrink-0">
+            <Image src={`${ci}/badge.svg?branch=main`} alt={content.ciAlt} width={90} height={20} />
+          </a>
+          <span>{content.ci}</span>
+        </p>
       </div>
 
       <div>
