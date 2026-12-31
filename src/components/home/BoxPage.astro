@@ -4,8 +4,13 @@
 import Footer from "../common/Footer.astro";
 import { SPRITE, SPRITE_COLORS } from "../../data/logo-sprite";
 
-interface Props { skip: string; narrow?: boolean }
-const { skip, narrow = false } = Astro.props;
+interface Props {
+  skip: string;
+  narrow?: boolean;
+  /** Sin caja común: cada "comp" es una sección aparte, y la página dibuja su propio gato. */
+  loose?: boolean;
+}
+const { skip, narrow = false, loose = false } = Astro.props;
 
 // El gato se asoma: solo se dibuja lo que queda por encima del borde de la caja
 const PEEK = 20;
@@ -20,14 +25,16 @@ const cat = SPRITE.slice(0, PEEK).flatMap((row, y) =>
     class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:px-4 focus:py-2 focus:bg-blue-600 focus:text-white focus:rounded-lg focus:font-bold"
     >{skip}</a
   >
-  <div class:list={["ancho", { narrow }]}>
-    <svg class="cat" viewBox={`16 0 32 ${PEEK}`} shape-rendering="crispEdges" aria-hidden="true">
-      {cat.map((p) => <rect x={p.x} y={p.y} width={p.w} height="1" fill={p.c} />)}
-      <g class="blink" fill={SPRITE_COLORS.o}>
-        <rect x="23" y="12" width="2" height="2"></rect>
-        <rect x="31" y="12" width="2" height="2"></rect>
-      </g>
-    </svg>
+  <div class:list={["ancho", { narrow, loose }]}>
+    {!loose && (
+      <svg class="cat" viewBox={`16 0 32 ${PEEK}`} shape-rendering="crispEdges" aria-hidden="true">
+        {cat.map((p) => <rect x={p.x} y={p.y} width={p.w} height="1" fill={p.c} />)}
+        <g class="blink" fill={SPRITE_COLORS.o}>
+          <rect x="23" y="12" width="2" height="2"></rect>
+          <rect x="31" y="12" width="2" height="2"></rect>
+        </g>
+      </svg>
+    )}
     <div id="caja" tabindex="-1"><slot /></div>
     <div class="pie"><Footer rounded /></div>
   </div>
@@ -64,6 +71,8 @@ const cat = SPRITE.slice(0, PEEK).flatMap((row, y) =>
   :where(#mesa) h3 { font-weight: 600; font-size: .88rem; margin: .8rem 0 .45rem; }
   :where(#mesa) .pie { margin-top: 1.75rem; }
   :where(#mesa) .ancho.narrow { max-width: 62rem; }
+  :where(#mesa) .ancho.loose { max-width: 72rem; }
+  #mesa .loose #caja { flex-flow: column; gap: clamp(1.25rem, 3vw, 2.5rem); padding: 0; border-radius: 0; background: none; box-shadow: none; }
   #caja:focus { outline: none; }
   #caja :is(a, button, summary):focus-visible { outline: 3px solid var(--acento); outline-offset: -3px; border-radius: 10px; }
   @media (max-width: 1023px) {

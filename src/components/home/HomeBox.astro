@@ -1,9 +1,10 @@
 ---
-// Inicio del portafolio (es y en): presentación, desplegables con carrusel y tecnologías.
+// Inicio del portafolio (es y en): una sección debajo de otra, en el mismo orden en móvil y escritorio.
 import BoxPage from "./BoxPage.astro";
 import SocialLinks from "../common/SocialLinks.astro";
 import CopyEmail from "../common/CopyEmail.astro";
 import { getProjects, getPosts, getBlogs, getCertificates, type Lang } from "../../data/content";
+import { SPRITE_COLORS, SPRITE_H, SPRITE_W, spritePaths } from "../../data/logo-sprite";
 import { PROFILE } from "../../data/profile";
 import { CAPABILITIES } from "../../data/capabilities";
 import { projectHref } from "../../utils/projectLink";
@@ -42,6 +43,7 @@ const T = {
       ["2017 – 2019", "Diploma del Bachillerato Internacional", "Nota: 31/45"],
     ] as Row[],
     allCerts: (n: number) => `Ver los ${n} certificados`,
+    technologies: "Tecnologías",
     stack: ["Lenguajes", "Frontend", "Bases de datos", "Servidores y despliegue"],
     advent: {
       title: "Calendario de Adviento",
@@ -74,6 +76,7 @@ const T = {
       ["2017 – 2019", "International Baccalaureate Diploma", "Score: 31/45"],
     ] as Row[],
     allCerts: (n: number) => `See all ${n} certificates`,
+    technologies: "Technologies",
     stack: ["Languages", "Frontend", "Databases", "Servers and deployment"],
     advent: {
       title: "Advent Calendar",
@@ -116,14 +119,14 @@ const labItems: Item[] = [
   ...TOOLS.filter((t) => t.href === LAST).map(tool),
 ];
 
-const shelves: { id: string; title: string; all: string; allText: string; small?: boolean; cols?: number; items: Item[] }[] = [
-  { id: "projects", title: T.projects[0], all: `/${lang}/projects/`, allText: T.projects[1], cols: 2, items: projectItems },
+const shelves: { id: string; title: string; all: string; allText: string; small?: boolean; items: Item[] }[] = [
+  { id: "projects", title: T.projects[0], all: `/${lang}/projects/`, allText: T.projects[1], items: projectItems },
   {
     id: "mini-apps", title: T.apps[0], all: "/mini-apps/", allText: T.apps[1], small: true,
     items: labItems,
   },
   {
-    id: "blog", title: T.blog[0], all: `/${lang}/posts/`, allText: T.blog[1], cols: 4,
+    id: "blog", title: T.blog[0], all: `/${lang}/posts/`, allText: T.blog[1],
     items: [
       ...getPosts(lang, { recent: true }).map((p) => ({ href: p.url, title: p.title, image: p.image })),
       ...getBlogs(lang).map((b) => ({ href: b.url, title: b.title, text: b.description ?? "" })),
@@ -164,171 +167,150 @@ const stack: { title: string; list: Tech[] }[] = [
 ];
 
 const certs = getCertificates(lang, { featured: true, newestFirst: true });
+// El gato entero, sin la sombra del suelo (última fila): se sienta sobre la línea de los datos
+const cat = spritePaths((_x, _y, color) => color !== "s");
 const certTotal = getCertificates(lang).length;
 ---
 
-<BoxPage skip={T.skip}>
-  <div class="banda">
-  <div class="col">
-    <section class="comp hola">
+<BoxPage skip={T.skip} loose>
+  <section class="comp hola">
+    <svg class="gato" viewBox={`0 0 ${SPRITE_W} ${SPRITE_H - 1}`} shape-rendering="crispEdges" aria-hidden="true">
+      <Fragment set:html={cat} />
+      <g class="blink" fill={SPRITE_COLORS.o}>
+        <rect x="23" y="12" width="2" height="3"></rect>
+        <rect x="31" y="12" width="2" height="3"></rect>
+      </g>
+    </svg>
+    <div class="intro">
       <p class="rubro">{profile.eyebrow}</p>
       <h1>Christopher Villamarín</h1>
       <p class="lead">{profile.headline}</p>
-      <p>{profile.summary}</p>
-      <ul class="etiquetas">{tags.map((t) => <li>{t}</li>)}</ul>
-      <dl class="datos">
-        {profile.about.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-        <div><dt>{T.email}</dt><dd><CopyEmail lang={lang} /></dd></div>
-      </dl>
-      <SocialLinks lang={lang} />
+      <p class="resumen">{profile.summary}</p>
       <div class="acciones">
         <a class="principal" href={`/${lang}/contact/`}>{T.contact}</a>
         <a href={`/${lang}/projects/`}>{T.explore}</a>
       </div>
-    </section>
+    </div>
+    <div class="ficha-personal">
+      <dl class="datos">
+        {profile.about.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        <div><dt>{T.email}</dt><dd><CopyEmail lang={lang} /></dd></div>
+      </dl>
+      <ul class="etiquetas">{tags.map((t) => <li>{t}</li>)}</ul>
+      <SocialLinks lang={lang} />
+    </div>
+  </section>
 
-  </div>
-
-  <div class="col der">
-    {shelves.map((s, i) => (
-      <details class="comp" id={s.id} name="estante" open={i === 0}>
-        <summary><h2>{s.title}</h2><span class="n">{s.items.length}</span></summary>
-        <div class="estante">
-          <ul class:list={["tira", { small: s.small }]} style={s.cols && `--cols: ${s.cols}`} tabindex="0" aria-label={s.title}>
-            {s.items.map((t) => t.tags ? (
-              <li class="ficha">
-                <h3><a href={t.href}>{t.title}</a></h3>
-                <p>{t.text}</p>
-                <p class="pila">{t.tags.join(" · ")}</p>
-                <div class="enlaces">
-                  <a href={t.href} aria-label={`${T.details}: ${t.title}`}>{T.details}</a>
-                  {t.links?.map(([label, href]) => <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label}: ${t.title}`}>{label}</a>)}
-                </div>
-              </li>
-            ) : (
-              <li data-advent={t.advent ? JSON.stringify(T.advent) : undefined}>
-                <a href={t.href}>
-                  {t.image && <img src={t.image} alt="" loading="lazy" />}
-                  {t.icon && <svg viewBox="0 0 24 24" aria-hidden="true"><Fragment set:html={t.icon} /></svg>}
-                  {!t.image && !t.icon && <span class="hoja">{t.title}</span>}
-                  <span class="txt">{(t.image || t.icon) && <b>{t.title}</b>}{t.text && <span>{t.text}</span>}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <div class="mando">
-            <a href={s.all}>{s.allText}</a>
-            <span class="pos" aria-live="polite" data-of={T.of}></span>
-            <button type="button" data-dir="-1" aria-label={`${T.back} ${s.title}`}><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z" /></svg></button>
-            <button type="button" data-dir="1" aria-label={`${T.next} ${s.title}`}><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z" /></svg></button>
-          </div>
-        </div>
-      </details>
-    ))}
-  </div>
-  </div>
-
-  <div class="banda">
-  <div class="col">
-    <section class="comp" id="experience">
-      <h2>{T.experience}</h2>
-      <ol class="path">{T.jobs.map(([d, r, e]) => <li><time>{d}</time><div><b>{r}</b><p>{e}</p></div></li>)}</ol>
-    </section>
-  </div>
-
-  <div class="col der">
-    <section class="comp" id="education">
-      <h2>{T.education[0]}</h2>
-      <div class="dos">
-        <div>
-          <h3>{T.education[1]}</h3>
-          <ol class="path">{T.studies.map(([d, r, e]) => <li><time>{d}</time><div><b>{r}</b><p>{e}</p></div></li>)}</ol>
-        </div>
-        <div>
-          <h3>{T.education[2]}</h3>
-          <ol class="path">{certs.map((c) => <li><time>{c.date.slice(0, 4)}</time><div><a href={c.credentialUrl} target="_blank" rel="noopener noreferrer"><b>{c.title}</b></a><p>{c.issuer}</p></div></li>)}</ol>
-          <a class="todos" href={`/${lang}/certificates/`}>{T.allCerts(certTotal)}</a>
-        </div>
+  {shelves.map((s) => (
+    <section class="comp seccion estante" id={s.id}>
+      <h2>{s.title}</h2>
+      <ul class:list={["tira", { small: s.small }]} tabindex="0" aria-label={s.title}>
+        {s.items.map((t) => t.tags ? (
+          <li class="ficha">
+            <h3><a href={t.href}>{t.title}</a></h3>
+            <p>{t.text}</p>
+            <p class="pila">{t.tags.join(" · ")}</p>
+            <div class="enlaces">
+              <a href={t.href} aria-label={`${T.details}: ${t.title}`}>{T.details}</a>
+              {t.links?.map(([label, href]) => <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label}: ${t.title}`}>{label}</a>)}
+            </div>
+          </li>
+        ) : (
+          <li data-advent={t.advent ? JSON.stringify(T.advent) : undefined}>
+            <a href={t.href}>
+              {t.image && <img src={t.image} alt="" loading="lazy" />}
+              {t.icon && <svg viewBox="0 0 24 24" aria-hidden="true"><Fragment set:html={t.icon} /></svg>}
+              {!t.image && !t.icon && <span class="hoja">{t.title}</span>}
+              <span class="txt">{(t.image || t.icon) && <b>{t.title}</b>}{t.text && <span>{t.text}</span>}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="mando">
+        <a href={s.all}>{s.allText}</a>
+        <span class="pos" aria-live="polite" data-of={T.of}></span>
+        <button type="button" data-dir="-1" aria-label={`${T.back} ${s.title}`}><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z" /></svg></button>
+        <button type="button" data-dir="1" aria-label={`${T.next} ${s.title}`}><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2V7h1V6h1V5h1V3H4V2H3V1H2z" /></svg></button>
       </div>
     </section>
-  </div>
-  </div>
+  ))}
 
-  <div class="banda tecnologias">
-    {stack.map((g) => (
-      <section class="comp">
-        <h2>{g.title}</h2>
-        <ul class="tec">{g.list.map((l) => <li><img src={`/icons/${l.icon}.svg`} alt="" width="22" height="22" class:list={{ plate: l.plate }} />{l.name}</li>)}</ul>
-      </section>
-    ))}
-  </div>
+  <section class="comp seccion" id="experience">
+    <h2>{T.experience}</h2>
+    <ol class="path">{T.jobs.map(([d, r, e]) => <li><time>{d}</time><div><b>{r}</b><p>{e}</p></div></li>)}</ol>
+  </section>
+
+  <section class="comp seccion" id="education">
+    <h2>{T.education[0]}</h2>
+    <div class="dos">
+      <div>
+        <h3>{T.education[1]}</h3>
+        <ol class="path">{T.studies.map(([d, r, e]) => <li><time>{d}</time><div><b>{r}</b><p>{e}</p></div></li>)}</ol>
+      </div>
+      <div>
+        <h3>{T.education[2]}</h3>
+        <ol class="path">{certs.map((c) => <li><time>{c.date.slice(0, 4)}</time><div><a href={c.credentialUrl} target="_blank" rel="noopener noreferrer"><b>{c.title}</b></a><p>{c.issuer}</p></div></li>)}</ol>
+        <a class="todos" href={`/${lang}/certificates/`}>{T.allCerts(certTotal)}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="comp seccion" id="stack">
+    <h2>{T.technologies}</h2>
+    <div class="grupos">
+      {stack.map((g) => (
+        <div>
+          <h3>{g.title}</h3>
+          <ul class="tec">{g.list.map((l) => <li><img src={`/icons/${l.icon}.svg`} alt="" width="22" height="22" class:list={{ plate: l.plate }} />{l.name}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
 </BoxPage>
 
 <style>
-  .der { flex-grow: 1.75; }
-  /* tres bandas: presentación y desplegables; trayectoria y educación; tecnologías */
-  .banda { flex: 0 0 100%; display: flex; gap: var(--pared-w); }
-  .der .comp[open], .der:not(:has([open])) .comp { flex: 1 0 auto; }
+  .comp { padding: clamp(1.2rem, 2.6vw, 2.25rem); border: 2px solid var(--pared); border-radius: 20px; box-shadow: none; }
+
+  /* presentación: la única con pared gruesa, con el gato entero dentro */
+  .hola { display: grid; gap: 1.5rem; border-width: 10px; border-radius: 26px; box-shadow: 0 8px 0 -2px var(--hondo); }
+  .hola h1 { font-size: clamp(2.1rem, 5.4vw, 4rem); line-height: .95; }
+  .hola .lead { max-width: 38rem; font-size: clamp(1.1rem, 1.7vw, 1.3rem); }
+  .gato { width: 11rem; }
+  .datos { border-top: 1px solid var(--pared); }
+  .resumen { max-width: 38rem; }
+  .hola .acciones { margin-top: 1.4rem; }
   .rubro { margin-bottom: .6rem; color: var(--acento); font-size: .8rem; font-weight: 600; }
-  .hola { flex: 1 0 auto; display: flex; flex-direction: column; }
-  .hola .acciones { margin-top: auto; }
-  .etiquetas { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
+  .etiquetas { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
   .etiquetas li { padding: .15rem .6rem; border: 1px solid var(--pared); border-radius: 999px; background: var(--ficha); color: var(--tinta); font-size: .78rem; font-weight: 600; }
-  .datos { margin-top: .9rem; }
-  .datos div { display: grid; grid-template-columns: 5rem 1fr; gap: .75rem; padding: .35rem 0; border-top: 1px solid var(--pared); }
+  .datos div { display: grid; grid-template-columns: 5rem 1fr; gap: .75rem; padding: .35rem 0; border-bottom: 1px solid var(--pared); }
   .datos dd { color: var(--tinta); font-weight: 600; }
   .datos :global(button) { color: var(--acento); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-  #experience, #education { flex: 1 0 auto; }
-  .tecnologias { display: grid; grid-template-columns: 1.45fr 1fr 1fr 1.25fr; }
-  .tecnologias .tec { margin-top: .8rem; }
+
+  /* secciones: título y controles; en escritorio pasan a una columna a la izquierda del contenido */
+  .seccion { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; scroll-margin-top: 90px; }
+  .seccion h2 { font-size: clamp(1.4rem, 2.2vw, 1.75rem); text-wrap: balance; }
 
   .pila { margin-top: auto; padding-top: .6rem; font-family: var(--font-mono); font-size: .74rem; }
-  #experience .path { padding: .6rem 0 0; }
 
   .tec { display: flex; flex-wrap: wrap; gap: .4rem; }
   .tec li { display: flex; align-items: center; gap: .4rem; padding: .28rem .6rem .28rem .4rem; border-radius: 8px; background: var(--ficha); border: 1px solid var(--pared); color: var(--tinta); font-weight: 600; font-size: .8rem; }
   .tec img { width: 22px; height: 22px; object-fit: contain; }
   :global(.dark) .tec .plate { background: var(--color-gray-200); border-radius: 5px; padding: 2px; }
 
-  /* los desplegables */
-  details.comp { padding: 0; overflow: hidden; scroll-margin-top: 90px; }
-  summary { display: flex; align-items: center; gap: .6rem; padding: 1.15rem 3rem .95rem 1.2rem; cursor: pointer; list-style: none; position: relative; }
-  summary::-webkit-details-marker { display: none; }
-  summary::before, summary::after { content: ""; position: absolute; right: 1.2rem; top: calc(50% + 2px); width: 14px; height: 4px; background: var(--acento); transition: transform .25s; }
-  summary::after { transform: rotate(90deg); }
-  [open] > summary::after { transform: none; }
-  summary:hover h2 { color: var(--acento); }
-  .n { font-variant-numeric: tabular-nums; font-size: .85rem; }
-  .der .comp[open] { box-shadow: inset 0 7px 0 var(--acento); }
-  .tira:focus-visible { outline: 3px solid var(--acento); outline-offset: -3px; border-radius: 10px; }
-  details.comp { interpolate-size: allow-keywords; }
-  details.comp::details-content { height: 0; overflow: clip; transition: height .35s cubic-bezier(.3, 1, .4, 1), content-visibility .35s allow-discrete; }
-  details.comp[open]::details-content { height: auto; }
-
-  /* en escritorio todos los desplegables miden lo mismo abiertos: nada salta al cambiar de uno a otro */
-  @media (min-width: 1024px) {
-    .der details[open] { display: flex; flex-direction: column; }
-    .der details[open]::details-content { flex: 1 0 auto; display: flex; }
-    .estante { flex: 1; min-width: 0; min-height: var(--alto, 19.5rem); display: flex; flex-direction: column; }
-    .tira { flex: 1; contain: size; overflow-y: hidden; }
-    .tira:not(.small) { grid-template-rows: minmax(0, 1fr); }
-    .tira:not(.small) :is(img, .hoja) { flex: 1; min-height: 0; aspect-ratio: auto; }
-  }
-
-  .tira { display: grid; grid-auto-flow: column; --n: var(--cols, 3); grid-auto-columns: calc((100% - (var(--n) - 1) * .9rem) / var(--n)); gap: .9rem; margin: 0 1.2rem; padding: .25rem 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+  .tira:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; border-radius: 10px; }
+  .tira { display: grid; grid-auto-flow: column; --n: 3; grid-auto-columns: calc((100% - (var(--n) - 1) * .9rem) / var(--n)); gap: .9rem; padding: .25rem 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
   .tira::-webkit-scrollbar { display: none; }
   .tira li { scroll-snap-align: start; min-width: 0; }
   .tira a { display: flex; flex-direction: column; height: 100%; border-radius: 12px; overflow: hidden; background: var(--ficha); border: 1px solid var(--pared); }
   .tira a:hover { border-color: var(--acento); }
   .tira a:hover b { color: var(--acento); }
   .tira img, .hoja { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; flex: none; }
-  #blog :is(.tira img, .hoja) { aspect-ratio: 1; }
+  #blog .tira img { aspect-ratio: 1; }
   .hoja { display: flex; align-items: center; padding: 1.2rem; background: var(--fondo); color: var(--acento); font: 600 1.35rem/1.2 var(--font-pixel); }
   .txt { display: block; padding: .7rem .8rem .8rem; }
   .txt b { display: -webkit-box; line-height: 1.3; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .txt span { display: -webkit-box; margin-top: .25rem; font-size: .8rem; line-height: 1.45; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .tira.small { grid-template-rows: repeat(var(--filas, 3), auto); }
-  @media (min-width: 1280px) { .tira.small { --filas: 2; } }
   .small a { flex-direction: row; align-items: flex-start; padding: .8rem; gap: .7rem; min-height: 6.4rem; }
   .small svg { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--acento); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .small .txt { padding: 0; min-width: 0; }
@@ -343,7 +325,7 @@ const certTotal = getCertificates(lang).length;
   .tira .ficha a:hover { color: var(--acento); }
   .tira .enlaces a { color: var(--acento); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 
-  .mando { display: flex; align-items: center; gap: .5rem; padding: .8rem 1.2rem 1.1rem; }
+  .mando { display: flex; align-items: center; gap: .5rem; }
   .mando a, .todos { color: var(--acento); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; margin-right: auto; }
   .pos { font-variant-numeric: tabular-nums; font-size: .82rem; margin-right: .3rem; white-space: nowrap; }
   .mando button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--color-blue-600); color: #fff; cursor: pointer; }
@@ -353,10 +335,10 @@ const certTotal = getCertificates(lang).length;
   .mando [data-dir="-1"] svg { transform: scaleX(-1); }
   .mando svg { width: 16px; height: 16px; fill: currentColor; }
 
-  .path { padding: 0 1.2rem 1.1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); column-gap: 1.5rem; }
-  .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .5rem 1.5rem; margin-top: .9rem; }
+  .grupos { display: grid; gap: 1.2rem; }
+  .grupos h3 { margin: 0 0 .5rem; }
+  .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem 2rem; }
   .dos h3 { margin: 0 0 .3rem; }
-  .dos .path { display: block; padding: 0; }
   .dos > :last-child li { grid-template-columns: 3rem 1fr; }
   .path a:hover b { color: var(--acento); }
   .todos { display: inline-block; margin-top: .6rem; }
@@ -365,25 +347,34 @@ const certTotal = getCertificates(lang).length;
   .path b { font-weight: 600; }
   .path p { font-size: .82rem; }
 
-  @media (min-width: 1024px) and (max-width: 1279px) {
-    .estante { --alto: 27rem; }
-    #blog .tira { --n: 3; }
-    .ficha p:not(.pila) { -webkit-line-clamp: 7; }
-    .tecnologias { grid-template-columns: 1fr 1fr; }
+  @media (min-width: 1024px) {
+    .hola { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 0 3rem; }
+    .intro { grid-area: 1 / 1 / 3 / 2; align-self: center; }
+    .gato { grid-area: 1 / 2; width: min(100%, 17rem); place-self: end center; }
+    .ficha-personal { grid-area: 2 / 2; }
+    .seccion { grid-template: auto 1fr / 13rem minmax(0, 1fr); column-gap: 2.5rem; }
+    .seccion > :not(h2, .mando) { grid-column: 2; grid-row: 1 / 3; }
+    .seccion > .mando { grid-area: 2 / 1; flex-wrap: wrap; align-content: start; }
+    .mando a { flex: 0 0 100%; margin-bottom: .5rem; }
+    .pos { order: 1; margin-left: .3rem; }
+
+    /* hay sitio para todos los proyectos: el primero a lo ancho y el resto de dos en dos */
+    #projects .tira { grid-auto-flow: row; grid-template-columns: 1fr 1fr; grid-auto-columns: auto; overflow: visible; }
+    #projects .ficha:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+
+    #experience .path div { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    #experience .path li { padding: .6rem 0; }
+    #experience .path li + li { border-top: 1px solid var(--pared); }
+    .grupos > div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; }
+    .grupos h3 { margin: .3rem 0 0; }
   }
-  @media (max-width: 1023px) {
-    /* en una sola columna, los desplegables, trayectoria y educación, y al final las tecnologías */
-    .banda, .col { display: contents; }
-    .der > * { order: 1; }
-    #experience, #education { order: 2; }
-    .tecnologias > * { order: 3; }
-    .tira { --n: 2; }
-  }
+  @media (max-width: 1023px) { .tira { --n: 2; } }
   @media (max-width: 639px) {
+    .hola { border-width: 7px; border-radius: 22px; }
     .tira { grid-auto-columns: 82%; }
     .mando a { font-size: .82rem; }
   }
-  @media (prefers-reduced-motion: reduce) { .comp, .comp *, .comp::details-content, summary::before, summary::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+  @media (prefers-reduced-motion: reduce) { .tira { scroll-behavior: auto; } }
 </style>
 
 <script>
@@ -414,7 +405,7 @@ const certTotal = getCertificates(lang).length;
       const [prev, next] = shelf.querySelectorAll<HTMLButtonElement>("button");
       const items = [...strip.children] as HTMLElement[];
       const update = () => {
-        if (!strip.clientWidth) return; // cerrado
+        if (!strip.clientWidth) return; // sin medidas todavía
         const box = strip.getBoundingClientRect();
         const seen = items.flatMap((li, i) => {
           const r = li.getBoundingClientRect();
@@ -439,13 +430,5 @@ const certTotal = getCertificates(lang).length;
       strip.addEventListener("scroll", () => { clearTimeout(t); t = window.setTimeout(update, 90); }, { passive: true });
       new ResizeObserver(update).observe(strip);
     });
-
-    // enlace directo a un desplegable: /#blog
-    const start = document.getElementById(hash.slice(1));
-    if (start instanceof HTMLDetailsElement) {
-      start.open = true;
-      // cuando el otro desplegable termina de cerrarse, la posición ya es la definitiva
-      setTimeout(() => start.scrollIntoView(), 500);
-    }
   });
 </script>
