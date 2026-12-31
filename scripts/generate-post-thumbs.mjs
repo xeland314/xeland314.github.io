@@ -1,5 +1,5 @@
 // Genera miniaturas cuadradas (320×320, cover) de las portadas de posts.
-// Origen:  public/images/optimized/posts/*.{avif,webp,png,jpg,jpeg}
+// Origen:  src/assets/posts/*.{avif,webp,png,jpg,jpeg}
 // Destino: public/images/optimized/posts/thumbs/<mismo-nombre>.avif
 // Idempotente: salta las miniaturas existentes salvo que se pase --force.
 // Uso: npm run thumbs [-- --force]
@@ -9,8 +9,8 @@ import { fileURLToPath } from "url";
 import sharp from "sharp";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SRC_DIR = path.join(ROOT, "public/images/optimized/posts");
-const OUT_DIR = path.join(SRC_DIR, "thumbs");
+const SRC_DIR = path.join(ROOT, "src/assets/posts");
+const OUT_DIR = path.join(ROOT, "public/images/optimized/posts/thumbs");
 const SIZE = 320;
 const FORCE = process.argv.includes("--force");
 const EXTS = new Set([".avif", ".webp", ".png", ".jpg", ".jpeg"]);

@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import CodeBlock from "../../../components/common/CodeBlock";
 import ProjectLayout from "../../../layouts/ProjectLayout.astro";
 
@@ -68,7 +69,8 @@ const canonical = "https://xeland314.github.io/es/projects/autocompleter/";
         > dado que yo he configurado localmente nominatim solo con los datos de mi
         país.
       </p>
-      <img
+      <Image
+        width={2196} height={2080} loading="eager"
         src="/images/autocompleter-screen.png"
         alt="Vista previa del proyecto Buscador de Ubicaciones - Ecuador"
         class="w-full max-w-2xl mx-auto mb-4 rounded-lg shadow-lg"
@@ -125,7 +127,8 @@ const canonical = "https://xeland314.github.io/es/projects/autocompleter/";
           > (ReDoc).
         </li>
       </ol>
-      <img
+      <Image
+        width={2196} height={2080}
         src="/images/autocompleter-screen2.png"
         alt="Vista previa del proyecto Buscador de Ubicaciones - Ecuador"
         class="w-full max-w-2xl mx-auto mb-4 rounded-lg shadow-lg"

@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import BlogPostLayout from "../../../layouts/BlogPostLayout.astro";
 import RadiographyHeader from "../../../components/blog/RadiographyHeader.astro";
 import RadiographyLegend from "../../../components/blog/RadiographyLegend.astro";
@@ -47,12 +48,12 @@ const description =
         <div
           class="shrink-0 overflow-hidden border border-white/20 shadow-lg aspect-[3/2] w-32 h-fit mt-2"
         >
-          <img
+          <Image
             src="/ppm/example.png"
             alt="PPM Example 3x2 scaled"
             class="w-full h-full object-cover"
-            width="128"
-            height="85"
+            width={128}
+            height={85}
           />
         </div>
         <div>

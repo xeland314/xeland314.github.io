@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import ProjectLayout from "../../../layouts/ProjectLayout.astro";
 
 const title = "Catsplash - Portal Cautivo Wi-Fi para Linux";
@@ -90,7 +91,8 @@ const flows = [
   </header>
 
   <div class="relative group mb-12">
-    <img
+    <Image
+      width={1322} height={736} loading="eager"
       src="/images/catsplash/admin_panel.jpg"
       alt="Panel de administración de Catsplash con sesiones activas"
       class="rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 w-full transform transition group-hover:scale-[1.01]"
@@ -146,7 +148,8 @@ const flows = [
 
   <section class="mb-12 grid grid-cols-1 md:grid-cols-2 gap-8">
     <div class="relative group">
-      <img
+      <Image
+        width={753} height={735}
         src="/images/catsplash/catsctl_example.jpg"
         alt="CLI catsctl mostrando estado y listado de clientes"
         class="rounded-2xl shadow-xl border border-gray-200 dark:border-gray-800 w-full transform transition group-hover:scale-[1.01]"
@@ -154,7 +157,8 @@ const flows = [
       <p class="text-center text-xs text-gray-500 mt-3 font-mono uppercase tracking-wider">catsctl · CLI</p>
     </div>
     <div class="relative group">
-      <img
+      <Image
+        width={549} height={736}
         src="/images/catsplash/setup.sh.jpg"
         alt="Asistente de instalación setup.sh preparando hostapd, dnsmasq y firewall"
         class="rounded-2xl shadow-xl border border-gray-200 dark:border-gray-800 w-full transform transition group-hover:scale-[1.01]"

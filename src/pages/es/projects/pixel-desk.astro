@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import ProjectLayout from "../../../layouts/ProjectLayout.astro";
 
 const title = "pixel-desk: escritorio pixel-art en 2.5D para Linux | Go + three.js";
@@ -55,11 +56,11 @@ const rooms = [
   </header>
 
   <div class="relative mb-12">
-    <img
+    <Image loading="eager"
       src="/images/pixel-desk/escena.webp"
       alt={imageAlt}
-      width="1920"
-      height="1200"
+      width={1920}
+      height={1200}
       class="rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 w-full"
       style="image-rendering: pixelated"
     />
@@ -88,11 +89,11 @@ const rooms = [
       {
         rooms.map((r) => (
           <div class="rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm">
-            <img
+            <Image
               src={`/images/pixel-desk/${r.img}.webp`}
               alt={`Cuarto de pixel-desk: ${r.title}`}
-              width="1920"
-              height="1200"
+              width={1920}
+              height={1200}
               loading="lazy"
               decoding="async"
               class="w-full border-b border-gray-100 dark:border-gray-700"

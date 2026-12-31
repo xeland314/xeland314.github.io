@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import CodeBlock from "../../../components/common/CodeBlock";
 import BlogLayout from "../../../layouts/BlogLayout.astro";
 
@@ -85,7 +86,8 @@ tabla4 = ft.FreqTableSimple(
         Any of these initializations will result in a table similar to this:
       </p>
       <div class="text-center mt-4">
-        <img
+        <Image
+          width={648} height={162}
           src="https://raw.githubusercontent.com/xeland314/freqtables/refs/heads/main/examples/example0.png"
           alt="Simple table"
           class="rounded-lg shadow-md mx-auto"
@@ -119,7 +121,8 @@ print(tabla_con_intervalos)`}
         client:visible
       />
       <div class="text-center mt-4">
-        <img
+        <Image
+          width={658} height={342}
           src="https://raw.githubusercontent.com/xeland314/freqtables/refs/heads/main/examples/example1.png"
           alt="Table with intervals"
           class="rounded-lg shadow-md mx-auto"

@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import ProjectLayout from "../../../layouts/ProjectLayout.astro";
 
 const title = "PostMetrics Pro - Dashboard de Métricas Sociales con IA";
@@ -57,7 +58,8 @@ const features = [
   </header>
 
   <div class="relative group mb-12">
-    <img
+    <Image
+      width={2800} height={2160} loading="eager"
       src={image}
       alt={imageAlt}
       class="rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 w-full transform transition group-hover:scale-[1.01]"

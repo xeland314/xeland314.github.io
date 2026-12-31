@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import CodeBlock from "../../../components/common/CodeBlock";
 import ProjectLayout from "../../../layouts/ProjectLayout.astro";
 
@@ -55,7 +56,8 @@ const canonical = "https://xeland314.github.io/es/projects/urlshortener/";
         servicio permite a los usuarios acortar URLs largas, rastrear cuántas
         veces son accedidas y gestionar sus URLs a través de una API RESTful.
       </p>
-      <img
+      <Image
+        width={2196} height={2080} loading="eager"
         src="/images/shortener-screen.png"
         alt="Vista previa del proyecto URL Shortener"
         class="w-full max-w-2xl mx-auto mb-4 rounded-lg shadow-lg"
@@ -145,7 +147,8 @@ const canonical = "https://xeland314.github.io/es/projects/urlshortener/";
               >/p_shorturl/?token=mitoken</code
             >.
           </p>
-          <img
+          <Image
+            width={1266} height={954}
             src="/images/shortener-token.png"
             alt="Ejemplo de URL acortada con token"
             class="w-full max-w-2xl mx-auto mb-4 rounded-lg shadow-lg"
@@ -160,7 +163,8 @@ const canonical = "https://xeland314.github.io/es/projects/urlshortener/";
             petición POST. Una vez autenticado, la sesión del navegador se
             mantiene para futuras redirecciones.
           </p>
-          <img
+          <Image
+            width={1266} height={954}
             src="/images/shortener-password.png"
             alt="Ejemplo de URL acortada con contraseña"
             class="w-full max-w-2xl mx-auto mb-4 rounded-lg shadow-lg"

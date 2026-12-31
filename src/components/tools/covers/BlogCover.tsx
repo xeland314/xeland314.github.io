@@ -147,7 +147,7 @@ export const BlogCover: React.FC<BlogCoverProps> = ({
                 </div>
                 {theme.showLogo && (
                   <div className={`p-1.5 rounded-xl bg-gradient-to-tr ${c.gradient} shadow-md`}>
-                    <img src={theme.logoImage} alt="Logo" className={`${showImage ? "w-10 h-10" : "w-20 h-20"} rounded-lg object-cover border border-white/20`} loading="lazy" />
+                    <img src={theme.logoImage} alt="Logo" width={80} height={80} className={`${showImage ? "w-10 h-10" : "w-20 h-20"} rounded-lg object-cover border border-white/20`} loading="lazy" />
                   </div>
                 )}
               </div>

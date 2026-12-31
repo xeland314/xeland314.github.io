@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import ProjectLayout from "../../../layouts/ProjectLayout.astro";
 
 // Metadatos
@@ -102,7 +103,8 @@ const canonicalUrl =
           requisitos de software basados en la entrada del usuario, incorporando
           mejores prácticas para requisitos funcionales, no funcionales, seguridad
           y despliegue. El LLM decide qué detalles incorporar o omitir según el prompt.
-          <img
+          <Image
+            width={2390} height={1343} loading="eager"
             src="/images/codecraft_estimator_preview.png"
             alt="Generación de requisitos con IA"
             class="w-full max-w-2xl mx-auto my-4 rounded-lg shadow-lg"
@@ -112,7 +114,8 @@ const canonicalUrl =
           <strong>Gestión de Módulos:</strong> Permite a los usuarios crear, nombrar
           y organizar módulos de proyecto individuales para estructurar el proceso
           de estimación.
-          <img
+          <Image
+            width={2390} height={1343}
             src="/images/codecraft_estimator_preview2.png"
             alt="Gestión de módulos"
             class="w-full max-w-2xl mx-auto my-4 rounded-lg shadow-lg"
@@ -145,7 +148,8 @@ const canonicalUrl =
           el tiempo total estimado a un costo de proyecto basado en una tarifa por
           hora definible por el usuario. Los cambios se reflejan reactivamente cuando
           se ajusta cualquiera de las estimaciones de tiempo.
-          <img
+          <Image
+            width={2390} height={1343}
             src="/images/codecraft_estimator_preview3.png"
             alt="Conversión de tiempo a costo"
             class="w-full max-w-2xl mx-auto my-4 rounded-lg shadow-lg"
@@ -166,7 +170,8 @@ const canonicalUrl =
           <strong>Estadísticas y gráficas:</strong> Genera estadísticas visuales
           del proyecto, incluyendo gráficos de barras y líneas que muestran la distribución
           del tiempo estimado por módulo.
-          <img
+          <Image
+            width={2390} height={1343}
             src="/images/codecraft_estimator_preview4.png"
             alt="Conversión de tiempo a costo"
             class="w-full max-w-2xl mx-auto my-4 rounded-lg shadow-lg"
@@ -174,7 +179,5 @@ const canonicalUrl =
         </li>
       </ul>
     </section>
-  </div>
-</ProjectLayout>
   </div>
 </ProjectLayout>

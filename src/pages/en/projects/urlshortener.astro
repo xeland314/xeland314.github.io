@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import CodeBlock from "../../../components/common/CodeBlock.tsx";
 import ProjectLayout from "../../../layouts/ProjectLayout.astro";
 
@@ -54,7 +55,8 @@ const canonical = "https://xeland314.github.io/en/projects/urlshortener/";
         service allows users to shorten long URLs, track how many times they are
         accessed, and manage their URLs through a RESTful API.
       </p>
-      <img
+      <Image
+        width={2196} height={2080} loading="eager"
         src="/images/shortener-screen.png"
         alt="Preview of the URL Shortener project"
         class="w-full max-w-2xl mx-auto mb-4 rounded-lg shadow-lg"
@@ -134,7 +136,8 @@ const canonical = "https://xeland314.github.io/en/projects/urlshortener/";
             be passed as a parameter in the URL, in <strong>UUID4</strong> format.
             For example: <code>/p_shorturl/?token=mytoken</code>.
           </p>
-          <img
+          <Image
+            width={1266} height={954}
             src="/images/shortener-token.png"
             alt="Example of a token-shortened URL"
             class="w-full max-w-2xl mx-auto mb-4 rounded-lg shadow-lg"
@@ -148,7 +151,8 @@ const canonical = "https://xeland314.github.io/en/projects/urlshortener/";
             sent via a POST request. Once authenticated, the browser session is
             maintained for future redirections.
           </p>
-          <img
+          <Image
+            width={1266} height={954}
             src="/images/shortener-password.png"
             alt="Example of a password-shortened URL"
             class="w-full max-w-2xl mx-auto mb-4 rounded-lg shadow-lg"

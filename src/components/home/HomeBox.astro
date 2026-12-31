@@ -1,11 +1,14 @@
 ---
 // Inicio del portafolio (es y en): una sección debajo de otra, en el mismo orden en móvil y escritorio.
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
 import BoxPage from "./BoxPage.astro";
 import SocialLinks from "../common/SocialLinks.astro";
 import CopyEmail from "../common/CopyEmail.astro";
 import { getProjects, getPosts, getBlogs, getCertificates, type Lang } from "../../data/content";
 import { SPRITE_COLORS, SPRITE_H, SPRITE_W, spritePaths } from "../../data/logo-sprite";
 import { PROFILE } from "../../data/profile";
+import { postCover } from "../../utils/postCover";
 import { projectHref } from "../../utils/projectLink";
 import { TOOLS } from "../bentos/tools-data";
 import { ANIMATIONS } from "../bentos/animations-data";
@@ -89,7 +92,7 @@ const T = {
   },
 }[lang];
 
-interface Item { advent?: boolean; href: string; title: string; text?: string; image?: string | null; icon?: string; tags?: string[]; links?: [label: string, href: string][] }
+interface Item { advent?: boolean; href: string; title: string; text?: string; image?: ImageMetadata; icon?: string; tags?: string[]; links?: [label: string, href: string][] }
 const projectItems: Item[] = getProjects(lang, { featured: true })
   .map((p) => ({ href: projectHref(lang, p.slug), title: p.title.split(/:| - /)[0], text: p.shortDescription, tags: p.tags.slice(0, 5),
     links: ([[T.code, p.githubLink], ["Demo", p.demoLink]] as [string, string | null | undefined][]).filter((l): l is [string, string] => !!l[1]) }));
@@ -129,7 +132,7 @@ const shelves: { id: string; title: string; all: string; allText: string; small?
   },
   {
     id: "blog", title: T.blog[0], all: `/${lang}/posts/`, allText: T.blog[1],
-    items: getPosts(lang, { recent: true }).map((p) => ({ href: p.url, title: p.title, image: p.image })),
+    items: getPosts(lang, { recent: true }).map((p) => ({ href: p.url, title: p.title, image: postCover(p.image) })),
   },
   {
     id: "animations", title: T.animations[0], all: "/animations/", allText: T.animations[1], small: true,
@@ -222,7 +225,7 @@ const certTotal = getCertificates(lang).length;
           ) : (
             <li data-advent={t.advent ? JSON.stringify(T.advent) : undefined}>
               <a href={t.href}>
-                {t.image && <img data-vt-cover={t.href} src={t.image} alt="" loading="lazy" />}
+                {t.image && <Image data-vt-cover={t.href} src={t.image} alt="" width={720} height={720} widths={[360, 720]} sizes="(min-width: 1024px) 300px, (min-width: 640px) 46vw, 75vw" format="avif" />}
                 {t.icon && <svg viewBox="0 0 24 24" aria-hidden="true"><Fragment set:html={t.icon} /></svg>}
                 <span class="txt"><b>{t.title}</b>{t.text && <span>{t.text}</span>}</span>
               </a>
@@ -283,7 +286,7 @@ const certTotal = getCertificates(lang).length;
       {stack.map((g) => (
         <div>
           <h3>{g.title}</h3>
-          <ul class="tec">{g.list.map((l) => <li><img src={`/icons/${l.icon}.svg`} alt="" width="22" height="22" class:list={{ plate: l.plate }} />{l.name}</li>)}</ul>
+          <ul class="tec">{g.list.map((l) => <li><Image src={`/icons/${l.icon}.svg`} alt="" width={22} height={22} class:list={{ plate: l.plate }} />{l.name}</li>)}</ul>
         </div>
       ))}
     </div>

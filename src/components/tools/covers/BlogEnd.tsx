@@ -67,6 +67,8 @@ export const BlogEnd: React.FC<BlogEndProps> = ({
                   <div className="relative">
                     <img
                       src={theme.logoImage}
+                      width={176}
+                      height={176}
                       alt="logo"
                       className="w-44 h-44 rounded-[2rem] object-cover border-4 border-white/20"
                     />

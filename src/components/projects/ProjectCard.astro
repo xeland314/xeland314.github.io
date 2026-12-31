@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 // src/components/projects/ProjectCard.astro
 // Card de proyecto con el estilo de los bentos de la portada. "featured" la muestra
 // horizontal y más grande (proyectos destacados); "default" va en la cuadrícula.
@@ -77,14 +78,14 @@ const searchText = [project.title, tags.join(" "), project.shortDescription]
   >
     {
       project.image ? (
-        <img
+        <Image
           src={project.image}
           alt=""
           loading={priority ? "eager" : "lazy"}
           fetchpriority={priority ? "high" : "auto"}
           decoding="async"
-          width="640"
-          height="400"
+          width={640}
+          height={400}
           class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
         />
       ) : (

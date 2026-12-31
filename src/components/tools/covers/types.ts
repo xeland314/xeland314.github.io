@@ -226,6 +226,8 @@ export interface ImageSlideData extends BaseSlideData {
   type: "image";
   title: string;
   imageUrl: string;
+  imageWidth?: number;
+  imageHeight?: number;
   caption: string;
   imageFit: "contain" | "cover";
   /** Escala tipográfica del caption */

@@ -6,6 +6,9 @@ import { BlogMarkdown } from "./BlogMarkdown";
 interface BlogImageProps {
   title: string;
   imageUrl: string;
+  /** Tamaño real, si se conoce: reserva el espacio mientras carga. */
+  imageWidth?: number;
+  imageHeight?: number;
   caption: string;
   imageFit: "contain" | "cover";
   fontScale?: number;
@@ -17,6 +20,8 @@ interface BlogImageProps {
 export const BlogImage: React.FC<BlogImageProps> = ({
   title,
   imageUrl,
+  imageWidth,
+  imageHeight,
   caption,
   imageFit = "contain",
   fontScale = 1,
@@ -103,6 +108,8 @@ export const BlogImage: React.FC<BlogImageProps> = ({
                   <>
                     <img
                       src={imageUrl}
+                      width={imageWidth}
+                      height={imageHeight}
                       alt={title}
                       className={`w-full h-auto max-h-[600px] object-${imageFit}`}
                     />
@@ -205,6 +212,8 @@ export const BlogImage: React.FC<BlogImageProps> = ({
                   >
                     <img
                       src={theme.logoImage}
+                      width={80}
+                      height={80}
                       alt="Logo"
                       className="w-20 h-20 rounded-lg object-cover border border-white/20"
                     />

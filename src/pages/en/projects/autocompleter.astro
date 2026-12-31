@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import CodeBlock from "../../../components/common/CodeBlock.tsx";
 import ProjectLayout from "../../../layouts/ProjectLayout.astro";
 
@@ -62,7 +63,8 @@ const canonical = "https://xeland314.github.io/en/projects/autocompleter/";
         server, filtering only results within <strong>Ecuador</strong> since I have
         locally configured Nominatim with data only from my country.
       </p>
-      <img
+      <Image
+        width={2196} height={2080} loading="eager"
         src="/images/autocompleter-screen.png"
         alt="Preview of the Location Finder - Ecuador project"
         class="w-full max-w-2xl mx-auto mb-4 rounded-lg shadow-lg"
@@ -109,7 +111,8 @@ const canonical = "https://xeland314.github.io/en/projects/autocompleter/";
           <code>/redoc</code> (ReDoc).
         </li>
       </ol>
-      <img
+      <Image
+        width={2196} height={2080}
         src="/images/autocompleter-screen2.png"
         alt="Preview of the Location Finder - Ecuador project"
         class="w-full max-w-2xl mx-auto mb-4 rounded-lg shadow-lg"

@@ -408,7 +408,8 @@ const features = [
               <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 text-center shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100 dark:border-gray-700">
                 <div class="w-20 h-20 mx-auto mb-6 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center text-gray-700 dark:text-gray-200">
                   {item.icon === "android" && (
-                    <img
+                    <Image
+                      width={512} height={512} loading="eager"
                       src="/icons/android.svg"
                       alt="Linux"
                       class="w-10 h-10"
@@ -424,7 +425,7 @@ const features = [
                     </svg>
                   )}
                   {item.icon === "linux" && (
-                    <img src="/icons/linux.svg" alt="Linux" class="w-10 h-10" />
+                    <Image width={24} height={24} src="/icons/linux.svg" alt="Linux" class="w-10 h-10" />
                   )}
                 </div>
                 <h3 class="text-2xl font-bold mb-2 text-gray-900 dark:text-white">
@@ -456,7 +457,8 @@ const features = [
         >
           <!-- Flutter -->
           <div class="flex flex-col items-center gap-2">
-            <img
+            <Image
+                width={300} height={372}
                 src="/icons/flutter.png"
               alt="Flutter"
               class="h-12 md:h-16 w-auto"
@@ -467,7 +469,8 @@ const features = [
           </div>
           <!-- Dart -->
           <div class="flex flex-col items-center gap-2">
-            <img
+            <Image
+                width={1024} height={1024}
                 src="/icons/dart.png"
               alt="Dart"
               class="h-12 md:h-16 w-auto"
@@ -492,7 +495,8 @@ const features = [
           </div>
           <!-- Rust -->
           <div class="flex flex-col items-center gap-2">
-            <img
+            <Image
+                width={144} height={144}
                 src="/icons/rust.svg"
               alt="Rust"
               class="h-12 md:h-16 w-auto"

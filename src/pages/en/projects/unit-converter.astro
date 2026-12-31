@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import CodeBlock from "../../../components/common/CodeBlock.tsx";
 import ProjectLayout from "../../../layouts/ProjectLayout.astro";
 
@@ -68,8 +69,9 @@ const robots = "index, follow";
       <h2 class="text-3xl font-semibold mb-4">🎥 Demo</h2>
       <p class="text-lg">Watch a demonstration of the unit converter in action:</p>
       <div class="mt-4 flex justify-center">
-        <img
-          src="https://camo.githubusercontent.com/386f0895c30b88ec4e8a6f7e989e79a9dce4dbaf1c26a1d3b0917bb0fa89d38d/68747470733a2f2f6d656469612e67697068792e636f6d2f6d656469612f76312e59326c6b505463354d4749334e6a45784d475a685a6a46695a47526a5a6a4d77597a6c6b4d44566c5a6d46694f5759305a544d314e445a6c5a6d526d4f474d355a6d59784f535a6c634431324d563970626e526c636d35686246396e61575a7a583264705a6b6c6b4a6d4e305057632f5041476f565071336b34446d766344326c6a2f67697068792e676966"
+        <Image
+          width={480} height={270} loading="eager"
+          src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMGZhZjFiZGRjZjMwYzlkMDVlZmFiOWY0ZTM1NDZlZmRmOGM5ZmYxOSZlcD12MV9pbnRlcm5hbF9naWZzX2dpZklkJmN0PWc/PAGoVPq3k4DmvcD2lj/giphy.gif"
           alt="Unit Converter Demo"
           class="max-w-full h-auto rounded-lg shadow-lg"
         />
@@ -83,7 +85,8 @@ const robots = "index, follow";
         facilitate user interaction. View the full interface:
       </p>
       <div class="mt-4 flex justify-center">
-        <img
+        <Image
+          width={483} height={397}
           src="https://raw.githubusercontent.com/xeland314/conversor-de-unidades/refs/heads/main/src/main/resources/conversor.png"
           alt="Unit Converter Interface"
           class="max-w-full h-auto rounded-lg shadow-lg"

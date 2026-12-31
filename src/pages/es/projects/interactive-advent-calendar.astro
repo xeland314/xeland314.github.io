@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import CodeBlock from "../../../components/common/CodeBlock.tsx";
 import ProjectLayout from "../../../layouts/ProjectLayout.astro";
 
@@ -45,7 +46,8 @@ const pageCanonical = pageUrl; // La URL canónica es la misma que la URL de la 
 >
   <header class="text-center mb-8">
     <h1 class="text-4xl font-bold mb-4">Calendario de Adviento Interactivo</h1>
-    <img
+    <Image
+      width={2400} height={1260} loading="eager"
       src={pageImage}
       alt={pageImageAlt}
       class="w-full h-80 object-cover rounded-lg shadow-lg mb-8"
@@ -74,7 +76,8 @@ const pageCanonical = pageUrl; // La URL canónica es la misma que la URL de la 
       > en Discord, una comunidad de estudiantes egresados del programa Oracle Next
       Education (ONE) de Alura Latam.
     </p>
-    <img
+    <Image
+      width={894} height={548}
       src="/images/reto-calendario-adviento.jpg"
       alt="Captura de pantalla del reto de la semana de Alumini ONE"
       class="mx-auto my-4 rounded-lg shadow-md"
@@ -84,7 +87,8 @@ const pageCanonical = pageUrl; // La URL canónica es la misma que la URL de la 
       ¡Me complace compartir que este proyecto fue uno de los ganadores del reto
       de Diciembre! El anuncio oficial del grupo Alumini ONE lo confirmó:
     </p>
-    <img
+    <Image
+      width={882} height={575}
       src="/images/ganador-calendario-adviento.jpg"
       alt="Captura de pantalla del anuncio de ganadores de Alumini ONE"
       class="mx-auto my-4 rounded-lg shadow-md"

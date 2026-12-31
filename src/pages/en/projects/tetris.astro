@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import CodeBlock from "../../../components/common/CodeBlock.tsx";
 import ProjectLayout from "../../../layouts/ProjectLayout.astro";
 
@@ -46,7 +47,8 @@ const robots = "index, follow";
   <div class="p-0 sm:p-6">
     <div class="text-center">
       <h1 class="text-4xl font-bold mb-4">Poli - Tetris</h1>
-      <img
+      <Image
+        width={600} height={590} loading="eager"
         src="https://raw.githubusercontent.com/xeland314/PoliTetris/ff11e56a969100a17380a9b8b5713eb340b8ce19/images/tetris.png"
         alt="Tetris"
         class="mx-auto mb-6"

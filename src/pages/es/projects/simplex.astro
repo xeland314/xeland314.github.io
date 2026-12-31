@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import CodeBlock from "../../../components/common/CodeBlock";
 import ProjectLayout from "../../../layouts/ProjectLayout.astro";
 
@@ -145,13 +146,13 @@ const robots = "index, follow";
             </ul>
 
             <div class="flex justify-center mt-6">
-                <img
+                <Image
                     src="/images/simplex-preview.jpg"
                     alt="Captura de pantalla de la Interfaz Gráfica (GUI) del Simplex Solver"
                     class="w-full md:w-3/4 rounded-lg shadow-lg"
                     loading="lazy"
-                    width="300"
-                    height="200"
+                    width={300}
+                    height={200}
                 />
             </div>
         </section>

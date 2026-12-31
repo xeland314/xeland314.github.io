@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import { BookOpen, Calculator, ChartColumn, Layers, ListOrdered, Ruler, Search, SquareTerminal, Target, Wrench } from "lucide-react";
 import CodeBlock from "../../../components/common/CodeBlock";
 import ProjectLayout from "../../../layouts/ProjectLayout.astro";
@@ -22,7 +23,7 @@ const keywords = [
   "Ecuador",
 ].join(", ");
 const ogImage =
-  "https://raw.githubusercontent.com/xeland314/Analizador-lexico/refs/heads/main/imgs/Captura1.png";
+  "https://raw.githubusercontent.com/xeland314/Analizador-lexico/refs/heads/main/docs/imgs/Captura1.png";
 
 const ogUrl =
   "https://xeland314.github.io/en/projects/lexical-analyzer/";
@@ -296,13 +297,15 @@ const author = "xeland314";
       client:visible
     />
     <div class="text-center mt-4">
-      <img
-        src="https://raw.githubusercontent.com/xeland314/Analizador-lexico/refs/heads/main/imgs/Captura1.png"
+      <Image
+        width={655} height={463} loading="eager"
+        src="https://raw.githubusercontent.com/xeland314/Analizador-lexico/refs/heads/main/docs/imgs/Captura1.png"
         alt="Input"
         class="rounded-lg shadow-md mx-auto mb-4"
       />
-      <img
-        src="https://raw.githubusercontent.com/xeland314/Analizador-lexico/refs/heads/main/imgs/Captura2.png"
+      <Image
+        width={654} height={616}
+        src="https://raw.githubusercontent.com/xeland314/Analizador-lexico/refs/heads/main/docs/imgs/Captura2.png"
         alt="Output"
         class="rounded-lg shadow-md mx-auto"
       />

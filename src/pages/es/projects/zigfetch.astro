@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import ProjectLayout from "../../../layouts/ProjectLayout.astro";
 
 const title = "zigfetch - Neofetch en WebAssembly y Zig";
@@ -57,7 +58,8 @@ const features = [
   </header>
 
   <div class="relative group mb-12">
-    <img
+    <Image
+      width={1365} height={738} loading="eager"
       src={image}
       alt={imageAlt}
       class="rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 w-full transform transition group-hover:scale-[1.01]"

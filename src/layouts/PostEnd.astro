@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import BaseLayout from "./BaseLayout.astro";
 
 interface Props {
@@ -85,13 +86,13 @@ const gradientStyle = `background: linear-gradient(to right, ${firstColor}, ${se
           <div
             class={`p-2 bg-gradient-to-tr from-${tailwindFirstColor}-500 to-${tailwindSecondColor}-500 rounded-2xl shadow-2xl`}
           >
-            <img
+            <Image
               src="/assets/images/logo_v3.png"
               alt="logo"
               title="logo"
               class="w-32 h-32 rounded-xl bg-[#f8e6c7] object-cover"
-              width="128"
-              height="128"
+              width={128}
+              height={128}
             />
           </div>
         </div>

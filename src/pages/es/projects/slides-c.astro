@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import ProjectLayout from "../../../layouts/ProjectLayout.astro";
 
 const title = "C-Slides - Presentador de Diapositivas Markdown en C";
@@ -63,7 +64,8 @@ const themes = [
 >
   <header class="text-center mb-12">
     <div class="flex justify-center mb-6">
-      <img
+      <Image
+        width={1920} height={1080} loading="eager"
         src={image}
         alt={imageAlt}
         class="w-32 h-32 transform transition hover:scale-110"
@@ -101,7 +103,8 @@ const themes = [
       {
         themes.map((theme) => (
           <div class="group relative overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-all">
-            <img 
+            <Image 
+              width={1920} height={1080} 
               src={theme.img} 
               alt={`Vista previa del tema ${theme.name}`} 
               class="w-full h-auto transform transition group-hover:scale-105"

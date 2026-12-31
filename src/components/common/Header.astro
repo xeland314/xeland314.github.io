@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import LanguageSwitcher from "./LanguageSwitcher.astro";
 import ThemedToggleIconButton from "../themes/ThemedToggleIconButton.astro";
 
@@ -76,12 +77,12 @@ const isActive = (link: NavLink) => {
       href={homeLink}
       class="flex items-center gap-2.5 text-lg font-bold hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
     >
-      <img
+      <Image
         src="/assets/images/logo-cat.svg"
         alt=""
         class="h-[40px] w-[54px]"
-        width="54"
-        height="40"
+        width={54}
+        height={40}
         title="¿Por qué hay un gato aquí?"
         loading="eager"
       />

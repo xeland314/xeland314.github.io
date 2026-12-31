@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import { Database, ExternalLink, FileCode, Info, Palette, Sparkles } from "lucide-react";
 import ProjectLayout from "../../../layouts/ProjectLayout.astro";
 
@@ -26,7 +27,7 @@ const imageAlt = "Cover Creator";
     </ul>
   </header>
 
-  <img src="/images/optimized/projects/cover-creator/card.avif" alt="Cover Creator" width="800" height="500" class="mb-12 w-full rounded-2xl border border-gray-200 dark:border-gray-700 shadow-md" />
+  <Image loading="eager" src="/images/optimized/projects/cover-creator/card.avif" alt="Cover Creator" width={800} height={500} class="mb-12 w-full rounded-2xl border border-gray-200 dark:border-gray-700 shadow-md" />
 
   <section class="mb-10">
     <h2 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3"><Info className="h-7 w-7 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />¿Qué es?</h2>

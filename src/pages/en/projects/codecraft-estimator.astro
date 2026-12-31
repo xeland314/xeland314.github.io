@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import ProjectLayout from "../../../layouts/ProjectLayout.astro";
 
 // Metadata
@@ -100,7 +101,8 @@ const canonicalUrl =
           practices for functional, non-functional, security, and deployment
           requirements. The LLM decides which details to include or omit based
           on the prompt.
-          <img
+          <Image
+            width={2390} height={1343} loading="eager"
             src="/images/codecraft_estimator_preview.png"
             alt="AI-powered requirements generation"
             class="w-full max-w-2xl mx-auto my-4 rounded-lg shadow-lg"
@@ -110,7 +112,8 @@ const canonicalUrl =
           <strong>Module Management:</strong> Allows users to create, name, and
           organize individual project modules to structure the estimation
           process.
-          <img
+          <Image
+            width={2390} height={1343}
             src="/images/codecraft_estimator_preview2.png"
             alt="Module management"
             class="w-full max-w-2xl mx-auto my-4 rounded-lg shadow-lg"
@@ -143,7 +146,8 @@ const canonicalUrl =
           total estimated time to a project cost based on a user-definable
           hourly rate. Changes are reflected reactively when any of the time
           estimates are adjusted.
-          <img
+          <Image
+            width={2390} height={1343}
             src="/images/codecraft_estimator_preview3.png"
             alt="Time to cost conversion"
             class="w-full max-w-2xl mx-auto my-4 rounded-lg shadow-lg"
@@ -164,7 +168,8 @@ const canonicalUrl =
           <strong>Statistics and graphs:</strong> Generates visual project
           statistics, including bar and line charts showing the distribution of
           estimated time per module.
-          <img
+          <Image
+            width={2390} height={1343}
             src="/images/codecraft_estimator_preview4.png"
             alt="Time to cost conversion"
             class="w-full max-w-2xl mx-auto my-4 rounded-lg shadow-lg"
@@ -172,7 +177,5 @@ const canonicalUrl =
         </li>
       </ul>
     </section>
-  </div>
-</ProjectLayout>
   </div>
 </ProjectLayout>

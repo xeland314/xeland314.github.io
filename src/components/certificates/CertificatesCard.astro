@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 interface Props {
   certificates: any[];
   lang?: "es" | "en";
@@ -39,12 +40,12 @@ const T = texts[lang];
         data-credential-skills={cert.skills.join(", ")}
       >
         <div class="flex-shrink-0 relative">
-          <img
+          <Image
             src={cert.logo}
             alt={`${T.logo_alt} ${cert.issuer}`}
             class="w-14 h-14 object-contain rounded-xl p-2 bg-gray-50 border border-gray-100 dark:border-gray-800 transition-transform group-hover:scale-110"
-            width="56"
-            height="56"
+            width={56}
+            height={56}
             loading="lazy"
           />
         </div>
