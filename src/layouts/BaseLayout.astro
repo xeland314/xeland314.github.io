@@ -5,6 +5,7 @@ import { ClientRouter } from "astro:transitions";
 import Header from "../components/common/Header.astro";
 import WebMcpTools from "../components/WebMcpTools.astro";
 import { appForPath, appIcon } from "../data/pwa-apps";
+import { jsonLd } from "../utils/jsonLd";
 
 interface Props {
   title: string;
@@ -62,6 +63,7 @@ const pwaApp = appForPath(Astro.url.pathname);
 const manifestHref = pwaApp ? `/${pwaApp.slug}/manifest.webmanifest` : "/manifest.json";
 const appleIcon = pwaApp ? appIcon(pwaApp.slug, "icon-192.png") : "/assets/images/pwa/icon-192.png";
 const canonicalUrl = /noindex/i.test(robots) ? undefined : normalizeUrl(canonical ?? Astro.url.pathname);
+const structuredData = jsonLd({ pathname: Astro.url.pathname, url: canonicalUrl, title: seoTitle, description: seoDescription, image, lang });
 ---
 
 <!doctype html>
@@ -118,6 +120,7 @@ const canonicalUrl = /noindex/i.test(robots) ? undefined : normalizeUrl(canonica
 
     <link rel="sitemap" href="/sitemap-index.xml" />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {structuredData && <script is:inline type="application/ld+json" set:html={structuredData} />}
 
     <link rel="preload" href="/fonts/Inter-VariableFont-latin.woff2" as="font" type="font/woff2" crossorigin />
 

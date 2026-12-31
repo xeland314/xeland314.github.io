@@ -24,6 +24,7 @@ const T = {
     details: "Ver detalles", code: "Código", site: "Sitio web",
     serviAutoTags: ["SEO local", "Datos estructurados", "GEO"],
     projects: ["Proyectos", "Ver todos los proyectos"],
+    caseList: "Ver los casos de estudio",
     apps: ["Laboratorio de mini apps", "Ver la lista de mini apps"],
     blog: ["Blog y guías visuales", "Ver la lista de guías"],
     guides: "Guías visuales", articles: "Artículos", allArticles: (n: number) => `Ver los ${n} artículos`,
@@ -58,6 +59,7 @@ const T = {
     details: "See details", code: "Code", site: "Website",
     serviAutoTags: ["Local SEO", "Structured data", "GEO"],
     projects: ["Projects", "See all projects"],
+    caseList: "See the case studies",
     apps: ["Mini apps lab", "See the mini app list"],
     blog: ["Blog and visual guides", "See the guide list"],
     guides: "Visual guides", articles: "Articles", allArticles: (n: number) => `See all ${n} articles`,
@@ -227,6 +229,7 @@ const certTotal = getCertificates(lang).length;
             </li>
           ))}
         </ul>
+        {s.id === "projects" && <a class="todos" href={`/${lang}/study-cases/`}>{T.caseList}</a>}
       </div>
       <div class="mando">
         <a href={s.all}>{s.allText}</a>
