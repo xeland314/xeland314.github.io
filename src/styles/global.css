@@ -132,3 +132,25 @@ html {
   --font-inter: 'Inter', 'sans-serif';
 }
 
+/* Transiciones entre páginas: ver src/scripts/pageTransitions.ts.
+   La cabecera es la misma en todas, así que se queda quieta mientras cambia el contenido. */
+#main-header { view-transition-name: site-header; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+::view-transition-group(vt-title),
+::view-transition-group(vt-cover),
+::view-transition-group(vt-cat) {
+  animation-duration: .4s;
+  animation-timing-function: cubic-bezier(.3, 1, .4, 1);
+}
+/* el texto escala por su altura, sin deformarse */
+::view-transition-old(vt-title),
+::view-transition-new(vt-title) { width: auto; height: 100%; }
+::view-transition-old(vt-cover),
+::view-transition-new(vt-cover) { height: 100%; object-fit: cover; object-position: top; }
+/* Astro solo incluye esta regla en páginas con directivas transition:* */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}

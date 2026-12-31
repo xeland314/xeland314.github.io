@@ -2,7 +2,7 @@
 // Caja bento con el gato asomado: el marco común del inicio y de la página de contacto.
 // Dentro van compartimentos con la clase "comp". Los estilos comparten la paleta del sitio.
 import Footer from "../common/Footer.astro";
-import { SPRITE, SPRITE_COLORS } from "../../data/logo-sprite";
+import { SPRITE_COLORS, SPRITE_H, SPRITE_W, spritePaths } from "../../data/logo-sprite";
 
 interface Props {
   skip: string;
@@ -12,11 +12,10 @@ interface Props {
 }
 const { skip, narrow = false, loose = false } = Astro.props;
 
-// El gato se asoma: solo se dibuja lo que queda por encima del borde de la caja
+// El gato se asoma: solo se dibuja lo que queda por encima del borde de la caja. El lienzo es el
+// mismo que el del gato entero del inicio, para que al cambiar de página uno encaje sobre el otro.
 const PEEK = 20;
-const cat = SPRITE.slice(0, PEEK).flatMap((row, y) =>
-  [...row.matchAll(/([^.])\1*/g)].map((m) => ({ x: m.index!, y, w: m[0].length, c: SPRITE_COLORS[m[1]] })),
-);
+const cat = spritePaths((x, y) => x >= 16 && y < PEEK);
 ---
 
 <main id="mesa">
@@ -27,8 +26,8 @@ const cat = SPRITE.slice(0, PEEK).flatMap((row, y) =>
   >
   <div class:list={["ancho", { narrow, loose }]}>
     {!loose && (
-      <svg class="cat" viewBox={`16 0 32 ${PEEK}`} shape-rendering="crispEdges" aria-hidden="true">
-        {cat.map((p) => <rect x={p.x} y={p.y} width={p.w} height="1" fill={p.c} />)}
+      <svg class="cat" data-vt-cat viewBox={`0 0 ${SPRITE_W} ${SPRITE_H - 1}`} shape-rendering="crispEdges" aria-hidden="true">
+        <Fragment set:html={cat} />
         <g class="blink" fill={SPRITE_COLORS.o}>
           <rect x="23" y="12" width="2" height="2"></rect>
           <rect x="31" y="12" width="2" height="2"></rect>
@@ -53,7 +52,7 @@ const cat = SPRITE.slice(0, PEEK).flatMap((row, y) =>
     --fondo: var(--color-gray-900); --tinta: #fff; --suave: var(--color-gray-300); --acento: var(--color-blue-400); --ficha: var(--color-gray-800);
   }
   :where(#mesa) .ancho { max-width: 84rem; margin: 0 auto; display: flex; flex-direction: column; }
-  :where(#mesa) .cat { width: 160px; aspect-ratio: 32 / 20; align-self: flex-end; margin: 0 9% -2px 0; }
+  :where(#mesa) .cat { --px: 5px; width: calc(54 * var(--px)); height: calc(39 * var(--px)); align-self: flex-end; margin: 0 calc(9% - 6 * var(--px)) calc(-19 * var(--px)) 0; pointer-events: none; }
   :where(#mesa) .blink { opacity: 0; animation: blink 5s steps(1) infinite; }
   @keyframes blink { 96% { opacity: 1; } 99% { opacity: 0; } }
   #caja { --pared-w: 12px; display: flex; flex-wrap: wrap; gap: var(--pared-w); padding: var(--pared-w); border-radius: 26px; background: var(--pared); box-shadow: inset 0 3px 0 var(--filo), 0 10px 0 -2px var(--hondo); }
@@ -77,7 +76,7 @@ const cat = SPRITE.slice(0, PEEK).flatMap((row, y) =>
   #caja :is(a, button, summary):focus-visible { outline: 3px solid var(--acento); outline-offset: -3px; border-radius: 10px; }
   @media (max-width: 1023px) {
     #caja { --pared-w: 9px; flex-flow: column; border-radius: 22px; }
-    :where(#mesa) .cat { width: 128px; }
+    :where(#mesa) .cat { --px: 4px; }
   }
   @media (prefers-reduced-motion: reduce) { #mesa .blink { animation: none; } }
 </style>

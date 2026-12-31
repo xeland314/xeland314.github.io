@@ -68,7 +68,7 @@ const siteImage = "https://xeland314.github.io/images/preview.png";
                     day: "numeric",
                   })}
                 </time>
-                <h2 class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                <h2 data-vt-title={blog.url} class="text-xl font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                   <a href={blog.url}>{blog.title}</a>
                 </h2>
                 {blog.description && (

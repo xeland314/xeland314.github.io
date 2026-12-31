@@ -1,5 +1,4 @@
 ---
-import { transitionName } from "../utils/transitionName";
 import BaseLayout from "./BaseLayout.astro";
 import Footer from "../components/common/Footer.astro";
 
@@ -44,8 +43,6 @@ const displayDate = pubDate?.toLocaleDateString(lang, {
 });
 
 const machineDate = pubDate?.toISOString().split("T")[0];
-const vtTitle = transitionName("blog-title", Astro.url.pathname);
-const vtDate = transitionName("blog-date", Astro.url.pathname);
 ---
 
 <BaseLayout
@@ -88,7 +85,6 @@ const vtDate = transitionName("blog-date", Astro.url.pathname);
         }
 
         <h1
-          transition:name={vtTitle}
           class="text-3xl md:text-4xl font-black text-slate-900 dark:text-white leading-tight mb-6 tracking-tight"
         >
           {title}
@@ -110,7 +106,7 @@ const vtDate = transitionName("blog-date", Astro.url.pathname);
                 >
                   |
                 </span>
-                <time transition:name={vtDate} datetime={machineDate}>
+                <time datetime={machineDate}>
                   {displayDate}
                 </time>
               </>

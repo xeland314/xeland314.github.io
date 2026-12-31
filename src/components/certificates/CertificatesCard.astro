@@ -45,7 +45,6 @@ const T = texts[lang];
             class="w-14 h-14 object-contain rounded-xl p-2 bg-gray-50 border border-gray-100 dark:border-gray-800 transition-transform group-hover:scale-110"
             width="56"
             height="56"
-            transition:name={`logo-${cert.credentialId}`}
             loading="lazy"
           />
         </div>
@@ -53,7 +52,6 @@ const T = texts[lang];
         <div class="flex-1 min-w-0">
           <h3
             class="text-base font-bold text-gray-900 dark:text-white truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors"
-            transition:name={`title-${cert.credentialId}`}
           >
             <a
               href={cert.credentialUrl}

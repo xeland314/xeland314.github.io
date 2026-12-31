@@ -117,6 +117,7 @@ const searchText = [project.title, tags.join(" "), project.shortDescription]
       featured && !wide && "lg:px-3 lg:pt-5 lg:pb-2",
       wide && "lg:py-5 lg:pr-6"]}>
     <h3
+      data-vt-title={href}
       class:list={[
         "font-bold tracking-tight text-gray-900 dark:text-white leading-snug",
         featured ? "text-xl md:text-2xl" : "text-lg",

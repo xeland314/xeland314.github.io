@@ -174,7 +174,7 @@ const certTotal = getCertificates(lang).length;
 
 <BoxPage skip={T.skip} loose>
   <section class="comp hola">
-    <svg class="gato" viewBox={`0 0 ${SPRITE_W} ${SPRITE_H - 1}`} shape-rendering="crispEdges" aria-hidden="true">
+    <svg class="gato" data-vt-cat viewBox={`0 0 ${SPRITE_W} ${SPRITE_H - 1}`} shape-rendering="crispEdges" aria-hidden="true">
       <Fragment set:html={cat} />
       <g class="blink" fill={SPRITE_COLORS.o}>
         <rect x="23" y="12" width="2" height="3"></rect>
@@ -207,7 +207,7 @@ const certTotal = getCertificates(lang).length;
       <ul class:list={["tira", { small: s.small }]} tabindex="0" aria-label={s.title}>
         {s.items.map((t) => t.tags ? (
           <li class="ficha">
-            <h3><a href={t.href}>{t.title}</a></h3>
+            <h3 data-vt-title={t.href}><a href={t.href}>{t.title}</a></h3>
             <p>{t.text}</p>
             <p class="pila">{t.tags.join(" · ")}</p>
             <div class="enlaces">
@@ -218,9 +218,9 @@ const certTotal = getCertificates(lang).length;
         ) : (
           <li data-advent={t.advent ? JSON.stringify(T.advent) : undefined}>
             <a href={t.href}>
-              {t.image && <img src={t.image} alt="" loading="lazy" />}
+              {t.image && <img data-vt-cover={t.href} src={t.image} alt="" loading="lazy" />}
               {t.icon && <svg viewBox="0 0 24 24" aria-hidden="true"><Fragment set:html={t.icon} /></svg>}
-              {!t.image && !t.icon && <span class="hoja">{t.title}</span>}
+              {!t.image && !t.icon && <span class="hoja"><span data-vt-title={t.href}>{t.title}</span></span>}
               <span class="txt">{(t.image || t.icon) && <b>{t.title}</b>}{t.text && <span>{t.text}</span>}</span>
             </a>
           </li>
