@@ -114,7 +114,7 @@ export const GET: APIRoute = async ({ params }) => {
     </div>
   `;
 
-  const svg = await satori(template, {
+  const svg = await satori(template as Parameters<typeof satori>[0], {
     width,
     height,
     fonts: [

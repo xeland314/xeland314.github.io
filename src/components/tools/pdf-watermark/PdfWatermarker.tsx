@@ -56,7 +56,7 @@ export default function PdfWatermarker() {
     ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
     await p.render({ canvasContext: ctx as any, viewport: vp, canvas } as any).promise;
     try { p.cleanup(); } catch {}
-    try { await doc.destroy(); } catch {}
+    try { await doc.loadingTask.destroy(); } catch {}
     if (wmCanvas) {
       applyWatermarkToCanvas(canvas, wmCanvas, { opacity: opts.opacity, scale: opts.scale, position: opts.position });
     }
@@ -214,7 +214,7 @@ async function applyWatermarkToPdfBytes(pdfBytes: Uint8Array, watermarkCanvas: H
     const vp = page.getViewport({ scale });
     const canvas = document.createElement("canvas");
     canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
-    const ctx = canvas.getContext("2d", { alpha: false } as any)!;
+    const ctx = canvas.getContext("2d", { alpha: false })!;
     ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
     await page.render({ canvasContext: ctx as any, viewport: vp, canvas } as any).promise;
     try { page.cleanup(); } catch {}
@@ -242,6 +242,6 @@ async function applyWatermarkToPdfBytes(pdfBytes: Uint8Array, watermarkCanvas: H
     const pg = dstDoc.addPage([canvas.width, canvas.height]);
     pg.drawImage(jpg, { x: 0, y: 0, width: canvas.width, height: canvas.height });
   }
-  try { await pdfjsDoc.destroy(); } catch {}
+  try { await pdfjsDoc.loadingTask.destroy(); } catch {}
   return await dstDoc.save();
 }

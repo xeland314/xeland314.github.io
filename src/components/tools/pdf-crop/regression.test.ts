@@ -62,7 +62,7 @@ maybeDescribe("regression pdfs_moodle extremos", () => {
         }
         try{ page.cleanup(); }catch{}
       }
-      try{ await doc.destroy(); }catch{}
+      try{ await doc.loadingTask.destroy(); }catch{}
       expect(extremeOver).toBe(0);
       expect(okRect + okQuad).toBeGreaterThanOrEqual(1);
       if (extremeUnder > 3) console.warn(`regression: ${extremeUnder}/5 sin recorte ni quad en ${target}`);

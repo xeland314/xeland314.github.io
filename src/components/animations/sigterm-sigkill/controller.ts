@@ -28,14 +28,14 @@ export function initSigAnimation(): void {
   const codeBody = document.getElementById("codeBody");
   const consoleText = document.getElementById("consoleText");
 
-  const cmdText = document.getElementById("cmdText");
-  const appBox = document.getElementById("appBox");
-  const appState = document.getElementById("appState");
-  const flyArea = document.getElementById("flyArea");
-  const exitBadge = document.getElementById("exitBadge");
+  const maybeCmdText = document.getElementById("cmdText");
+  const maybeAppBox = document.getElementById("appBox");
+  const maybeAppState = document.getElementById("appState");
+  const maybeFlyArea = document.getElementById("flyArea");
+  const maybeExitBadge = document.getElementById("exitBadge");
 
-  const btnTermMode = document.getElementById("btnTermMode") as HTMLButtonElement | null;
-  const btnKillMode = document.getElementById("btnKillMode") as HTMLButtonElement | null;
+  const maybeBtnTermMode = document.getElementById("btnTermMode") as HTMLButtonElement | null;
+  const maybeBtnKillMode = document.getElementById("btnKillMode") as HTMLButtonElement | null;
   const btnPlay = document.getElementById("btnPlay") as HTMLButtonElement | null;
   const playBtn = document.getElementById("playBtn") as HTMLButtonElement | null;
   const resetBtn = document.getElementById("resetBtn") as HTMLButtonElement | null;
@@ -49,13 +49,13 @@ export function initSigAnimation(): void {
     !statusBadge ||
     !codeBody ||
     !consoleText ||
-    !cmdText ||
-    !appBox ||
-    !appState ||
-    !flyArea ||
-    !exitBadge ||
-    !btnTermMode ||
-    !btnKillMode ||
+    !maybeCmdText ||
+    !maybeAppBox ||
+    !maybeAppState ||
+    !maybeFlyArea ||
+    !maybeExitBadge ||
+    !maybeBtnTermMode ||
+    !maybeBtnKillMode ||
     !btnPlay ||
     !statusText ||
     !stageEl
@@ -63,6 +63,14 @@ export function initSigAnimation(): void {
     console.warn("Animación sigterm-sigkill: faltan elementos del DOM.");
     return;
   }
+  const stage = stageEl;
+  const cmdText = maybeCmdText;
+  const appBox = maybeAppBox;
+  const appState = maybeAppState;
+  const flyArea = maybeFlyArea;
+  const exitBadge = maybeExitBadge;
+  const btnTermMode = maybeBtnTermMode;
+  const btnKillMode = maybeBtnKillMode;
 
   const file = fileNameEl;
   const badge = statusBadge;

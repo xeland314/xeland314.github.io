@@ -19,22 +19,22 @@ export function initForkAnimation(): void {
   const statusBadge = document.getElementById("statusBadge");
   const codeBody = document.getElementById("codeBody");
   const consoleText = document.getElementById("consoleText");
-  const stateText = document.getElementById("stateText");
+  const maybeStateText = document.getElementById("stateText");
 
-  const groupSingle = document.getElementById("groupSingle");
-  const groupParent = document.getElementById("groupParent");
-  const groupChild = document.getElementById("groupChild");
+  const maybeGroupSingle = document.getElementById("groupSingle");
+  const maybeGroupParent = document.getElementById("groupParent");
+  const maybeGroupChild = document.getElementById("groupChild");
 
-  const dupArrow = document.getElementById("dupArrow");
-  const edgeParent = document.getElementById("edgeParent");
-  const edgeChild = document.getElementById("edgeChild");
+  const maybeDupArrow = document.getElementById("dupArrow");
+  const maybeEdgeParent = document.getElementById("edgeParent");
+  const maybeEdgeChild = document.getElementById("edgeChild");
 
-  const chipParent = document.getElementById("chipParent");
-  const chipChild = document.getElementById("chipChild");
-  const retParent = document.getElementById("retParent");
-  const retChild = document.getElementById("retChild");
-  const nodeParent = document.getElementById("nodeParent");
-  const nodeChild = document.getElementById("nodeChild");
+  const maybeChipParent = document.getElementById("chipParent");
+  const maybeChipChild = document.getElementById("chipChild");
+  const maybeRetParent = document.getElementById("retParent");
+  const maybeRetChild = document.getElementById("retChild");
+  const maybeNodeParent = document.getElementById("nodeParent");
+  const maybeNodeChild = document.getElementById("nodeChild");
 
   const btnPlay = document.getElementById("btnPlay") as HTMLButtonElement | null;
   const resetBtn = document.getElementById("resetBtn") as HTMLButtonElement | null;
@@ -47,19 +47,19 @@ export function initForkAnimation(): void {
     !statusBadge ||
     !codeBody ||
     !consoleText ||
-    !stateText ||
-    !groupSingle ||
-    !groupParent ||
-    !groupChild ||
-    !dupArrow ||
-    !edgeParent ||
-    !edgeChild ||
-    !chipParent ||
-    !chipChild ||
-    !retParent ||
-    !retChild ||
-    !nodeParent ||
-    !nodeChild ||
+    !maybeStateText ||
+    !maybeGroupSingle ||
+    !maybeGroupParent ||
+    !maybeGroupChild ||
+    !maybeDupArrow ||
+    !maybeEdgeParent ||
+    !maybeEdgeChild ||
+    !maybeChipParent ||
+    !maybeChipChild ||
+    !maybeRetParent ||
+    !maybeRetChild ||
+    !maybeNodeParent ||
+    !maybeNodeChild ||
     !btnPlay ||
     !statusText ||
     !stageEl
@@ -67,6 +67,19 @@ export function initForkAnimation(): void {
     console.warn("Animación fork: faltan elementos del DOM.");
     return;
   }
+  const stateText = maybeStateText;
+  const groupSingle = maybeGroupSingle;
+  const groupParent = maybeGroupParent;
+  const groupChild = maybeGroupChild;
+  const dupArrow = maybeDupArrow;
+  const edgeParent = maybeEdgeParent;
+  const edgeChild = maybeEdgeChild;
+  const chipParent = maybeChipParent;
+  const chipChild = maybeChipChild;
+  const retParent = maybeRetParent;
+  const retChild = maybeRetChild;
+  const nodeParent = maybeNodeParent;
+  const nodeChild = maybeNodeChild;
 
   const badge = statusBadge;
   const body = codeBody;

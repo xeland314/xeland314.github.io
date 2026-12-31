@@ -46,7 +46,7 @@ const LS_BEFORE = "-rw-r--r-- 1 user user 120 ago 23 10:00 script.sh";
 const LS_AFTER = "-rwxr-xr-x 1 user user 120 ago 23 10:00 script.sh";
 
 export function initChmodAnimation(): void {
-  const fileNameEl = document.getElementById("fileName");
+  const maybeFileNameEl = document.getElementById("fileName");
   const statusBadge = document.getElementById("statusBadge");
   const codeBody = document.getElementById("codeBody");
   const consoleText = document.getElementById("consoleText");
@@ -61,7 +61,7 @@ export function initChmodAnimation(): void {
   const stageEl = document.getElementById("stage");
 
   if (
-    !fileNameEl ||
+    !maybeFileNameEl ||
     !statusBadge ||
     !codeBody ||
     !consoleText ||
@@ -74,6 +74,7 @@ export function initChmodAnimation(): void {
     console.warn("Animación chmod: faltan elementos del DOM.");
     return;
   }
+  const fileNameEl = maybeFileNameEl;
 
   const badge = statusBadge;
   const body = codeBody;

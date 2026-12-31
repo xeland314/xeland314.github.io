@@ -38,17 +38,17 @@ const NOTES: Record<ChainScene, string> = {
 };
 
 export function initChainAnimation(): void {
-  const fileEl = document.getElementById("fileName");
-  const statusBadge = document.getElementById("statusBadge");
-  const codeBody = document.getElementById("codeBody");
-  const consoleText = document.getElementById("consoleText");
+  const maybeFileEl = document.getElementById("fileName");
+  const maybeStatusBadge = document.getElementById("statusBadge");
+  const maybeCodeBody = document.getElementById("codeBody");
+  const maybeConsoleText = document.getElementById("consoleText");
 
-  const sceneTag = document.getElementById("sceneTag");
-  const sceneA = document.getElementById("sceneA");
-  const sceneB = document.getElementById("sceneB");
-  const sceneC = document.getElementById("sceneC");
-  const noteText = document.getElementById("noteText");
-  const skipTag = document.getElementById("skipTag");
+  const maybeSceneTag = document.getElementById("sceneTag");
+  const maybeSceneA = document.getElementById("sceneA");
+  const maybeSceneB = document.getElementById("sceneB");
+  const maybeSceneC = document.getElementById("sceneC");
+  const maybeNoteText = document.getElementById("noteText");
+  const maybeSkipTag = document.getElementById("skipTag");
 
   const btnExito = document.getElementById("btnExito") as HTMLButtonElement | null;
   const btnRescate = document.getElementById("btnRescate") as HTMLButtonElement | null;
@@ -61,16 +61,16 @@ export function initChainAnimation(): void {
   const stage = document.getElementById("stage");
 
   if (
-    !fileEl ||
-    !statusBadge ||
-    !codeBody ||
-    !consoleText ||
-    !sceneTag ||
-    !sceneA ||
-    !sceneB ||
-    !sceneC ||
-    !noteText ||
-    !skipTag ||
+    !maybeFileEl ||
+    !maybeStatusBadge ||
+    !maybeCodeBody ||
+    !maybeConsoleText ||
+    !maybeSceneTag ||
+    !maybeSceneA ||
+    !maybeSceneB ||
+    !maybeSceneC ||
+    !maybeNoteText ||
+    !maybeSkipTag ||
     !btnPlay ||
     !statusText ||
     !stage
@@ -78,6 +78,16 @@ export function initChainAnimation(): void {
     console.warn("Animación and-or-chains: faltan elementos del DOM.");
     return;
   }
+  const fileEl = maybeFileEl;
+  const statusBadge = maybeStatusBadge;
+  const codeBody = maybeCodeBody;
+  const consoleText = maybeConsoleText;
+  const sceneTag = maybeSceneTag;
+  const sceneA = maybeSceneA;
+  const sceneB = maybeSceneB;
+  const sceneC = maybeSceneC;
+  const noteText = maybeNoteText;
+  const skipTag = maybeSkipTag;
 
   let current: ChainScene = "exito";
   let busy = false;

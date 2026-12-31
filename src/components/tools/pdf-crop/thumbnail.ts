@@ -25,7 +25,7 @@ export async function generateThumbnails(
   const total = doc.numPages;
   const out: string[] = [];
   for (let i = 1; i <= total; i++) {
-    if (signal?.aborted) { try { await doc.destroy(); } catch {} throw new DOMException("Aborted", "AbortError"); }
+    if (signal?.aborted) { try { await doc.loadingTask.destroy(); } catch {} throw new DOMException("Aborted", "AbortError"); }
     const page = await doc.getPage(i);
     const viewport = page.getViewport({ scale: 1 });
     // low-res para UI: 180px ancho (antes 260) -> ~30% menos pixeles, menos memoria
@@ -48,6 +48,6 @@ export async function generateThumbnails(
     // ceder al event loop cada página para no bloquear UI
     await new Promise((r) => setTimeout(r, 0));
   }
-  try { await doc.destroy(); } catch {}
+  try { await doc.loadingTask.destroy(); } catch {}
   return out;
 }

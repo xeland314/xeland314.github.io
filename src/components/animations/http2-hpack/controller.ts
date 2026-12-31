@@ -45,6 +45,7 @@ export function initHpackAnimation(): void {
     console.warn("Animación hpack: faltan elementos del DOM.");
     return;
   }
+  const stage = stageEl;
 
   const file = fileNameEl;
   const badge = statusBadge;

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeAll } from "vitest";
+import type { CatDesign } from "./design";
 
 // El generador corre en el navegador (fetch + FileReader); se simulan aquí.
 class FakeFileReader {
@@ -18,7 +19,7 @@ beforeAll(() => {
 describe("buildPetFile", () => {
   it("arma un standalone válido y auto-copiable", async () => {
     const { buildPetFile } = await import("./generate");
-    const designs = [
+    const designs: CatDesign[] = [
       {
         id: "g1",
         name: "Michi",

@@ -51,7 +51,7 @@ export default function PdfCompressor() {
       await p.render({ canvasContext: ctx as any, viewport: vp, canvas } as any).promise;
     }
     try { p.cleanup(); } catch {}
-    try { await doc.destroy(); } catch {}
+    try { await doc.loadingTask.destroy(); } catch {}
   }, []);
 
   useEffect(() => {
@@ -88,7 +88,7 @@ export default function PdfCompressor() {
     ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, tmp.width, tmp.height);
     await p.render({ canvasContext: ctx as any, viewport: vp, canvas: tmp } as any).promise;
     try { p.cleanup(); } catch {}
-    try { await doc.destroy(); } catch {}
+    try { await doc.loadingTask.destroy(); } catch {}
     if (preset.grayscale) {
       try {
         const id = ctx.getImageData(0, 0, tmp.width, tmp.height);

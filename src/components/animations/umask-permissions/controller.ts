@@ -41,13 +41,13 @@ export function initUmaskAnimation(): void {
   const codeBody = document.getElementById("codeBody");
   const consoleText = document.getElementById("consoleText");
 
-  const octA = document.getElementById("octA");
-  const octB = document.getElementById("octB");
-  const octC = document.getElementById("octC");
-  const octD = document.getElementById("octD");
+  const maybeOctA = document.getElementById("octA");
+  const maybeOctB = document.getElementById("octB");
+  const maybeOctC = document.getElementById("octC");
+  const maybeOctD = document.getElementById("octD");
 
-  const btnMask022 = document.getElementById("btnMask022") as HTMLButtonElement | null;
-  const btnMask077 = document.getElementById("btnMask077") as HTMLButtonElement | null;
+  const maybeBtnMask022 = document.getElementById("btnMask022") as HTMLButtonElement | null;
+  const maybeBtnMask077 = document.getElementById("btnMask077") as HTMLButtonElement | null;
   const btnPlay = document.getElementById("btnPlay") as HTMLButtonElement | null;
   const resetBtn = document.getElementById("resetBtn") as HTMLButtonElement | null;
   const exportBtn = document.getElementById("exportBtn") as HTMLButtonElement | null;
@@ -60,12 +60,12 @@ export function initUmaskAnimation(): void {
     !statusBadge ||
     !codeBody ||
     !consoleText ||
-    !octA ||
-    !octB ||
-    !octC ||
-    !octD ||
-    !btnMask022 ||
-    !btnMask077 ||
+    !maybeOctA ||
+    !maybeOctB ||
+    !maybeOctC ||
+    !maybeOctD ||
+    !maybeBtnMask022 ||
+    !maybeBtnMask077 ||
     !btnPlay ||
     !statusText ||
     !stageEl
@@ -73,6 +73,13 @@ export function initUmaskAnimation(): void {
     console.warn("Animación umask: faltan elementos del DOM.");
     return;
   }
+  const stage = stageEl;
+  const octA = maybeOctA;
+  const octB = maybeOctB;
+  const octC = maybeOctC;
+  const octD = maybeOctD;
+  const btnMask022 = maybeBtnMask022;
+  const btnMask077 = maybeBtnMask077;
 
   const file = fileNameEl;
   const badge = statusBadge;

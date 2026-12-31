@@ -216,7 +216,7 @@ export async function compressWithRaster(
   } finally {
     try {
       if (deps?.destroyPdfjsDoc) await deps.destroyPdfjsDoc(pdfjsDoc);
-      else await pdfjsDoc.destroy();
+      else await pdfjsDoc.loadingTask.destroy();
     } catch {}
   }
 

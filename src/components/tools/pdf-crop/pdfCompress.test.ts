@@ -42,7 +42,7 @@ function nodeRasterDeps() {
         toDataUrl: (q: number) => (c as any).toDataURL("image/jpeg", { quality: q }),
       };
     },
-    destroyPdfjsDoc: async (doc: any) => { try { await doc.destroy(); } catch {} },
+    destroyPdfjsDoc: async (doc: any) => { try { await doc.loadingTask.destroy(); } catch {} },
   } as any;
 }
 

@@ -29,14 +29,14 @@ export function initFdAnimation(): void {
   const codeBody = document.getElementById("codeBody");
   const consoleText = document.getElementById("consoleText");
 
-  const aOutScreen = document.getElementById("aOutScreen");
-  const aErrScreen = document.getElementById("aErrScreen");
-  const aOutFile = document.getElementById("aOutFile");
-  const aErrFile = document.getElementById("aErrFile");
-  const fileBox = document.getElementById("fileBox");
-  const appendMark = document.getElementById("appendMark");
-  const modeText = document.getElementById("modeText");
-  const stateText = document.getElementById("stateText");
+  const maybeAOutScreen = document.getElementById("aOutScreen");
+  const maybeAErrScreen = document.getElementById("aErrScreen");
+  const maybeAOutFile = document.getElementById("aOutFile");
+  const maybeAErrFile = document.getElementById("aErrFile");
+  const maybeFileBox = document.getElementById("fileBox");
+  const maybeAppendMark = document.getElementById("appendMark");
+  const maybeModeText = document.getElementById("modeText");
+  const maybeStateText = document.getElementById("stateText");
 
   const btnDefault = document.getElementById("btnDefault") as HTMLButtonElement | null;
   const btnGt = document.getElementById("btnGt") as HTMLButtonElement | null;
@@ -54,14 +54,14 @@ export function initFdAnimation(): void {
     !statusBadge ||
     !codeBody ||
     !consoleText ||
-    !aOutScreen ||
-    !aErrScreen ||
-    !aOutFile ||
-    !aErrFile ||
-    !fileBox ||
-    !appendMark ||
-    !modeText ||
-    !stateText ||
+    !maybeAOutScreen ||
+    !maybeAErrScreen ||
+    !maybeAOutFile ||
+    !maybeAErrFile ||
+    !maybeFileBox ||
+    !maybeAppendMark ||
+    !maybeModeText ||
+    !maybeStateText ||
     !btnDefault ||
     !btnGt ||
     !btnGtgt ||
@@ -73,6 +73,15 @@ export function initFdAnimation(): void {
     console.warn("Animación file-descriptors: faltan elementos del DOM.");
     return;
   }
+  const stage = stageEl;
+  const aOutScreen = maybeAOutScreen;
+  const aErrScreen = maybeAErrScreen;
+  const aOutFile = maybeAOutFile;
+  const aErrFile = maybeAErrFile;
+  const fileBox = maybeFileBox;
+  const appendMark = maybeAppendMark;
+  const modeText = maybeModeText;
+  const stateText = maybeStateText;
 
   const file = fileNameEl;
   const badge = statusBadge;

@@ -164,7 +164,7 @@ export async function detectCropForPage(
     const canvas = document.createElement("canvas");
     canvas.width = Math.ceil(vp.width);
     canvas.height = Math.ceil(vp.height);
-    const ctx = canvas.getContext("2d", { willReadFrequently: true } as any);
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx) return 1.0;
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -174,7 +174,7 @@ export async function detectCropForPage(
     const minGutter = Math.max(12, Math.round(canvas.width * 0.02));
     return calculateSmartCropRight(imageData, minGutter, 240, 5);
   } finally {
-    try { await doc.destroy(); } catch {}
+    try { await doc.loadingTask.destroy(); } catch {}
   }
 }
 
@@ -359,7 +359,7 @@ export async function detectCropBatchRects(
       const canvas = document.createElement("canvas");
       canvas.width = Math.ceil(vp.width);
       canvas.height = Math.ceil(vp.height);
-      const ctx = canvas.getContext("2d", { willReadFrequently: true } as any);
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
       if (ctx) {
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -377,7 +377,7 @@ export async function detectCropBatchRects(
       await new Promise((r) => setTimeout(r, 0));
     }
   } finally {
-    try { await doc.destroy(); } catch {}
+    try { await doc.loadingTask.destroy(); } catch {}
   }
   // 4+6: ventana deslizante k=7 + mediana ponderada por confianza (azul > gutter > deriv > bbox)
   const metas = imageDatas.map(im=> im ? smartCropMeta(im) : {w:1, method:"none"});
@@ -466,7 +466,7 @@ export async function detectSmartBatchWithQuads(
       const canvas = document.createElement("canvas");
       canvas.width = Math.ceil(vp.width);
       canvas.height = Math.ceil(vp.height);
-      const ctx = canvas.getContext("2d", { willReadFrequently: true } as any);
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
       if (!ctx) { try{ page.cleanup(); }catch{}; continue; }
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -487,6 +487,6 @@ export async function detectSmartBatchWithQuads(
       }
       await new Promise(r=>setTimeout(r,0));
     }
-  } finally { try{ await doc.destroy(); }catch{} }
+  } finally { try{ await doc.loadingTask.destroy(); }catch{} }
   return { rects, quads };
 }

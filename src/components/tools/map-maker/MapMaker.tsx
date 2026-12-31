@@ -527,7 +527,7 @@ export const MapMaker = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [clusterEnabled, setClusterEnabled] = useState(true);
   const [spiderClusterId, setSpiderClusterId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"inicio" | "puntos" | "insertar" | "vista" | "ruta" | "exportar" | "config">("inicio");
+  const [activeTab, setActiveTab] = useState<"archivo" | "inicio" | "puntos" | "insertar" | "vista" | "ruta" | "exportar" | "config">("inicio");
 
   const mapRef = useRef<L.Map | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);

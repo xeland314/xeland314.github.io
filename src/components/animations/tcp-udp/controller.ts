@@ -28,15 +28,15 @@ export function initNetAnimation(): void {
   const codeBody = document.getElementById("codeBody");
   const consoleText = document.getElementById("consoleText");
 
-  const clientNode = document.getElementById("clientNode");
-  const serverNode = document.getElementById("serverNode");
-  const clientState = document.getElementById("clientState");
-  const serverState = document.getElementById("serverState");
-  const guaranteeText = document.getElementById("guaranteeText");
-  const packetArea = document.getElementById("packetArea");
+  const maybeClientNode = document.getElementById("clientNode");
+  const maybeServerNode = document.getElementById("serverNode");
+  const maybeClientState = document.getElementById("clientState");
+  const maybeServerState = document.getElementById("serverState");
+  const maybeGuaranteeText = document.getElementById("guaranteeText");
+  const maybePacketArea = document.getElementById("packetArea");
 
-  const btnTcpMode = document.getElementById("btnTcpMode") as HTMLButtonElement | null;
-  const btnUdpMode = document.getElementById("btnUdpMode") as HTMLButtonElement | null;
+  const maybeBtnTcpMode = document.getElementById("btnTcpMode") as HTMLButtonElement | null;
+  const maybeBtnUdpMode = document.getElementById("btnUdpMode") as HTMLButtonElement | null;
   const btnPlay = document.getElementById("btnPlay") as HTMLButtonElement | null;
   const playBtn = document.getElementById("playBtn") as HTMLButtonElement | null;
   const resetBtn = document.getElementById("resetBtn") as HTMLButtonElement | null;
@@ -50,14 +50,14 @@ export function initNetAnimation(): void {
     !statusBadge ||
     !codeBody ||
     !consoleText ||
-    !clientNode ||
-    !serverNode ||
-    !clientState ||
-    !serverState ||
-    !guaranteeText ||
-    !packetArea ||
-    !btnTcpMode ||
-    !btnUdpMode ||
+    !maybeClientNode ||
+    !maybeServerNode ||
+    !maybeClientState ||
+    !maybeServerState ||
+    !maybeGuaranteeText ||
+    !maybePacketArea ||
+    !maybeBtnTcpMode ||
+    !maybeBtnUdpMode ||
     !btnPlay ||
     !statusText ||
     !stageEl
@@ -65,6 +65,15 @@ export function initNetAnimation(): void {
     console.warn("Animación tcp-udp: faltan elementos del DOM.");
     return;
   }
+  const stage = stageEl;
+  const clientNode = maybeClientNode;
+  const serverNode = maybeServerNode;
+  const clientState = maybeClientState;
+  const serverState = maybeServerState;
+  const guaranteeText = maybeGuaranteeText;
+  const packetArea = maybePacketArea;
+  const btnTcpMode = maybeBtnTcpMode;
+  const btnUdpMode = maybeBtnUdpMode;
 
   const file = fileNameEl;
   const badge = statusBadge;

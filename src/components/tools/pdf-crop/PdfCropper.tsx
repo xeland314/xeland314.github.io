@@ -27,7 +27,7 @@ function cloneRots(m: Map<number, PageRotation>) { return new Map(m); }
 function cloneQuads(m: Map<number, Quad>) { return new Map(Array.from(m.entries()).map(([k,v])=>[k, v.map(p=>({ ...p } as Point)) as Quad])); }
 // visual (pantalla) -> original para pdf-lib: el CropBox siempre en coords sin rotar, rotation es flag separado
 function visualToOriginalRect(r: NormalizedRect, rot: PageRotation): NormalizedRect {
-  if (!rot || rot===0) return r;
+  if (!rot) return r;
   if (rot===90) return { x: r.y, y: 1 - r.x - r.w, w: r.h, h: r.w };
   if (rot===180) return { x: 1 - r.x - r.w, y: 1 - r.y - r.h, w: r.w, h: r.h };
   // 270
@@ -570,7 +570,7 @@ export default function PdfCropper() {
             const canvas = document.createElement("canvas");
             canvas.width = Math.ceil(vp.width);
             canvas.height = Math.ceil(vp.height);
-            const ctx = canvas.getContext("2d", { willReadFrequently: true } as any);
+            const ctx = canvas.getContext("2d", { willReadFrequently: true });
             if (!ctx) continue;
             ctx.fillStyle = "#ffffff";
             ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -600,7 +600,7 @@ export default function PdfCropper() {
             const canvas = document.createElement("canvas");
             canvas.width = Math.ceil(vp.width);
             canvas.height = Math.ceil(vp.height);
-            const ctx = canvas.getContext("2d", { willReadFrequently: true } as any);
+            const ctx = canvas.getContext("2d", { willReadFrequently: true });
             if(!ctx) continue;
             ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,canvas.width,canvas.height);
             await page.render({ canvasContext: ctx as any, viewport: vp, canvas } as any).promise;
@@ -644,7 +644,7 @@ export default function PdfCropper() {
             dstDoc.addPage(copied);
           }
         }
-        try { await pdfjsDoc.destroy(); } catch {}
+        try { await pdfjsDoc.loadingTask.destroy(); } catch {}
         outBytes = await dstDoc.save();
       } else if (hasCrop || hasRot) {
         const doc = await PDFDocument.load(pdfBytes);

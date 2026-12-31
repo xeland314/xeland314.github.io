@@ -32,8 +32,8 @@ export function initHttp2Animation(): void {
   const statusBadge = document.getElementById("statusBadge");
   const codeBody = document.getElementById("codeBody");
   const consoleText = document.getElementById("consoleText");
-  const btnHttp1 = document.getElementById("btnHttp1") as HTMLButtonElement | null;
-  const btnHttp2 = document.getElementById("btnHttp2") as HTMLButtonElement | null;
+  const maybeBtnHttp1 = document.getElementById("btnHttp1") as HTMLButtonElement | null;
+  const maybeBtnHttp2 = document.getElementById("btnHttp2") as HTMLButtonElement | null;
   const btnPlay = document.getElementById("btnPlay") as HTMLButtonElement | null;
   const playBtn = document.getElementById("playBtn") as HTMLButtonElement | null;
   const resetBtn = document.getElementById("resetBtn") as HTMLButtonElement | null;
@@ -42,27 +42,33 @@ export function initHttp2Animation(): void {
   const statusText = document.getElementById("statusText");
   const stageEl = document.getElementById("stage");
 
-  const lanes11 = document.getElementById("lanes11");
-  const lanesH2 = document.getElementById("lanesH2");
-  const blockWarn = document.getElementById("blockWarn");
+  const maybeLanes11 = document.getElementById("lanes11");
+  const maybeLanesH2 = document.getElementById("lanesH2");
+  const maybeBlockWarn = document.getElementById("blockWarn");
 
   if (
     !fileNameEl ||
     !statusBadge ||
     !codeBody ||
     !consoleText ||
-    !btnHttp1 ||
-    !btnHttp2 ||
+    !maybeBtnHttp1 ||
+    !maybeBtnHttp2 ||
     !btnPlay ||
-    !lanes11 ||
-    !lanesH2 ||
-    !blockWarn ||
+    !maybeLanes11 ||
+    !maybeLanesH2 ||
+    !maybeBlockWarn ||
     !statusText ||
     !stageEl
   ) {
     console.warn("Animación http2: faltan elementos del DOM.");
     return;
   }
+  const stage = stageEl;
+  const btnHttp1 = maybeBtnHttp1;
+  const btnHttp2 = maybeBtnHttp2;
+  const lanes11 = maybeLanes11;
+  const lanesH2 = maybeLanesH2;
+  const blockWarn = maybeBlockWarn;
 
   const file = fileNameEl;
   const badge = statusBadge;

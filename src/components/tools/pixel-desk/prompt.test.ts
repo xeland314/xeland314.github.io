@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { parsePrompt, randomCat, toDesign } from "./prompt";
-import { hexToRgb, PRESETS } from "./design";
+import { hexToRgb, PRESETS, type CatDesign } from "./design";
 
 describe("parsePrompt", () => {
   it("entiende cuerpo, rayas y ojos en español", () => {
@@ -86,7 +86,7 @@ describe("randomCat", () => {
 describe("toDesign", () => {
   it("conserva retoques al regenerar un gato existente", () => {
     const parsed = parsePrompt("gato naranja")!;
-    const base = {
+    const base: CatDesign = {
       id: "x1",
       name: "Viejo",
       palette: PRESETS[0].palette.slice(),

@@ -92,7 +92,7 @@ export default function PreviewModal({ pdfBytes, pageIndex, pageCount, thumbnail
       cancelled = true;
       ac.abort();
       if (pageProxy) try { pageProxy.cleanup(); } catch {}
-      if (doc) try { doc.destroy(); } catch {}
+      if (doc) try { doc.loadingTask.destroy(); } catch {}
       if (canvasRef.current) {
         canvasRef.current.width = 0;
         canvasRef.current.height = 0;

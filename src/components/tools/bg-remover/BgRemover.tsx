@@ -23,7 +23,7 @@ function loadImageToCanvas(file: File): Promise<{ canvas: HTMLCanvasElement; url
       const c = document.createElement("canvas");
       c.width = (img as any).naturalWidth || img.width;
       c.height = (img as any).naturalHeight || img.height;
-      const ctx = c.getContext("2d", { willReadFrequently: true } as any)!;
+      const ctx = c.getContext("2d", { willReadFrequently: true })!;
       ctx.drawImage(img, 0, 0);
       // keep url for original preview also use dataUrl maybe big, but revoke later
       resolve({ canvas: c, url, w: c.width, h: c.height });

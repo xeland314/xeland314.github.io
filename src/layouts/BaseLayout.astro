@@ -10,11 +10,11 @@ import { jsonLd } from "../utils/jsonLd";
 interface Props {
   title: string;
   description: string;
-  keywords: string;
-  author: string;
+  keywords?: string;
+  author?: string;
   applicationName?: string;
   url: string;
-  image: string;
+  image?: string;
   imageAlt?: string;
   robots?: string;
   canonical?: string;
@@ -28,7 +28,7 @@ const {
   title,
   description,
   keywords,
-  author,
+  author = "Christopher Villamarín",
   url,
   applicationName = "Portafolio de Christopher Villamarín",
   image = "/assets/images/logo_v3.png",
@@ -81,7 +81,7 @@ const structuredData = jsonLd({ pathname: Astro.url.pathname, url: canonicalUrl,
 
     <title>{seoTitle}</title>
     <meta name="description" content={seoDescription} />
-    <meta name="keywords" content={keywords} />
+    {keywords && <meta name="keywords" content={keywords} />}
     <meta name="author" content={author} />
     <meta name="creator" content={author} />
     <meta name="application-name" content={applicationName} />

@@ -21,12 +21,12 @@ export function initLinkAnimation(): void {
   const codeBody = document.getElementById("codeBody");
   const consoleText = document.getElementById("consoleText");
 
-  const rOrig = document.getElementById("rOrig");
+  const maybeROrig = document.getElementById("rOrig");
   const aOrig = document.getElementById("aOrig");
-  const aSym = document.getElementById("aSym");
+  const maybeASym = document.getElementById("aSym");
   const symX = document.getElementById("symX");
-  const nlinkChip = document.getElementById("nlinkChip");
-  const nlinkText = document.getElementById("nlinkText");
+  const maybeNlinkChip = document.getElementById("nlinkChip");
+  const maybeNlinkText = document.getElementById("nlinkText");
   const catFail = document.getElementById("catFail");
   const catHard = document.getElementById("catHard");
   const moralText = document.getElementById("moralText");
@@ -44,12 +44,12 @@ export function initLinkAnimation(): void {
     !statusBadge ||
     !codeBody ||
     !consoleText ||
-    !rOrig ||
+    !maybeROrig ||
     !aOrig ||
-    !aSym ||
+    !maybeASym ||
     !symX ||
-    !nlinkChip ||
-    !nlinkText ||
+    !maybeNlinkChip ||
+    !maybeNlinkText ||
     !catFail ||
     !catHard ||
     !moralText ||
@@ -60,6 +60,11 @@ export function initLinkAnimation(): void {
     console.warn("Animación symlink-hardlink: faltan elementos del DOM.");
     return;
   }
+  const stage = stageEl;
+  const rOrig = maybeROrig;
+  const aSym = maybeASym;
+  const nlinkChip = maybeNlinkChip;
+  const nlinkText = maybeNlinkText;
 
   const file = fileNameEl;
   const badge = statusBadge;
