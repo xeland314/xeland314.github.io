@@ -68,7 +68,7 @@ export const projectDataEN = [
     title: "WhatsApp Chat Analyzer",
     slug: "chat-analyzer",
     description:
-      "A WhatsApp chat analysis tool developed in Dart/Flutter and Rust. Avaible on Windows, Linux and Android. It provides a simple UI to understand a group interaction in a WhatsApp chat, statistics per user and sentiment analysis. Everything is calculated on your own device without an internet conection. You can analyze 100000 messages in just 10 seconds.",
+      "A WhatsApp chat analysis tool developed in Dart/Flutter and Rust. Avaible on Windows, Linux and Android. It provides a simple UI to understand a group interaction in a WhatsApp chat, statistics per user and sentiment analysis. Everything is calculated on your own device without an internet conection. You can analyze up to 100,000 messages in under 10 seconds.",
     shortDescription:
       "Analyze up to 100,000 messages in under 10 seconds, 100% local with no cloud data sharing.",
     githubLink: "https://github.com/xeland314/chat-analyzer",
