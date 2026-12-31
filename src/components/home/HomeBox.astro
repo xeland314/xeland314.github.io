@@ -6,7 +6,6 @@ import CopyEmail from "../common/CopyEmail.astro";
 import { getProjects, getPosts, getBlogs, getCertificates, type Lang } from "../../data/content";
 import { SPRITE_COLORS, SPRITE_H, SPRITE_W, spritePaths } from "../../data/logo-sprite";
 import { PROFILE } from "../../data/profile";
-import { CAPABILITIES } from "../../data/capabilities";
 import { projectHref } from "../../utils/projectLink";
 import { TOOLS } from "../bentos/tools-data";
 import { ANIMATIONS } from "../bentos/animations-data";
@@ -15,7 +14,6 @@ import { STUDY_CASES } from "../study-cases/study-cases-data";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const profile = PROFILE[lang];
-const tags = CAPABILITIES[lang].items.map((c) => c.tag);
 
 type Row = [date: string, title: string, place: string];
 const T = {
@@ -189,7 +187,6 @@ const certTotal = getCertificates(lang).length;
       <p class="rubro">{profile.eyebrow}</p>
       <h1>Christopher Villamarín</h1>
       <p class="lead">{profile.headline}</p>
-      <p class="resumen">{profile.summary}</p>
       <div class="acciones">
         <a class="principal" href={`/${lang}/contact/`}>{T.contact}</a>
         <a href={`/${lang}/projects/`}>{T.explore}</a>
@@ -200,8 +197,7 @@ const certTotal = getCertificates(lang).length;
         {profile.about.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
         <div><dt>{T.email}</dt><dd><CopyEmail lang={lang} /></dd></div>
       </dl>
-      <ul class="etiquetas">{tags.map((t) => <li>{t}</li>)}</ul>
-      <SocialLinks lang={lang} />
+      <div class="redes"><SocialLinks lang={lang} /></div>
     </div>
   </section>
 
@@ -298,14 +294,13 @@ const certTotal = getCertificates(lang).length;
   .hola { display: grid; gap: 1.5rem; border-width: 10px; border-radius: 26px; box-shadow: 0 8px 0 -2px var(--hondo); }
   .hola h1 { font-size: clamp(2.1rem, 5.4vw, 4rem); line-height: .95; }
   .hola .lead { max-width: 38rem; font-size: clamp(1.1rem, 1.7vw, 1.3rem); }
-  .gato { width: 11rem; }
+  .gato { width: 11rem; justify-self: center; }
+  /* centrados: sin el margen izquierdo con que SocialLinks alinea los iconos al texto */
+  .hola .redes > :global(ul) { justify-content: center; margin: 1rem 0 0; }
   .datos { border-top: 1px solid var(--pared); }
-  .resumen { max-width: 38rem; }
   .hola .acciones { margin-top: 1.4rem; }
   .rubro { margin-bottom: .6rem; color: var(--acento); font-size: .8rem; font-weight: 600; }
-  .etiquetas { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
-  .etiquetas li { padding: .15rem .6rem; border: 1px solid var(--pared); border-radius: 999px; background: var(--ficha); color: var(--tinta); font-size: .78rem; font-weight: 600; }
-  .datos div { display: grid; grid-template-columns: 5rem 1fr; gap: .75rem; padding: .35rem 0; border-bottom: 1px solid var(--pared); }
+  .datos div { display: grid; grid-template-columns: 6rem 1fr; gap: .75rem; padding: .35rem 0; border-bottom: 1px solid var(--pared); }
   .datos dd { color: var(--tinta); font-weight: 600; }
   .datos :global(button) { color: var(--acento); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 
@@ -405,7 +400,10 @@ const certTotal = getCertificates(lang).length;
     .grupos > div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; }
     .grupos h3 { margin: .3rem 0 0; }
   }
-  @media (max-width: 1023px) { .tira { --n: 2; } }
+  @media (max-width: 1023px) {
+    .tira { --n: 2; }
+    .hola .acciones { justify-content: center; }
+  }
   @media (max-width: 639px) {
     .hola { border-width: 7px; border-radius: 22px; }
     .tira { grid-auto-columns: 82%; }
