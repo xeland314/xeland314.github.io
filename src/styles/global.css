@@ -143,9 +143,9 @@ html {
   animation-duration: .4s;
   animation-timing-function: cubic-bezier(.3, 1, .4, 1);
 }
-/* el texto escala por su altura, sin deformarse */
+/* el texto escala sin deformarse ni salirse, aunque cambie de número de líneas */
 ::view-transition-old(vt-title),
-::view-transition-new(vt-title) { width: auto; height: 100%; }
+::view-transition-new(vt-title) { width: 100%; height: 100%; object-fit: contain; object-position: left top; }
 ::view-transition-old(vt-cover),
 ::view-transition-new(vt-cover) { height: 100%; object-fit: cover; object-position: top; }
 /* Astro solo incluye esta regla en páginas con directivas transition:* */
