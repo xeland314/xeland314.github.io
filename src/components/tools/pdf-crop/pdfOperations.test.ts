@@ -9,7 +9,8 @@ import {
   FULL_RECT,
   validateNormalizedRect,
 } from "./pdfOperations";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, degrees } from "pdf-lib";
+import { rectToCanvasRegion, totalRotation, visualToOriginalRect } from "./pdfOperations";
 
 describe("parsePageIntervals", () => {
   it("single page", () => {
@@ -146,5 +147,30 @@ describe("PDF order preservation (bug desorden al recortar)", () => {
     const finalBox = reloaded.getPage(0).getCropBox();
     expect(finalBox.width).toBeCloseTo(480, 0);
     // if we had used getSize (cropBox size 480) second time, would be 384 -> drift
+  });
+});
+
+describe("página girada", () => {
+  it("el giro del usuario se suma al que ya trae el PDF", async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([600, 800]);
+    page.setRotation(degrees(90));
+    page.setRotation(degrees(totalRotation(page.getRotation().angle, 90)));
+    expect(page.getRotation().angle).toBe(180);
+    expect(totalRotation(270, 90)).toBe(0);
+    expect(totalRotation(-90, 0)).toBe(270);
+  });
+
+  it("el recorte rasterizado es lo que se ve: quitar arriba quita arriba", () => {
+    expect(rectToCanvasRegion({ x: 0, y: 0.1, w: 1, h: 0.9 }, 1200, 1600)).toEqual({ sx: 0, sy: 160, sw: 1200, sh: 1440 });
+  });
+
+  it("visualToOriginalRect lleva el marco a la página sin girar", () => {
+    const r = { x: 0.1, y: 0.2, w: 0.3, h: 0.4 };
+    const casos = { 0: [0.1, 0.2, 0.3, 0.4], 90: [0.2, 0.6, 0.4, 0.3], 180: [0.6, 0.4, 0.3, 0.4], 270: [0.4, 0.1, 0.4, 0.3] };
+    for (const [rot, [x, y, w, h]] of Object.entries(casos)) {
+      const o = visualToOriginalRect(r, Number(rot) as 0 | 90 | 180 | 270);
+      expect([o.x, o.y, o.w, o.h].map((v) => +v.toFixed(10))).toEqual([x, y, w, h]);
+    }
   });
 });

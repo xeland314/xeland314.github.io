@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { PDFDocument, degrees } from "pdf-lib";
-import { parsePageIntervals, normalizedRectToCropBox, FULL_RECT, isFullRect, clampRect } from "./pdfOperations";
+import { parsePageIntervals, normalizedRectToCropBox, FULL_RECT, isFullRect, clampRect, totalRotation, visualToOriginalRect, rectToCanvasRegion } from "./pdfOperations";
 import type { NormalizedRect } from "./pdfOperations";
 import { syncRectsForSelection, reindexRectsAfterDelete, reindexRectsAfterExtract, buildReorderOrder, reorderArray, reindexMapAfterReorder, reorderSelectedSet } from "./cropSync";
 import { saveSession, loadSession, clearSession, listProjects, saveProject, getProject, deleteProject, duplicateProject, exportProjectJson, importProjectJson, base64ToBytes } from "./storage";
@@ -9,7 +9,7 @@ import PageCard from "./PageCard";
 import PreviewModal from "./PreviewModal";
 import { generateThumbnails, thumbKey } from "./thumbnail";
 import { detectCropBatchRects, detectSmartBatchWithQuads } from "./autoCrop";
-import { warpImageData } from "./warp";
+import { warpImageData, moveQuadCorner } from "./warp";
 import type { Quad as WarpQuad, Point } from "./warp";
 import * as pdfjsLib from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
@@ -25,14 +25,6 @@ function cloneBytes(b: Uint8Array) { return new Uint8Array(b); }
 function cloneRects(m: Map<number, NormalizedRect>) { return new Map(Array.from(m.entries()).map(([k,v])=>[k,{...v}])); }
 function cloneRots(m: Map<number, PageRotation>) { return new Map(m); }
 function cloneQuads(m: Map<number, Quad>) { return new Map(Array.from(m.entries()).map(([k,v])=>[k, v.map(p=>({ ...p } as Point)) as Quad])); }
-// visual (pantalla) -> original para pdf-lib: el CropBox siempre en coords sin rotar, rotation es flag separado
-function visualToOriginalRect(r: NormalizedRect, rot: PageRotation): NormalizedRect {
-  if (!rot) return r;
-  if (rot===90) return { x: r.y, y: 1 - r.x - r.w, w: r.h, h: r.w };
-  if (rot===180) return { x: 1 - r.x - r.w, y: 1 - r.y - r.h, w: r.w, h: r.h };
-  // 270
-  return { x: 1 - r.y - r.h, y: r.x, w: r.h, h: r.w };
-}
 function reindexQuadsAfterDelete(quads: Map<number, Quad>, kept: number[]): Map<number, Quad> {
   const pos = new Map(kept.map((old,i)=>[old,i] as const));
   const next = new Map<number, Quad>();
@@ -354,7 +346,6 @@ export default function PdfCropper() {
     });
   }, []);
   const handleQuadPoint = useCallback((idx:number, pIdx:number, pt:{x:number,y:number})=>{
-    const clampPt = (p:{x:number,y:number})=> ({ x: Math.max(0,Math.min(1, p.x)), y: Math.max(0,Math.min(1, p.y)) });
     setQuads(prev=>{
       const next = new Map(prev);
       const q = next.get(idx);
@@ -362,8 +353,8 @@ export default function PdfCropper() {
       const cur = q[pIdx];
       const dx = pt.x - cur.x;
       const dy = pt.y - cur.y;
-      const nq = q.map(p=>({ ...p })) as Quad;
-      nq[pIdx] = clampPt(pt);
+      const nq = moveQuadCorner(q, pIdx, pt);
+      if (!nq) return prev; // dejaría de ser convexo: la esquina se queda donde estaba
       next.set(idx, nq);
       // sync solo trapecios entre trapecios en seleccion multiple (rects separados via syncRectsForSelection)
       if (selected.has(idx) && selected.size > 1) {
@@ -372,9 +363,8 @@ export default function PdfCropper() {
           const oq = next.get(other);
           if (!oq) continue;
           const op = oq[pIdx];
-          const nqOther = oq.map(p=>({ ...p })) as Quad;
-          nqOther[pIdx] = clampPt({ x: op.x + dx, y: op.y + dy });
-          next.set(other, nqOther);
+          const nqOther = moveQuadCorner(oq, pIdx, { x: op.x + dx, y: op.y + dy });
+          if (nqOther) next.set(other, nqOther);
         }
       }
       return next;
@@ -561,8 +551,8 @@ export default function PdfCropper() {
         for (let idx = 0; idx < pageCount; idx++) {
           const quad = quads.get(idx);
           if (quad) {
-            const rot = (rotations.get(idx) ?? 0) as PageRotation;
             const page = await pdfjsDoc.getPage(idx + 1);
+            const rot = totalRotation(page.rotate, rotations.get(idx) ?? 0);
             const vp1 = page.getViewport({ scale: 1, rotation: rot as number });
             const targetW = 1200;
             const scale = targetW / vp1.width;
@@ -591,8 +581,8 @@ export default function PdfCropper() {
             pg.drawImage(jpg, { x: 0, y: 0, width: warped.width, height: warped.height });
           } else if (cropRects.get(idx) && !isFullRect(cropRects.get(idx)!)) {
             // página sin quad pero con recorte rectangular: rasteriza
-            const rot = (rotations.get(idx) ?? 0) as PageRotation;
             const page = await pdfjsDoc.getPage(idx + 1);
+            const rot = totalRotation(page.rotate, rotations.get(idx) ?? 0);
             const vp1 = page.getViewport({ scale: 1, rotation: rot as number });
             const targetW = 1200;
             const scale = targetW / vp1.width;
@@ -609,11 +599,7 @@ export default function PdfCropper() {
             const rect = cropRects.get(idx);
             let outCanvas: HTMLCanvasElement = canvas;
             if(rect && !isFullRect(rect)){
-              const origRect = visualToOriginalRect(rect, rot);
-              const sx = Math.round(origRect.x * canvas.width);
-              const sy = Math.round((1-origRect.y-origRect.h) * canvas.height);
-              const sw = Math.round(origRect.w * canvas.width);
-              const sh = Math.round(origRect.h * canvas.height);
+              const { sx, sy, sw, sh } = rectToCanvasRegion(rect, canvas.width, canvas.height);
               const tmp=document.createElement("canvas");
               tmp.width=sw; tmp.height=sh;
               tmp.getContext("2d")!.drawImage(canvas, sx, sy, sw, sh, 0,0,sw,sh);
@@ -633,14 +619,13 @@ export default function PdfCropper() {
             const mh = media.height || copied.getSize().height;
             const mx = media.x || 0, my = media.y || 0;
             const rect = cropRects.get(idx);
+            const rot = totalRotation(copied.getRotation().angle, rotations.get(idx) ?? 0);
             if (rect && !isFullRect(rect)) {
-              const rot = (rotations.get(idx) ?? 0) as PageRotation;
               const origRect = visualToOriginalRect(rect, rot);
               const box = normalizedRectToCropBox(origRect, mw, mh);
               copied.setCropBox(mx + box.x, my + box.y, box.width, box.height);
             }
-            const rot = rotations.get(idx);
-            if (rot) copied.setRotation(degrees(rot));
+            if (rotations.get(idx)) copied.setRotation(degrees(rot));
             dstDoc.addPage(copied);
           }
         }
@@ -656,7 +641,7 @@ export default function PdfCropper() {
           const mw = media.width || page.getSize().width;
           const mh = media.height || page.getSize().height;
           const mx = media.x || 0; const my = media.y || 0;
-          const rot = (rotations.get(idx) ?? 0) as PageRotation;
+          const rot = totalRotation(page.getRotation().angle, rotations.get(idx) ?? 0);
           const origRect = visualToOriginalRect(rect, rot);
           const box = normalizedRectToCropBox(origRect, mw, mh);
           page.setCropBox(mx + box.x, my + box.y, box.width, box.height);
@@ -664,7 +649,7 @@ export default function PdfCropper() {
         for (const [idx, deg] of rotations.entries()) {
           if (idx < 0 || idx >= doc.getPageCount()) continue;
           const page = doc.getPage(idx);
-          page.setRotation(degrees(deg));
+          page.setRotation(degrees(totalRotation(page.getRotation().angle, deg)));
         }
         outBytes = await doc.save();
       }

@@ -1,0 +1,5 @@
+name = "RecortarPdf"
+defaultTargets = ["RecortarPdf"]
+
+[[lean_lib]]
+name = "RecortarPdf"

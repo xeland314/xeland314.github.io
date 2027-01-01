@@ -1,3 +1,5 @@
+import type { PageRotation } from "./storage";
+
 export interface CropPercents {
   top: number;
   bottom: number;
@@ -41,6 +43,29 @@ export function normalizedRectToCropBox(rect: NormalizedRect, mediaWidth: number
   const width = c.w * mediaWidth;
   const height = c.h * mediaHeight;
   return { x, y, width, height };
+}
+
+/** Giro final de la página: el que ya trae el PDF (/Rotate) más el del usuario. */
+export function totalRotation(pageRotation: number, userRotation: number): PageRotation {
+  return ((((pageRotation + userRotation) % 360) + 360) % 360) as PageRotation;
+}
+
+/** Visual (pantalla) -> original para pdf-lib: el CropBox va siempre en coords sin girar. */
+export function visualToOriginalRect(r: NormalizedRect, rot: PageRotation): NormalizedRect {
+  if (!rot) return r;
+  if (rot === 90) return { x: r.y, y: 1 - r.x - r.w, w: r.h, h: r.w };
+  if (rot === 180) return { x: 1 - r.x - r.w, y: 1 - r.y - r.h, w: r.w, h: r.h };
+  return { x: 1 - r.y - r.h, y: r.x, w: r.h, h: r.w };
+}
+
+/** Región en píxeles de un lienzo ya girado: el lienzo es lo que se ve, así que no se transforma. */
+export function rectToCanvasRegion(r: NormalizedRect, width: number, height: number) {
+  return {
+    sx: Math.round(r.x * width),
+    sy: Math.round(r.y * height),
+    sw: Math.round(r.w * width),
+    sh: Math.round(r.h * height),
+  };
 }
 
 export function cropPercentsToRect(c: CropPercents): NormalizedRect {

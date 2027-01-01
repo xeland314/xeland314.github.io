@@ -145,6 +145,7 @@ import * as pdfjsLib from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
 if (!pdfjsLib.GlobalWorkerOptions.workerSrc) pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 import { detectTrapezoidQuad } from "./detectQuad";
+import { isConvexQuad } from "./warp";
 import type { Quad } from "./storage";
 
 export async function detectCropForPage(
@@ -482,6 +483,7 @@ export async function detectSmartBatchWithQuads(
           // inteligente nunca corta izquierda: fuerza x=0
           quad = [{x:0,y:quad[0].y},{x:quad[1].x,y:quad[1].y},{x:quad[2].x,y:quad[2].y},{x:0,y:quad[3].y}] as Quad;
         }
+        if (!isConvexQuad(quad)) { await new Promise(r=>setTimeout(r,0)); continue; }
         quads.set(i, quad);
         onProgress?.(i+1, pageCount, rects[i], quad);
       }

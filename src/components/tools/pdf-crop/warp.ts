@@ -48,18 +48,33 @@ export function getPerspectiveTransform(src: Quad, dst: Quad): number[][] {
   ];
 }
 
-function invert3x3(m: number[][]): number[][] {
-  const a = m[0][0], b = m[0][1], c = m[0][2];
-  const d = m[1][0], e = m[1][1], f = m[1][2];
-  const g = m[2][0], h = m[2][1], i = m[2][2];
-  const det = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
-  if (Math.abs(det) < 1e-12) return m;
-  const invDet = 1 / det;
-  return [
-    [(e * i - f * h) * invDet, (c * h - b * i) * invDet, (b * f - c * e) * invDet],
-    [(f * g - d * i) * invDet, (a * i - c * g) * invDet, (c * d - a * f) * invDet],
-    [(d * h - e * g) * invDet, (b * g - a * h) * invDet, (a * e - b * d) * invDet],
-  ];
+// Giro en b al ir de a a c (doble del área con signo); positivo = horario en pantalla
+function turn(a: Point, b: Point, c: Point): number {
+  return (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y);
+}
+
+/**
+ * Estrictamente convexo y en orden TL,TR,BR,BL (coordenadas normalizadas 0-1). Es la condición exacta
+ * para que el warp no divida entre cero en ningún píxel: formal/RecortarPdf/Trapecio.lean.
+ * `min` descarta también los casi aplastados.
+ */
+export function isConvexQuad([tl, tr, br, bl]: Quad, min = 1e-3): boolean {
+  return turn(tr, br, bl) > min && turn(br, bl, tl) > min && turn(bl, tl, tr) > min && turn(tl, tr, br) > min;
+}
+
+/** Área de un cuadrilátero convexo (fórmula de los cordones). */
+export function quadArea([tl, tr, br, bl]: Quad): number {
+  return Math.abs(turn(bl, tl, tr) + turn(tr, br, bl)) / 2;
+}
+
+/**
+ * Mueve una esquina, limitada a 0-1. Devuelve null si el trapecio dejaría de ser convexo.
+ * Si ya no lo era (sesiones guardadas antes de esta comprobación), deja moverla para poder repararlo.
+ */
+export function moveQuadCorner(quad: Quad, corner: number, pt: Point): Quad | null {
+  const clamp = (v: number) => Math.max(0, Math.min(1, v));
+  const next = quad.map((p, i) => (i === corner ? { x: clamp(pt.x), y: clamp(pt.y) } : { ...p })) as Quad;
+  return isConvexQuad(next) || !isConvexQuad(quad) ? next : null;
 }
 
 // warp src ImageData via quad (src en píxeles) a rect W×H
@@ -71,8 +86,9 @@ export function warpImageData(src: ImageData, srcQuad: Quad, dstW: number, dstH:
     { x: dstW, y: dstH },
     { x: 0, y: dstH },
   ];
-  const H = getPerspectiveTransform(srcQuad, dstQuad);
-  const Hinv = invert3x3(H);
+  // directo destino -> origen: con un trapecio convexo siempre tiene solución. Calcular origen -> destino
+  // e invertir falla (página negra) si los lados prolongados se cortan en la esquina (0,0)
+  const Hinv = getPerspectiveTransform(dstQuad, srcQuad);
   const sData = src.data;
   const sW = src.width, sH = src.height;
   const dData = dst.data;

@@ -1,4 +1,5 @@
-import type { Quad, QuadPoint } from "./storage";
+import type { Quad } from "./storage";
+import { isConvexQuad, quadArea } from "./warp";
 
 function linearFitYX(points: { y: number; x: number }[]): { a: number; b: number } | null {
   if (points.length < 10) return null;
@@ -106,8 +107,8 @@ export function detectTrapezoidQuad(imageData: ImageData, opts?: { paperThr?: nu
   ];
   // valida dentro 0-1 con pequeño margen y área >40%
   for (const p of quadPx) if (p.x < -0.05 || p.x > 1.05 || p.y < -0.05 || p.y > 1.05) return null;
-  const area = Math.abs((quadPx[1].x - quadPx[0].x) * (quadPx[3].y - quadPx[0].y) - (quadPx[3].x - quadPx[0].x) * (quadPx[1].y - quadPx[0].y) + (quadPx[2].x - quadPx[1].x) * (quadPx[2].y - quadPx[1].y));
-  // aproximado área normalizada 0-1, si <0.35 es ruido
+  const area = quadArea(quadPx);
+  // área normalizada 0-1, si <0.35 es ruido
   if (area < 0.35) return null;
   // si casi rectángulo y sin perspectiva, no vale la pena warp
   if (isNearRect) {
@@ -119,5 +120,5 @@ export function detectTrapezoidQuad(imageData: ImageData, opts?: { paperThr?: nu
   }
   // clamp 0-1
   for (const p of quadPx) { p.x = Math.max(0, Math.min(1, p.x)); p.y = Math.max(0, Math.min(1, p.y)); }
-  return quadPx;
+  return isConvexQuad(quadPx) ? quadPx : null;
 }
