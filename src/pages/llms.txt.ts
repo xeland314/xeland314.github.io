@@ -14,7 +14,6 @@ export const GET: APIRoute = async () => {
   const projectsEs = getProjects('es');
 
   const labSlugs = ['pdf-tools', 'git-evolution', 'code-to-img', 'code-to-video'];
-  const catalogSlugs = ['inventario', 'urlshortener', 'geocoding-api', 'post-metrics', 'codecraft-estimator'];
 
   const list = (slugs: string[]) =>
     slugs
@@ -88,9 +87,6 @@ ${list(FEATURED_PROJECTS)}
 
 ## Laboratorio y herramientas
 ${list(labSlugs)}
-
-## Otros proyectos del catálogo
-${list(catalogSlugs)}
 
 ## Herramientas para agentes de IA (WebMCP, experimental)
 

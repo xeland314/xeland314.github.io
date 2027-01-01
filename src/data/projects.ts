@@ -176,6 +176,7 @@ export const projectData = [
     demoLink: "https://codecraft-estimator.vercel.app/",
     tags: ["IA", "TypeScript", "Next.js"],
     image: "/images/optimized/projects/codecraft-estimator/card.avif",
+    isVisible: false,
   },
   {
     title: "API de Geocodificación con Caché Inteligente",
@@ -207,6 +208,7 @@ export const projectData = [
     githubLink: "https://github.com/xeland314/post_metrics",
     tags: ["Go", "React", "SQLite", "IA", "Gemini", "TailwindCSS", "Cyberpunk"],
     image: "/images/optimized/projects/post-metrics/card.avif",
+    isVisible: false,
   },
   {
     title: "Presentador de Diapositivas Markdown en C",

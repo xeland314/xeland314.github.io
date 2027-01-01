@@ -192,6 +192,7 @@ export const projectDataEN = [
     demoLink: "https://codecraft-estimator.vercel.app/",
     tags: ["AI", "Gemini", "TypeScript", "Next.js"],
     image: "/images/optimized/projects/codecraft-estimator/card.avif",
+    isVisible: false,
     lang: "en",
   },
   {
@@ -225,6 +226,7 @@ export const projectDataEN = [
     githubLink: "https://github.com/xeland314/post_metrics",
     tags: ["Go", "React", "SQLite", "AI", "Gemini", "TailwindCSS", "Cyberpunk"],
     image: "/images/optimized/projects/post-metrics/card.avif",
+    isVisible: false,
     lang: "en",
   },
   {
