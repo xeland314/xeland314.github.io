@@ -1,28 +1,10 @@
 import type { APIRoute } from "astro";
-import satori from "satori";
-import { html } from "satori-html";
 import sharp from "sharp";
-import fs from "node:fs";
-import path from "node:path";
+import { C, dataUri, pixelSvg } from "../../utils/pixelSvg";
 
 // Banner del README (GitHub) y de LinkedIn con la estética de pixel-desk:
 // pared negra con cuadrícula, fuentes pixel, barra de pestañas naranja y el
 // gato sobre el escritorio dentro de una pantalla de pared.
-
-const C = {
-  bg: "#0b0b0b",
-  grid: "#1a1a1a",
-  orange: "#f1a449",
-  cream: "#f9e6c6",
-  sage: "#9c9e8f",
-  ok: "#7cfb4c",
-  floor: "#141414",
-  frame: "#6b6b6b",
-  frameDark: "#4a4a4a",
-  bar: "#1e1e1e",
-};
-
-const font = (file: string) => fs.readFileSync(path.resolve("public/fonts/pixel", file));
 
 export function getStaticPaths() {
   return [
@@ -51,10 +33,10 @@ export const GET: APIRoute = async ({ params }) => {
     .resize(shotW, shotH, { kernel: "nearest" })
     .png()
     .toBuffer();
-  const shotSrc = `data:image/png;base64,${shot.toString("base64")}`;
+  const shotSrc = dataUri("png", shot);
   const textLeft = isLinkedIn ? 200 : 32;
 
-  const template = html`
+  const template = `
     <div
       style="display: flex; position: relative; width: 100%; height: 100%;
         background-color: ${C.bg};
@@ -114,23 +96,5 @@ export const GET: APIRoute = async ({ params }) => {
     </div>
   `;
 
-  const svg = await satori(template as Parameters<typeof satori>[0], {
-    width,
-    height,
-    fonts: [
-      { name: "Press Start 2P", data: font("PressStart2P-Regular.ttf"), weight: 400, style: "normal" },
-      { name: "Silkscreen", data: font("Silkscreen-Regular.ttf"), weight: 400, style: "normal" },
-      { name: "VT323", data: font("VT323-Regular.ttf"), weight: 400, style: "normal" },
-    ],
-  });
-
-  const svgBuffer = Buffer.from(svg);
-
-  return new Response(svgBuffer, {
-    headers: {
-      "Content-Type": "image/svg+xml",
-      "Content-Length": svgBuffer.length.toString(),
-      "Cache-Control": "public, max-age=3600, must-revalidate",
-    },
-  });
+  return pixelSvg(template, width, height);
 };
