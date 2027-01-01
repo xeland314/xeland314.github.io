@@ -24,7 +24,7 @@ export const PROFILE: Record<Lang, Profile> = {
   es: {
     eyebrow: "Backend · Sistemas Local-First · Infraestructura & IA",
     headline: "Diseño sistemas backend, automatización operativa y software offline-first que funcionan sin fricción ni dependencias innecesarias.",
-    summary: "4 años construyendo APIs de alta disponibilidad, pipelines de OCR y telemetría (+100k eventos/mes) y herramientas compiladas en un solo binario (Go, Python, Rust, C).",
+    summary: "4 años construyendo APIs de alta disponibilidad, pipelines de OCR, telemetría para unos 200 dispositivos GPS y herramientas compiladas en un solo binario (Go, Python, Rust, C).",
     seoTitle: "Christopher Villamarín - Desarrollador Backend | Local-First, Infraestructura e IA",
     seoDescription: "Desarrollador backend e infraestructura en Quito, Ecuador. APIs, pipelines de OCR y telemetría, automatización Linux y software offline-first en Go, Python, Rust y C.",
     about: {
@@ -35,7 +35,7 @@ export const PROFILE: Record<Lang, Profile> = {
       pillars: [
         {
           title: "Sistemas críticos y procesamiento de datos",
-          text: "He diseñado pipelines de telemetría capaces de ingerir más de 100,000 eventos mensuales con alertas en tiempo real (<30 s), sistemas de validación documental con OCR (Tesseract, RapidOCR) y backends con almacenamiento cifrado.",
+          text: "He construido telemetría para unos 200 dispositivos GPS, con consulta de alarmas cada 30 s y avisos por WhatsApp, sistemas de validación documental con OCR (Tesseract, RapidOCR) y backends con almacenamiento cifrado.",
         },
         {
           title: "Automatización, redes y operaciones Linux",
@@ -57,7 +57,7 @@ export const PROFILE: Record<Lang, Profile> = {
   en: {
     eyebrow: "Backend · Local-First Systems · Infrastructure & AI",
     headline: "I architect backend systems, operational automation, and offline-first software built to run with minimal overhead.",
-    summary: "4 years shipping resilient APIs, real-time telemetry and OCR pipelines (100k+ monthly events), and single-binary tools in Go, Python, Rust, and C.",
+    summary: "4 years shipping resilient APIs, OCR pipelines, telemetry for about 200 GPS devices, and single-binary tools in Go, Python, Rust, and C.",
     seoTitle: "Christopher Villamarín - Backend Engineer | Local-First, Infrastructure & AI",
     seoDescription: "Backend and systems engineer in Quito, Ecuador. APIs, telemetry and OCR pipelines, Linux automation, and offline-first software in Go, Python, Rust, and C.",
     about: {
@@ -68,7 +68,7 @@ export const PROFILE: Record<Lang, Profile> = {
       pillars: [
         {
           title: "High-throughput backends & data pipelines",
-          text: "Built fleet telemetry ingestion systems processing 100,000+ monthly events with sub-30s critical alerting, automated OCR document validation pipelines (Tesseract, RapidOCR), and encrypted storage APIs.",
+          text: "Built telemetry for about 200 GPS devices, polling alarms every 30 s and sending WhatsApp alerts, automated OCR document validation pipelines (Tesseract, RapidOCR), and encrypted storage APIs.",
         },
         {
           title: "Linux operations, networking & automation",
