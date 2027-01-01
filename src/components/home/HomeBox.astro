@@ -94,7 +94,8 @@ const projectItems: Item[] = getProjects(lang, { featured: true })
     links: ([[T.code, p.githubLink], ["Demo", p.demoLink]] as [string, string | null | undefined][]).filter((l): l is [string, string] => !!l[1]) }));
 
 const serviAuto = STUDY_CASES.find((c) => c.slug === "taller-servi-auto")!;
-projectItems.push({
+// Antes del último: pixel-desk cierra la sección
+projectItems.splice(-1, 0, {
   href: `/${lang}/study-cases/${serviAuto.slug}/`, title: serviAuto.client, text: serviAuto.summary[lang],
   tags: T.serviAutoTags, links: [[T.site, serviAuto.liveUrl]],
 });
@@ -104,7 +105,6 @@ projectItems.push({
 const ADVENT = "interactive-advent-calendar";
 const LAB_ICONS = {
   [ADVENT]: `<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v9H5v-9"/><path d="M12 8S10 3 7.5 3a2.5 2.5 0 0 0 0 5"/><path d="M12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>`,
-  "pixel-desk": `<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>`,
   "git-evolution": `<path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>`,
 };
 const tool = (t: (typeof TOOLS)[number]): Item => ({ href: t.href, title: t.title[lang], text: t.description[lang], icon: t.icon });

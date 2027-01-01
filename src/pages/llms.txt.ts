@@ -13,8 +13,8 @@ const capabilities = (c: typeof CAPABILITIES.es) =>
 export const GET: APIRoute = async () => {
   const projectsEs = getProjects('es');
 
-  const labSlugs = ['pdf-tools', 'pixel-desk', 'git-evolution', 'code-to-img', 'code-to-video'];
-  const catalogSlugs = ['urlshortener', 'geocoding-api', 'post-metrics', 'codecraft-estimator'];
+  const labSlugs = ['pdf-tools', 'git-evolution', 'code-to-img', 'code-to-video'];
+  const catalogSlugs = ['inventario', 'urlshortener', 'geocoding-api', 'post-metrics', 'codecraft-estimator'];
 
   const list = (slugs: string[]) =>
     slugs

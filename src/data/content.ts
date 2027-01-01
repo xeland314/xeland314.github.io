@@ -67,7 +67,7 @@ const withIds = <T extends { id: number }>(rows: Record<string, any>[], defaults
   rows.map((r, i) => ({ ...defaults, ...r, id: i + 1 }) as T);
 
 /** Proyectos destacados, en el orden en que se muestran en la portada, el catálogo, /llms.txt y WebMCP. */
-export const FEATURED_PROJECTS = ["catsplash", "chat-analyzer", "inventario", "windows-diagnosis"];
+export const FEATURED_PROJECTS = ["catsplash", "chat-analyzer", "windows-diagnosis", "pixel-desk"];
 
 export const projects = withIds<Project>(
   [...projectData, ...projectDataEN] as Raw<Project>[],
