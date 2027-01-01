@@ -1,7 +1,7 @@
+import { findSidebar } from "page-detectors";
 import * as pdfjsLib from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
 import { PDFJS_WASM_URL } from "../../../utils/pdfjsWasm";
-import { findSidebar } from "./sidebar";
 if (!pdfjsLib.GlobalWorkerOptions.workerSrc) pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 
 const ANALYSIS_WIDTH = 800;

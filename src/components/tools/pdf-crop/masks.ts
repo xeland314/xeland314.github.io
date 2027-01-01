@@ -35,21 +35,3 @@ export function addMasks(current: NormalizedRect[], found: NormalizedRect[]): No
   for (const r of found) if (!out.some((o) => overlap(o, r) > 0.7)) out.push(r);
   return out;
 }
-
-export interface Face extends NormalizedRect { score: number }
-
-/** Deja una sola detección por cara, la más segura. */
-export function bestFaces(faces: Face[]): Face[] {
-  const out: Face[] = [];
-  for (const f of [...faces].sort((a, b) => b.score - a.score)) {
-    if (!out.some((o) => overlap(o, f) > 0.3)) out.push(f);
-  }
-  return out;
-}
-
-/** El detector marca de cejas a barbilla: se amplía para tapar también pelo, orejas y cuello. */
-export function padFace({ x, y, w, h }: NormalizedRect): NormalizedRect {
-  const x0 = Math.max(0, x - w * 0.3), y0 = Math.max(0, y - h * 0.4);
-  const x1 = Math.min(1, x + w * 1.3), y1 = Math.min(1, y + h * 1.25);
-  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
-}

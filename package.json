@@ -30,6 +30,7 @@
     "leaflet": "^1.9.4",
     "lucide-react": "^1.44.0",
     "onnxruntime-web": "^1.31.1",
+    "page-detectors": "^0.1.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "prism-react-renderer": "^2.4.1",
