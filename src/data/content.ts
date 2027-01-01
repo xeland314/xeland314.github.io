@@ -69,12 +69,16 @@ const withIds = <T extends { id: number }>(rows: Record<string, any>[], defaults
 /** Proyectos destacados, en el orden en que se muestran en la portada, el catálogo, /llms.txt y WebMCP. */
 export const FEATURED_PROJECTS = ["catsplash", "chat-analyzer", "windows-diagnosis", "pixel-desk"];
 
+/** Proyectos de mis inicios: siguen en el catálogo, pero al final. */
+const EARLY_PROJECTS = ["geocoding-api", "urlshortener"];
+
 export const projects = withIds<Project>(
   [...projectData, ...projectDataEN] as Raw<Project>[],
   { isVisible: true, lang: "es" },
 ).map((p) => ({ ...p, isFeatured: FEATURED_PROJECTS.includes(p.slug) }));
 
-const featuredRank = (p: Project) => (p.isFeatured ? FEATURED_PROJECTS.indexOf(p.slug) : FEATURED_PROJECTS.length);
+const projectRank = (p: Project) =>
+  p.isFeatured ? FEATURED_PROJECTS.indexOf(p.slug) : FEATURED_PROJECTS.length + (EARLY_PROJECTS.includes(p.slug) ? 1 : 0);
 
 export const certificates = withIds<Certificate>(
   [...certificatesES, ...certificatesEN] as Raw<Certificate>[],
@@ -94,7 +98,7 @@ export const blogs = withIds<Blog>(
 // Comparación binaria de texto (igual que ORDER BY en SQLite).
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-/** Proyectos de un idioma: destacados primero (en su orden), luego por título. */
+/** Proyectos de un idioma: destacados primero (en su orden), luego por título y los de mis inicios al final. */
 export function getProjects(
   lang: string,
   opts: { featured?: boolean; visibleOnly?: boolean; limit?: number } = {},
@@ -106,7 +110,7 @@ export function getProjects(
         (!opts.featured || p.isFeatured) &&
         (!opts.visibleOnly || p.isVisible),
     )
-    .sort((a, b) => featuredRank(a) - featuredRank(b) || cmp(a.title, b.title));
+    .sort((a, b) => projectRank(a) - projectRank(b) || cmp(a.title, b.title));
   return opts.limit ? result.slice(0, opts.limit) : result;
 }
 
