@@ -1,7 +1,6 @@
-import { PDFJS_WASM_URL } from "../../../utils/pdfjsWasm";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { PDFDocument, degrees } from "pdf-lib";
-import { parsePageIntervals, normalizedRectToCropBox, FULL_RECT, isFullRect, clampRect, totalRotation, visualToOriginalRect, rectToCanvasRegion } from "./pdfOperations";
+import { PDFDocument } from "pdf-lib";
+import { parsePageIntervals, FULL_RECT, isFullRect, clampRect } from "./pdfOperations";
 import type { NormalizedRect } from "./pdfOperations";
 import { syncRectsForSelection, reindexRectsAfterDelete, reindexRectsAfterExtract, buildReorderOrder, reorderArray, reindexMapAfterReorder, reorderSelectedSet } from "./cropSync";
 import { saveSession, loadSession, clearSession, listProjects, saveProject, getProject, deleteProject, duplicateProject, exportProjectJson, importProjectJson, base64ToBytes } from "./storage";
@@ -10,11 +9,9 @@ import PageCard from "./PageCard";
 import PreviewModal from "./PreviewModal";
 import { generateThumbnails, thumbKey } from "./thumbnail";
 import { detectSidebarCuts } from "./autoCrop";
-import { warpImageData, moveQuadCorner } from "./warp";
-import type { Quad as WarpQuad, Point } from "./warp";
-import * as pdfjsLib from "pdfjs-dist";
-import workerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
-if (!pdfjsLib.GlobalWorkerOptions.workerSrc) pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+import { exportPdf } from "./exportPdf";
+import { moveQuadCorner } from "./warp";
+import type { Point } from "./warp";
 
 type UndoState = { bytes: Uint8Array; rects: Map<number, NormalizedRect>; rotations: Map<number, PageRotation>; quads: Map<number, Quad>; thumbs: string[] };
 
@@ -68,6 +65,7 @@ export default function PdfCropper() {
   const [undoStack, setUndoStack] = useState<UndoState[]>([]);
   const [redoStack, setRedoStack] = useState<UndoState[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [exportProgress, setExportProgress] = useState<{done:number; total:number} | null>(null);
   const [intervalsInput, setIntervalsInput] = useState("");
   const [currentProjectId, setCurrentProjectId] = useState<string|null>(null);
   const [projects, setProjects] = useState<PdfCropProject[]>([]);
@@ -520,130 +518,16 @@ export default function PdfCropper() {
     if(!pdfBytes) return;
     setIsProcessing(true);
     try {
-      let outBytes: Uint8Array = pdfBytes;
-      const hasCrop = Array.from(cropRects.values()).some(r => !isFullRect(r));
-      const hasRot = rotations.size > 0;
-      const hasQuad = quads.size > 0;
-      // Si hay quads, rasteriza páginas con warp
-      if (hasQuad) {
-        const srcDoc = await PDFDocument.load(pdfBytes);
-        const dstDoc = await PDFDocument.create();
-        // para no recargar pdfjs por cada página, usa un doc pdfjs
-        const pdfjsTask = pdfjsLib.getDocument({ data: pdfBytes.slice(0), wasmUrl: PDFJS_WASM_URL });
-        const pdfjsDoc = await pdfjsTask.promise;
-        for (let idx = 0; idx < pageCount; idx++) {
-          const quad = quads.get(idx);
-          if (quad) {
-            const page = await pdfjsDoc.getPage(idx + 1);
-            const rot = totalRotation(page.rotate, rotations.get(idx) ?? 0);
-            const vp1 = page.getViewport({ scale: 1, rotation: rot as number });
-            const targetW = 1200;
-            const scale = targetW / vp1.width;
-            const vp = page.getViewport({ scale, rotation: rot as number });
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.ceil(vp.width);
-            canvas.height = Math.ceil(vp.height);
-            const ctx = canvas.getContext("2d", { willReadFrequently: true });
-            if (!ctx) continue;
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            await page.render({ canvasContext: ctx as any, viewport: vp, canvas } as any).promise;
-            try { page.cleanup(); } catch {}
-            const srcData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const srcQuad: WarpQuad = quad.map(p=>({ x: p.x * canvas.width, y: p.y * canvas.height } as Point)) as WarpQuad;
-            const warped = warpImageData(srcData, srcQuad, canvas.width, canvas.height);
-            const outCanvas = document.createElement("canvas");
-            outCanvas.width = warped.width; outCanvas.height = warped.height;
-            const octx = outCanvas.getContext("2d")!;
-            octx.putImageData(warped, 0, 0);
-            const dataUrl = outCanvas.toDataURL("image/jpeg", 0.85);
-            const b64 = dataUrl.split(",")[1];
-            const jpgBytes = Uint8Array.from(atob(b64), c=>c.charCodeAt(0));
-            const jpg = await dstDoc.embedJpg(jpgBytes);
-            const pg = dstDoc.addPage([warped.width, warped.height]);
-            pg.drawImage(jpg, { x: 0, y: 0, width: warped.width, height: warped.height });
-          } else if (cropRects.get(idx) && !isFullRect(cropRects.get(idx)!)) {
-            // página sin quad pero con recorte rectangular: rasteriza
-            const page = await pdfjsDoc.getPage(idx + 1);
-            const rot = totalRotation(page.rotate, rotations.get(idx) ?? 0);
-            const vp1 = page.getViewport({ scale: 1, rotation: rot as number });
-            const targetW = 1200;
-            const scale = targetW / vp1.width;
-            const vp = page.getViewport({ scale, rotation: rot as number });
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.ceil(vp.width);
-            canvas.height = Math.ceil(vp.height);
-            const ctx = canvas.getContext("2d", { willReadFrequently: true });
-            if(!ctx) continue;
-            ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,canvas.width,canvas.height);
-            await page.render({ canvasContext: ctx as any, viewport: vp, canvas } as any).promise;
-            try{ page.cleanup(); }catch{}
-            // recorte rectangular si aplica: recorta canvas via drawImage
-            const rect = cropRects.get(idx);
-            let outCanvas: HTMLCanvasElement = canvas;
-            if(rect && !isFullRect(rect)){
-              const { sx, sy, sw, sh } = rectToCanvasRegion(rect, canvas.width, canvas.height);
-              const tmp=document.createElement("canvas");
-              tmp.width=sw; tmp.height=sh;
-              tmp.getContext("2d")!.drawImage(canvas, sx, sy, sw, sh, 0,0,sw,sh);
-              outCanvas=tmp;
-            }
-            const dataUrl = outCanvas.toDataURL("image/jpeg", 0.85);
-            const b64 = dataUrl.split(",")[1];
-            const jpgBytes = Uint8Array.from(atob(b64), c=>c.charCodeAt(0));
-            const jpg = await dstDoc.embedJpg(jpgBytes);
-            const pg = dstDoc.addPage([outCanvas.width, outCanvas.height]);
-            pg.drawImage(jpg, { x:0,y:0,width:outCanvas.width,height:outCanvas.height });
-          } else {
-            // página sin quad ni recorte raster: preserva vectorial con crop/rot si aplica
-            const [copied] = await dstDoc.copyPages(srcDoc, [idx]);
-            const media = copied.getCropBox(); // lo que muestra pdf.js; sin CropBox es el MediaBox
-            const mw = media.width || copied.getSize().width;
-            const mh = media.height || copied.getSize().height;
-            const mx = media.x || 0, my = media.y || 0;
-            const rect = cropRects.get(idx);
-            const rot = totalRotation(copied.getRotation().angle, rotations.get(idx) ?? 0);
-            if (rect && !isFullRect(rect)) {
-              const origRect = visualToOriginalRect(rect, rot);
-              const box = normalizedRectToCropBox(origRect, mw, mh);
-              copied.setCropBox(mx + box.x, my + box.y, box.width, box.height);
-            }
-            if (rotations.get(idx)) copied.setRotation(degrees(rot));
-            dstDoc.addPage(copied);
-          }
-        }
-        try { await pdfjsDoc.loadingTask.destroy(); } catch {}
-        outBytes = await dstDoc.save();
-      } else if (hasCrop || hasRot) {
-        const doc = await PDFDocument.load(pdfBytes);
-        for (const [idx, rect] of cropRects.entries()) {
-          if (isFullRect(rect)) continue;
-          if (idx < 0 || idx >= doc.getPageCount()) continue;
-          const page = doc.getPage(idx);
-          const media = page.getCropBox(); // lo que muestra pdf.js; sin CropBox es el MediaBox
-          const mw = media.width || page.getSize().width;
-          const mh = media.height || page.getSize().height;
-          const mx = media.x || 0; const my = media.y || 0;
-          const rot = totalRotation(page.getRotation().angle, rotations.get(idx) ?? 0);
-          const origRect = visualToOriginalRect(rect, rot);
-          const box = normalizedRectToCropBox(origRect, mw, mh);
-          page.setCropBox(mx + box.x, my + box.y, box.width, box.height);
-        }
-        for (const [idx, deg] of rotations.entries()) {
-          if (idx < 0 || idx >= doc.getPageCount()) continue;
-          const page = doc.getPage(idx);
-          page.setRotation(degrees(totalRotation(page.getRotation().angle, deg)));
-        }
-        outBytes = await doc.save();
-      }
+      const outBytes = await exportPdf(pdfBytes, { rects: cropRects, quads, rotations }, (done,total)=> setExportProgress({done,total}));
       const blob = new Blob([outBytes.slice(0) as any], {type:"application/pdf"});
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href=url; a.download=`${pdfName.replace(/\.pdf$/i,"")}-recortado.pdf`; a.click();
       setTimeout(()=>URL.revokeObjectURL(url),2000);
     } catch(e){ console.error(e); alert("Error al generar PDF recortado"); }
+    setExportProgress(null);
     setIsProcessing(false);
-  }, [pdfBytes, pdfName, cropRects, rotations, quads, pageCount]);
+  }, [pdfBytes, pdfName, cropRects, rotations, quads]);
 
   const handleSaveProject = async ()=>{
     const name = projectNameInput.trim();
@@ -766,13 +650,13 @@ export default function PdfCropper() {
             <div className="flex items-center gap-3">
               <span className="text-sm font-bold text-gray-900 dark:text-white px-3 py-1.5 rounded-full bg-white dark:bg-gray-900 border dark:border-gray-600">{pageCount} páginas</span>
               <span className="text-xs font-mono text-gray-500 dark:text-gray-400">{selected.size} seleccionadas</span>
-              {isProcessing && <span className="text-xs font-bold text-amber-600 animate-pulse">Procesando…</span>}
+              {isProcessing && <span className="text-xs font-bold text-amber-600 animate-pulse">{exportProgress ? `Guardando ${exportProgress.done}/${exportProgress.total}…` : "Procesando…"}</span>}
               {thumbProgress && thumbProgress.total>0 && <span className="text-xs text-emerald-600 animate-pulse">Miniaturas {thumbProgress.done}/{thumbProgress.total}</span>}
             </div>
             <div className="flex flex-wrap gap-2">
               <button onClick={()=>{ if(undoStack.length) { const prev=undoStack[undoStack.length-1]; setUndoStack(s=>s.slice(0,-1)); setRedoStack(r=>[...r, {bytes: cloneBytes(pdfBytes!), rects: cloneRects(cropRects), rotations: cloneRots(rotations), quads: cloneQuads(quads), thumbs:[...thumbnails]}].slice(-UNDO_LIMIT)); setPdfBytes(cloneBytes(prev.bytes)); setThumbnails([...prev.thumbs]); setPageCount(prev.thumbs.length); setCropRects(cloneRects(prev.rects)); setRotations(cloneRots(prev.rotations)); setQuads(cloneQuads(prev.quads)); setSelected(new Set()); } }} disabled={undoStack.length===0} className="px-4 py-3 sm:px-3 sm:py-2 rounded-xl border bg-white dark:bg-gray-800 text-sm sm:text-xs font-semibold disabled:opacity-40 min-h-[44px] sm:min-h-0 touch-manipulation dark:border-gray-600">↩ Deshacer</button>
               <button onClick={()=>{ if(redoStack.length===0) return; const nxt=redoStack[redoStack.length-1]; setRedoStack(r=>r.slice(0,-1)); setUndoStack(s=>[...s, {bytes: cloneBytes(pdfBytes!), rects: cloneRects(cropRects), rotations: cloneRots(rotations), quads: cloneQuads(quads), thumbs:[...thumbnails]}].slice(-UNDO_LIMIT)); setPdfBytes(cloneBytes(nxt.bytes)); setThumbnails([...nxt.thumbs]); setPageCount(nxt.thumbs.length); setCropRects(cloneRects(nxt.rects)); setRotations(cloneRots(nxt.rotations)); setQuads(cloneQuads(nxt.quads)); setSelected(new Set()); }} disabled={redoStack.length===0} className="px-4 py-3 sm:px-3 sm:py-2 rounded-xl border bg-white dark:bg-gray-800 text-sm sm:text-xs font-semibold disabled:opacity-40 min-h-[44px] sm:min-h-0 touch-manipulation dark:border-gray-600">↪ Rehacer</button>
-              <button onClick={download} className="px-6 py-3 sm:px-4 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm sm:text-xs font-bold min-h-[44px] sm:min-h-0 touch-manipulation">Descargar PDF</button>
+              <button onClick={download} disabled={isProcessing} className="disabled:opacity-40 px-6 py-3 sm:px-4 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm sm:text-xs font-bold min-h-[44px] sm:min-h-0 touch-manipulation">Descargar PDF</button>
             </div>
           </div>
 
@@ -808,7 +692,7 @@ export default function PdfCropper() {
               <h3 className="text-xs font-bold tracking-widest uppercase text-amber-800 dark:text-amber-300">Recorte visual por página</h3>
               <label className="flex items-center gap-2 text-xs cursor-pointer"><input type="checkbox" checked={previewCrop} onChange={e=>setPreviewCrop(e.target.checked)} className="rounded" /><span>Vista previa</span></label>
             </div>
-            <p className="text-xs text-amber-800/70 dark:text-amber-300">Arrastra el <b>marco naranja</b> — el área dentro es el resultado. <b>Sin botón</b>: se aplica al <b>Descargar</b> en resolución original. Si hay varias seleccionadas, se mueven al unísono.</p>
+            <p className="text-xs text-amber-800/70 dark:text-amber-300">Arrastra el <b>marco naranja</b> — el área dentro es el resultado. <b>Sin botón</b>: se aplica al <b>Descargar</b>. Las páginas recortadas se guardan como imagen: lo que queda fuera se borra del archivo y su texto ya no se puede seleccionar. Si hay varias seleccionadas, se mueven al unísono.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button onClick={handleAutoCrop} disabled={isProcessing && !autoProgress} className="px-5 py-3 sm:px-4 sm:py-2 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-40 text-white text-sm sm:text-xs font-bold flex items-center gap-2 min-h-[44px] sm:min-h-0 touch-manipulation">
                 {autoProgress ? `⏳ ${autoProgress.done}/${autoProgress.total} — Cancelar` : "✨ Recorte inteligente"}

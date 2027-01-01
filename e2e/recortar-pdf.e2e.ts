@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, PDFName, PDFNumber, PDFRawStream } from "pdf-lib";
+import sharp from "sharp";
 import type { Locator, Page } from "playwright-core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { dibujarCuestionario } from "../src/components/tools/pdf-crop/cuestionario.fixture";
@@ -110,6 +111,61 @@ it("recorte inteligente: quita la plancha y la cámara, y deja enteras las hojas
     expect(ancho[3]).toBeCloseTo(1, 2);
     salida.forEach((s, i) =>
       expect(diferencia(s, original[i], { x: 0, y: 0, w: ancho[i], h: 1 })).toBeLessThan(TOLERANCIA));
+    expect(errores).toEqual([]);
+  } finally {
+    await navegador.close();
+  }
+});
+
+it("lo recortado no queda escondido en el archivo", async () => {
+  // tres fotos de anchos distintos, para reconocerlas dentro del PDF descargado
+  const doc = await PDFDocument.create();
+  const fotos = await Promise.all([1810, 1820, 1830].map(async (width) => doc.embedJpg(
+    await sharp({ create: { width, height: 1200, channels: 3, background: "#48a" } }).jpeg().toBuffer())));
+  const hojas = fotos.map((foto) => {
+    const hoja = doc.addPage([600, 400]);
+    hoja.drawImage(foto, { x: 0, y: 0, width: 600, height: 400 });
+    return hoja;
+  });
+  // como jsPDF: todas las páginas comparten la lista de imágenes, y la 2 enlaza a la 1
+  const lista = doc.context.obj({});
+  for (const h of hojas) {
+    const suyas = h.node.Resources()!.lookup(PDFName.of("XObject")) as typeof lista;
+    for (const [k, v] of suyas.entries()) lista.set(k, v);
+  }
+  const recursos = doc.context.register(doc.context.obj({ XObject: lista }));
+  for (const h of hojas) h.node.set(PDFName.of("Resources"), recursos);
+  hojas[1].node.set(PDFName.of("Annots"), doc.context.obj([
+    { Type: "Annot", Subtype: "Link", Rect: [0, 0, 50, 50], Dest: [hojas[0].ref, "Fit"] },
+  ]));
+  const bytes = await doc.save();
+
+  const { navegador, pagina, errores } = await abrir("/recortar-pdf/");
+  try {
+    await pagina.locator('input[accept*="pdf"]').first()
+      .setInputFiles({ name: "fotos.pdf", mimeType: "application/pdf", buffer: Buffer.from(bytes) });
+    const hoja = pagina.locator('[data-page-idx="0"]');
+    await pagina.locator('[data-page-idx="2"] img').first().waitFor();
+    await hoja.locator('[data-handle="e"]').scrollIntoViewIfNeeded();
+    const c = (await hoja.locator('[data-handle="e"]').boundingBox())!;
+    await pagina.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+    await pagina.mouse.down();
+    await pagina.mouse.move(c.x + c.width / 2 - 80, c.y + c.height / 2, { steps: 6 });
+    await pagina.mouse.up();
+
+    const salida = await PDFDocument.load(await descargar(pagina, /Descargar PDF/));
+    const anchos = salida.context.enumerateIndirectObjects()
+      .filter(([, o]) => o instanceof PDFRawStream && o.dict.get(PDFName.of("Subtype")) === PDFName.of("Image"))
+      .map(([, o]) => ((o as PDFRawStream).dict.lookup(PDFName.of("Width")) as PDFNumber).asNumber())
+      .sort((a, b) => a - b);
+    expect(anchos).toHaveLength(3);
+    expect(anchos.slice(1)).toEqual([1820, 1830]); // intactas; la de 1810 ya no está
+    const [recortada, entera] = salida.getPages();
+    expect(recortada.getMediaBox()).toEqual(recortada.getCropBox());
+    expect(recortada.getWidth()).toBeLessThan(560);
+    expect(recortada.getHeight()).toBeCloseTo(400, 0);
+    expect(anchos[0] / recortada.getWidth()).toBeCloseTo(1810 / 600, 1); // misma nitidez que la foto
+    expect(entera.getSize()).toEqual({ width: 600, height: 400 });
     expect(errores).toEqual([]);
   } finally {
     await navegador.close();
