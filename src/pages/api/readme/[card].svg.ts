@@ -48,7 +48,7 @@ const CARDS: Record<string, Card> = {
   "zte-rom": {
     name: "MY CAT ON A PHONE",
     text: "Extracting and flashing a ZTE ROM from Linux to change its boot logo",
-    tags: "ANDROID · IN SPANISH",
+    tags: "ANDROID · LINUX",
     image: "public/images/blog/zte-gato-arranque.webp",
     crop: { left: 0, top: 285, width: 477, height: 181 },
   },

@@ -8,6 +8,8 @@
  * Rutas válidas: `/`, `/en...` y `/es...`. En cualquier otra ruta el selector
  * no se renderiza.
  */
+import { otherLangPath } from "../../utils/langPath";
+
 interface Props {
   dynamic?: boolean;
 }
@@ -29,11 +31,11 @@ function computeTargets(path: string): LangTargets | null {
 
   if (isEnglish) {
     const otherPath =
-      path === "/en" || path === "/en/" ? "/" : path.replace("/en", "/es");
+      path === "/en" || path === "/en/" ? "/" : otherLangPath(path);
     return { currentLang: "en", otherLang: "es", currentUrl: path, otherUrl: otherPath };
   }
   if (isSpanishExplicit || isRoot) {
-    const otherPath = isRoot ? "/en" : path.replace("/es", "/en");
+    const otherPath = isRoot ? "/en" : otherLangPath(path);
     return { currentLang: "es", otherLang: "en", currentUrl: path, otherUrl: otherPath };
   }
   return null;
@@ -69,6 +71,8 @@ const optionClasses = "bg-white dark:bg-gray-900 text-gray-900 dark:text-white";
 }
 
 <script>
+  import { otherLangPath } from "../../utils/langPath";
+
   type Targets = {
     currentLang: string;
     otherLang: string;
@@ -84,11 +88,11 @@ const optionClasses = "bg-white dark:bg-gray-900 text-gray-900 dark:text-white";
 
     if (isEnglish) {
       const otherPath =
-        path === "/en" || path === "/en/" ? "/" : path.replace("/en", "/es");
+        path === "/en" || path === "/en/" ? "/" : otherLangPath(path);
       return { currentLang: "en", otherLang: "es", currentUrl: path, otherUrl: otherPath + hash };
     }
     if (isSpanishExplicit || isRoot) {
-      const otherPath = isRoot ? "/en" : path.replace("/es", "/en");
+      const otherPath = isRoot ? "/en" : otherLangPath(path);
       return { currentLang: "es", otherLang: "en", currentUrl: path, otherUrl: otherPath + hash };
     }
     return null;

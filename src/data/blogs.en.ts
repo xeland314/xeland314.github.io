@@ -47,4 +47,14 @@ export const blogDataEN = [
     isPublished: true,
     pubDate: new Date("2026-08-23"),
   },
+  {
+    title: "Extracting and flashing the ROM of a ZTE Blade A3 Lite from Linux",
+    description:
+      "How to get FDL1 and FDL2 out of a .pac file, extract the original ROM, flash it and replace the boot logo with my cat.",
+    url: "/en/blogs/flashing-zte-blade-a3-lite-rom",
+    lang: "en",
+    isPublished: true,
+    pubDate: new Date("2027-01-01"),
+    githubLink: "https://github.com/xeland314/zte-blade-a3-lite-rom",
+  },
 ];
