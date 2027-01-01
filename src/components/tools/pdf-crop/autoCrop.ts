@@ -141,6 +141,7 @@ export function calculateSmartQuad(
 }
 
 // helper para renderizar una página a ancho ~800px y analizar
+import { PDFJS_WASM_URL } from "../../../utils/pdfjsWasm";
 import * as pdfjsLib from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
 if (!pdfjsLib.GlobalWorkerOptions.workerSrc) pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -154,7 +155,7 @@ export async function detectCropForPage(
   opts?: { width?: number; signal?: AbortSignal },
 ): Promise<number> {
   const width = opts?.width ?? 800;
-  const task = pdfjsLib.getDocument({ data: pdfBytes.slice(0) });
+  const task = pdfjsLib.getDocument({ data: pdfBytes.slice(0), wasmUrl: PDFJS_WASM_URL });
   const doc = await task.promise;
   try {
     if (opts?.signal?.aborted) throw new DOMException("Aborted", "AbortError");
@@ -345,7 +346,7 @@ export async function detectCropBatchRects(
   onProgress?: (done: number, total: number, rect: {x:number,y:number,w:number,h:number}) => void,
   signal?: AbortSignal,
 ): Promise<{x:number,y:number,w:number,h:number}[]> {
-  const task = pdfjsLib.getDocument({ data: pdfBytes.slice(0) });
+  const task = pdfjsLib.getDocument({ data: pdfBytes.slice(0), wasmUrl: PDFJS_WASM_URL });
   const doc = await task.promise;
   const out: {x:number,y:number,w:number,h:number}[] = [];
   const imageDatas: (ImageData|null)[] = [];
@@ -455,7 +456,7 @@ export async function detectSmartBatchWithQuads(
 ): Promise<{ rects: {x:number,y:number,w:number,h:number}[]; quads: Map<number, Quad> }> {
   const rects = await detectCropBatchRects(pdfBytes, pageCount, onProgress as any, signal);
   const quads = new Map<number, Quad>();
-  const task = pdfjsLib.getDocument({ data: pdfBytes.slice(0) });
+  const task = pdfjsLib.getDocument({ data: pdfBytes.slice(0), wasmUrl: PDFJS_WASM_URL });
   const doc = await task.promise;
   try {
     for (let i=0;i<pageCount;i++) {

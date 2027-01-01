@@ -1,3 +1,4 @@
+import { PDFJS_WASM_URL } from "../../../utils/pdfjsWasm";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import * as pdfjsLib from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
@@ -42,7 +43,7 @@ export default function PdfWatermarker() {
   const renderPage = useCallback(async (entry: ZipPdfEntry, page: number, wmCanvas: HTMLCanvasElement | null, opts: { opacity: number; scale: number; position: WatermarkPosition }) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const task = pdfjsLib.getDocument({ data: entry.bytes.slice(0) });
+    const task = pdfjsLib.getDocument({ data: entry.bytes.slice(0), wasmUrl: PDFJS_WASM_URL });
     const doc = await task.promise;
     setPageCount(doc.numPages);
     const p = await doc.getPage(page + 1);
@@ -204,7 +205,7 @@ export default function PdfWatermarker() {
 async function applyWatermarkToPdfBytes(pdfBytes: Uint8Array, watermarkCanvas: HTMLCanvasElement, opts: { opacity: number; scale: number; position: WatermarkPosition }): Promise<Uint8Array> {
   const srcDoc = await PDFDocument.load(pdfBytes);
   const dstDoc = await PDFDocument.create();
-  const task = pdfjsLib.getDocument({ data: pdfBytes.slice(0) });
+  const task = pdfjsLib.getDocument({ data: pdfBytes.slice(0), wasmUrl: PDFJS_WASM_URL });
   const pdfjsDoc = await task.promise;
   for (let idx = 0; idx < srcDoc.getPageCount(); idx++) {
     const page = await pdfjsDoc.getPage(idx + 1);

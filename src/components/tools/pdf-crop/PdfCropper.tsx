@@ -1,3 +1,4 @@
+import { PDFJS_WASM_URL } from "../../../utils/pdfjsWasm";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { PDFDocument, degrees } from "pdf-lib";
 import { parsePageIntervals, normalizedRectToCropBox, FULL_RECT, isFullRect, clampRect, totalRotation, visualToOriginalRect, rectToCanvasRegion } from "./pdfOperations";
@@ -546,7 +547,7 @@ export default function PdfCropper() {
         const srcDoc = await PDFDocument.load(pdfBytes);
         const dstDoc = await PDFDocument.create();
         // para no recargar pdfjs por cada página, usa un doc pdfjs
-        const pdfjsTask = pdfjsLib.getDocument({ data: pdfBytes.slice(0) });
+        const pdfjsTask = pdfjsLib.getDocument({ data: pdfBytes.slice(0), wasmUrl: PDFJS_WASM_URL });
         const pdfjsDoc = await pdfjsTask.promise;
         for (let idx = 0; idx < pageCount; idx++) {
           const quad = quads.get(idx);
@@ -614,7 +615,7 @@ export default function PdfCropper() {
           } else {
             // página sin quad ni recorte raster: preserva vectorial con crop/rot si aplica
             const [copied] = await dstDoc.copyPages(srcDoc, [idx]);
-            const media = copied.getMediaBox();
+            const media = copied.getCropBox(); // lo que muestra pdf.js; sin CropBox es el MediaBox
             const mw = media.width || copied.getSize().width;
             const mh = media.height || copied.getSize().height;
             const mx = media.x || 0, my = media.y || 0;
@@ -637,7 +638,7 @@ export default function PdfCropper() {
           if (isFullRect(rect)) continue;
           if (idx < 0 || idx >= doc.getPageCount()) continue;
           const page = doc.getPage(idx);
-          const media = page.getMediaBox();
+          const media = page.getCropBox(); // lo que muestra pdf.js; sin CropBox es el MediaBox
           const mw = media.width || page.getSize().width;
           const mh = media.height || page.getSize().height;
           const mx = media.x || 0; const my = media.y || 0;

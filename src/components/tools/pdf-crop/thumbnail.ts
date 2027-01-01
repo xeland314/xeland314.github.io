@@ -1,3 +1,4 @@
+import { PDFJS_WASM_URL } from "../../../utils/pdfjsWasm";
 import * as pdfjsLib from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
 
@@ -20,7 +21,7 @@ export async function generateThumbnails(
   onProgress?: (done: number, total: number) => void,
   signal?: AbortSignal,
 ): Promise<string[]> {
-  const task = pdfjsLib.getDocument({ data: bytes.slice(0) });
+  const task = pdfjsLib.getDocument({ data: bytes.slice(0), wasmUrl: PDFJS_WASM_URL });
   const doc = await task.promise;
   const total = doc.numPages;
   const out: string[] = [];

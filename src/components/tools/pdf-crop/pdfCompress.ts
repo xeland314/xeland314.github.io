@@ -1,3 +1,4 @@
+import { PDFJS_WASM_URL } from "../../../utils/pdfjsWasm";
 import { PDFDocument } from "pdf-lib";
 
 export type CompressionLevel = "low" | "medium" | "high" | "extreme";
@@ -152,7 +153,7 @@ export async function compressWithRaster(
 ): Promise<Uint8Array> {
   const pdfjsLib = deps?.getPdfjs ? deps.getPdfjs() : await getBrowserPdfjs();
 
-  const task = pdfjsLib.getDocument({ data: bytes.slice(0) });
+  const task = pdfjsLib.getDocument({ data: bytes.slice(0), wasmUrl: PDFJS_WASM_URL });
   const pdfjsDoc = await task.promise;
   const total = pdfjsDoc.numPages as number;
   const dstDoc = await PDFDocument.create();

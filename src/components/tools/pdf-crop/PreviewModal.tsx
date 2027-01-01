@@ -1,8 +1,9 @@
+import { PDFJS_WASM_URL } from "../../../utils/pdfjsWasm";
 import React, { useEffect, useRef, useState } from "react";
 import * as pdfjsLib from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
 import type { NormalizedRect } from "./pdfOperations";
-import { isFullRect } from "./pdfOperations";
+import { isFullRect, totalRotation } from "./pdfOperations";
 
 if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -52,19 +53,21 @@ export default function PreviewModal({ pdfBytes, pageIndex, pageCount, thumbnail
     let cancelled = false;
     (async () => {
       try {
-        const task = pdfjsLib.getDocument({ data: pdfBytes.slice(0) });
+        const task = pdfjsLib.getDocument({ data: pdfBytes.slice(0), wasmUrl: PDFJS_WASM_URL });
         doc = await task.promise;
         if (ac.signal.aborted || cancelled) return;
         pageProxy = await doc.getPage(pageIndex + 1);
         if (ac.signal.aborted || cancelled) return;
-        const viewport = pageProxy.getViewport({ scale: 1 });
+        // gira el lienzo, no el CSS: así el marco cubre justo lo que se ve
+        const rot = totalRotation(pageProxy.rotate, rotation);
+        const viewport = pageProxy.getViewport({ scale: 1, rotation: rot });
         // adapta al monitor: ~90vw / 85vh, máx 1200px ancho para precisión sin OOM
         const maxW = Math.min(window.innerWidth * 0.88, 1200);
         const maxH = window.innerHeight * 0.82;
         const scaleW = maxW / viewport.width;
         const scaleH = maxH / viewport.height;
         const scale = Math.min(scaleW, scaleH, 3); // cap 3x para no explotar
-        const vp = pageProxy.getViewport({ scale });
+        const vp = pageProxy.getViewport({ scale, rotation: rot });
         const canvas = canvasRef.current;
         if (!canvas) return;
         canvas.width = Math.ceil(vp.width);
@@ -76,8 +79,7 @@ export default function PreviewModal({ pdfBytes, pageIndex, pageCount, thumbnail
           await pageProxy.render({ canvasContext: ctx as any, viewport: vp, canvas } as any).promise;
         }
         if (wrapRef.current) {
-          const isSwapped = rotation === 90 || rotation === 270;
-          wrapRef.current.style.aspectRatio = isSwapped ? `${vp.height} / ${vp.width}` : `${vp.width} / ${vp.height}`;
+          wrapRef.current.style.aspectRatio = `${vp.width} / ${vp.height}`;
         }
         if (!ac.signal.aborted && !cancelled) setHighResReady(true);
       } catch (e:any) {
@@ -98,16 +100,7 @@ export default function PreviewModal({ pdfBytes, pageIndex, pageCount, thumbnail
         canvasRef.current.height = 0;
       }
     };
-  }, [pdfBytes, pageIndex]);
-
-  // actualiza aspectRatio al cambiar rotación sin re-renderizar canvas
-  useEffect(() => {
-    const c = canvasRef.current;
-    const w = wrapRef.current;
-    if (!c || !w || !c.width || !c.height) return;
-    const isSwapped = rotation === 90 || rotation === 270;
-    w.style.aspectRatio = isSwapped ? `${c.height} / ${c.width}` : `${c.width} / ${c.height}`;
-  }, [rotation]);
+  }, [pdfBytes, pageIndex, rotation]);
 
   // Esc para cerrar, flechas para navegar
   useEffect(() => {
@@ -216,14 +209,13 @@ export default function PreviewModal({ pdfBytes, pageIndex, pageCount, thumbnail
             </>
           )}
           <div ref={wrapRef} className="relative inline-block max-w-full max-h-full">
-            {/* imagen rotada sola — overlay queda fijo a pantalla */}
-            <div className="transition-transform duration-200" style={{ transform: rotation ? `rotate(${rotation}deg)` : undefined, transformOrigin: "center center" }}>
-              {/* placeholder blur mientras carga high-res — gira con canvas */}
-              {!highResReady && thumbnailSrc && (
+            <div>
+              {/* placeholder blur mientras carga high-res (la miniatura va sin girar) */}
+              {!highResReady && thumbnailSrc && !rotation && (
                 <img src={thumbnailSrc} alt="" className="absolute inset-0 w-full h-full object-contain rounded-lg blur-[6px] opacity-60 pointer-events-none" />
               )}
               <canvas ref={canvasRef} className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg shadow-lg bg-white" style={{ display: highResReady ? "block" : "none" }} />
-              {!highResReady && !thumbnailSrc && (
+              {!highResReady && (!thumbnailSrc || !!rotation) && (
                 <div className="w-[480px] h-[640px] max-w-[60vw] bg-gray-100 dark:bg-gray-800 animate-pulse rounded-lg flex items-center justify-center text-xs text-gray-400">Generando alta resolución…</div>
               )}
               {renderError && <div className="absolute inset-0 flex items-center justify-center text-xs text-red-500 bg-white/80 rounded-lg">Error al renderizar página</div>}

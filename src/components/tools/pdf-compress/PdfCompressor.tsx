@@ -1,3 +1,4 @@
+import { PDFJS_WASM_URL } from "../../../utils/pdfjsWasm";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import * as pdfjsLib from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
@@ -34,7 +35,7 @@ export default function PdfCompressor() {
   const renderPage = useCallback(async (entry: ZipPdfEntry, page: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const task = pdfjsLib.getDocument({ data: entry.bytes.slice(0) });
+    const task = pdfjsLib.getDocument({ data: entry.bytes.slice(0), wasmUrl: PDFJS_WASM_URL });
     const doc = await task.promise;
     setPageCount(doc.numPages);
     const p = await doc.getPage(page + 1);
@@ -75,7 +76,7 @@ export default function PdfCompressor() {
     // re-render original to canvas already done; encode with preset quality
     const preset = COMPRESSION_PRESETS[compressionLevel];
     // necesita re-render a escala del preset para preview fiel
-    const task = pdfjsLib.getDocument({ data: currentEntry.bytes.slice(0) });
+    const task = pdfjsLib.getDocument({ data: currentEntry.bytes.slice(0), wasmUrl: PDFJS_WASM_URL });
     const doc = await task.promise;
     const p = await doc.getPage(pageIdx + 1);
     const vp1 = p.getViewport({ scale: 1 });

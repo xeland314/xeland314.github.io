@@ -28,6 +28,7 @@ const PageCard = memo(({ pageIndex, thumbnailSrc, rect, quad = null, rotation = 
   const wrapRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
+  const [ratio, setRatio] = useState(0); // ancho/alto de la miniatura sin girar
   const dragRef = useRef<null | { type: "move" | "resize"; handle?: string; startX: number; startY: number; startRect: NormalizedRect }>(null);
   const quadDragRef = useRef<null | { pIdx: number; startX: number; startY: number; startQuad: Quad }>(null);
 
@@ -125,7 +126,7 @@ const PageCard = memo(({ pageIndex, thumbnailSrc, rect, quad = null, rotation = 
         className={`relative bg-gray-50 dark:bg-gray-900 p-2 overflow-hidden min-h-[160px] flex ${isSwapped ? "items-start justify-start" : "items-center justify-center"}`}
       >
         {/* inner exacto al tamaño de la imagen — overlays 0..100% mapean a imagen sin padding */}
-        <div ref={innerRef} className="relative w-full flex items-center justify-center max-w-full">
+        <div ref={innerRef} className="relative w-full flex items-center justify-center max-w-full" style={isSwapped && ratio ? { aspectRatio: `${1 / ratio}` } : undefined}>
           {!visible ? (
             <div className="text-xs text-gray-400 animate-pulse py-8">Cargando pág. {pageIndex+1}…</div>
           ) : !thumbnailSrc ? (
@@ -137,11 +138,19 @@ const PageCard = memo(({ pageIndex, thumbnailSrc, rect, quad = null, rotation = 
               loading="lazy"
               decoding="async"
               className="max-w-full h-auto object-contain rounded-lg shadow-sm select-none transition-transform duration-200 block"
-              style={{
+              onLoad={(e) => setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
+              style={isSwapped && ratio ? {
+                // girada, la imagen llena el contenedor: su ancho es el alto de este
+                position: "absolute",
+                top: "50%",
+                left: "50%",
+                width: `${ratio * 100}%`,
+                maxWidth: "none",
+                transform: `translate(-50%, -50%) rotate(${deg}deg)`,
+              } : {
                 width: "100%",
                 height: "auto",
-                transform: deg ? `rotate(${deg}deg)${isSwapped ? " scale(0.75)" : ""}` : undefined,
-                transformOrigin: "center center",
+                transform: deg ? `rotate(${deg}deg)` : undefined,
               }}
               draggable={false}
               onDoubleClick={() => onPreview(pageIndex)}
