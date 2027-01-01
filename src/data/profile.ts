@@ -24,7 +24,7 @@ export const PROFILE: Record<Lang, Profile> = {
   es: {
     eyebrow: "Backend · Sistemas Local-First · Infraestructura & IA",
     headline: "Diseño sistemas backend, automatización operativa y software offline-first que funcionan sin fricción ni dependencias innecesarias.",
-    summary: "4 años construyendo APIs de alta disponibilidad, pipelines de OCR, telemetría para unos 200 dispositivos GPS y herramientas compiladas en un solo binario (Go, Python, Rust, C).",
+    summary: "Más de 3 años construyendo APIs de alta disponibilidad, pipelines de OCR, telemetría para unos 200 dispositivos GPS y herramientas compiladas en un solo binario (Go, Python, Rust, C).",
     seoTitle: "Christopher Villamarín - Desarrollador Backend | Local-First, Infraestructura e IA",
     seoDescription: "Desarrollador backend e infraestructura en Quito, Ecuador. APIs, pipelines de OCR y telemetría, automatización Linux y software offline-first en Go, Python, Rust y C.",
     about: {
@@ -48,7 +48,7 @@ export const PROFILE: Record<Lang, Profile> = {
       ],
       closing: "Contribuyo a software open source (como mejoras de compatibilidad web en formatos de reducción de tokens para IA) y trabajo con inglés técnico fluido (C1).",
       facts: [
-        ["Experiencia", "4 años"],
+        ["Experiencia", "Más de 3 años"],
         ["Dónde", "Quito, Ecuador (UTC-5)"],
         ["Idiomas", "Español nativo, inglés C1"],
       ],
@@ -57,7 +57,7 @@ export const PROFILE: Record<Lang, Profile> = {
   en: {
     eyebrow: "Backend · Local-First Systems · Infrastructure & AI",
     headline: "I architect backend systems, operational automation, and offline-first software built to run with minimal overhead.",
-    summary: "4 years shipping resilient APIs, OCR pipelines, telemetry for about 200 GPS devices, and single-binary tools in Go, Python, Rust, and C.",
+    summary: "Over 3 years shipping resilient APIs, OCR pipelines, telemetry for about 200 GPS devices, and single-binary tools in Go, Python, Rust, and C.",
     seoTitle: "Christopher Villamarín - Backend Engineer | Local-First, Infrastructure & AI",
     seoDescription: "Backend and systems engineer in Quito, Ecuador. APIs, telemetry and OCR pipelines, Linux automation, and offline-first software in Go, Python, Rust, and C.",
     about: {
@@ -81,7 +81,7 @@ export const PROFILE: Record<Lang, Profile> = {
       ],
       closing: "I actively contribute to open-source tooling (including web compatibility fixes for AI token-optimization formats) and collaborate seamlessly in English (C1).",
       facts: [
-        ["Experience", "4 years"],
+        ["Experience", "Over 3 years"],
         ["Based in", "Quito, Ecuador (UTC-5)"],
         ["Languages", "Native Spanish, C1 English"],
       ],
