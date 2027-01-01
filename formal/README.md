@@ -15,8 +15,8 @@ lake env lean RecortarPdf/Audit.lean      # axiomas usados; no debe aparecer sor
 | `Inversa` | La homografía es única salvo un factor (`unica`) y su determinante es el producto de los cuatro pesos. Calcularla de destino a origen siempre tiene solución si es convexo (`directo_con_solucion`) | `warp.ts` |
 | `Giro` | El ángulo guardado sigue en 0/90/180/270; `visualToOriginalRect` conserva justo lo que se ve en el marco; el giro propio del PDF y el del usuario se suman; girar no cambia la convexidad | `PdfCropper.tsx`, `pdfOperations.ts` |
 
-Que cuatro giros de 90° devuelven la imagen original, con sus dimensiones, se demuestra en la
-carpeta `formal/` del repositorio `image-rotator`.
+Que cuatro giros de 90° devuelven la imagen original, con sus dimensiones, se demuestra en
+[`image_rotator/formal`](https://github.com/xeland314/image_rotator/tree/main/formal).
 
 ## Fallos que salieron de aquí (corregidos)
 
@@ -33,6 +33,6 @@ carpeta `formal/` del repositorio `image-rotator`.
 ## Qué no demuestra
 
 - Que el TypeScript sea idéntico a estas definiciones. `warp.test.ts` compara la fórmula con
-  `getPerspectiveTransform` en trapecios convexos al azar.
+  `getPerspectiveTransform` en trapecios convexos al azar, y `e2e/` prueba la herramienta en Chrome.
 - Nada sobre redondeo: aquí los números son racionales exactos y el código usa coma flotante.
 - La interpolación de colores ni la detección de bordes.
