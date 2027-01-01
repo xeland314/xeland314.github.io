@@ -4,6 +4,7 @@ import {
 import * as pdfjsLib from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
 import { PDFJS_WASM_URL } from "../../../utils/pdfjsWasm";
+import { maskToView, type Masks } from "./masks";
 import { FULL_RECT, isFullRect, rectToCanvasRegion, totalRotation, type NormalizedRect } from "./pdfOperations";
 import { rasterLongSide } from "./rasterSize";
 import type { PageRotation, Quad } from "./storage";
@@ -14,15 +15,17 @@ interface Edits {
   rects: Map<number, NormalizedRect>;
   quads: Map<number, Quad>;
   rotations: Map<number, PageRotation>;
+  masks: Masks;
 }
 
 /**
- * Aplica giros y recortes. Las páginas recortadas se guardan como imagen de lo que se ve: un CropBox
- * solo esconde el resto, y cualquiera podría recuperarlo. Las demás se copian sin tocar.
+ * Aplica giros, recortes y zonas tapadas. Las páginas recortadas o tapadas se guardan como imagen de
+ * lo que se ve: un CropBox o un recuadro encima solo esconden el resto, y cualquiera podría
+ * recuperarlo. Las demás se copian sin tocar.
  */
 export async function exportPdf(
   bytes: Uint8Array,
-  { rects, quads, rotations }: Edits,
+  { rects, quads, rotations, masks }: Edits,
   onProgress?: (done: number, total: number) => void,
 ): Promise<Uint8Array> {
   const source = await PDFDocument.load(bytes);
@@ -31,19 +34,19 @@ export async function exportPdf(
     const extra = rotations.get(i);
     if (extra) page.setRotation(degrees(totalRotation(page.getRotation().angle, extra)));
   };
-  const cropped = pages.map((_, i) => i).filter((i) => quads.has(i) || !isFullRect(rects.get(i) ?? FULL_RECT));
-  if (!cropped.length) {
+  const flattened = pages.map((_, i) => i).filter((i) => masks.get(i)?.length || quads.has(i) || !isFullRect(rects.get(i) ?? FULL_RECT));
+  if (!flattened.length) {
     if (!rotations.size) return bytes;
     pages.forEach(rotate);
     return source.save();
   }
 
-  const longSides = new Map(cropped.map((i) => {
+  const longSides = new Map(flattened.map((i) => {
     const { width, height } = pages[i].getCropBox();
     return [i, rasterLongSide(Math.max(width, height), largestImageSide(pages[i].node.Resources()))];
   }));
   // un enlace de otra página puede apuntar a una recortada y arrastrarla entera: se vacía antes
-  for (const i of cropped) {
+  for (const i of flattened) {
     const { node } = pages[i];
     for (const key of node.keys()) if (!["/Type", "/Parent"].includes(key.toString())) node.delete(key);
     node.set(PDFName.of("Resources"), source.context.obj({}));
@@ -71,13 +74,18 @@ export async function exportPdf(
       const full = newCanvas(Math.round(viewport.width), Math.round(viewport.height));
       await page.render({ canvasContext: full.ctx, viewport, canvas: full.canvas }).promise;
       page.cleanup();
+      full.ctx.fillStyle = "#000000";
+      for (const mask of masks.get(i) ?? []) {
+        const { x, y, w, h } = maskToView(mask, rotations.get(i) ?? 0);
+        full.ctx.fillRect(x * full.canvas.width, y * full.canvas.height, w * full.canvas.width, h * full.canvas.height);
+      }
       const result = cropCanvas(full, rects.get(i) ?? FULL_RECT, quads.get(i));
       const jpg = await out.embedJpg(await toJpeg(result.canvas));
       const width = result.canvas.width / viewport.scale, height = result.canvas.height / viewport.scale;
       out.addPage([width, height]).drawImage(jpg, { x: 0, y: 0, width, height });
       await jpg.embed(); // escribe ya la imagen y libera su copia
       full.canvas.width = result.canvas.width = 0; // Safari tarda en soltar los lienzos
-      onProgress?.(++done, cropped.length);
+      onProgress?.(++done, flattened.length);
     }
   } finally {
     await view.loadingTask.destroy();

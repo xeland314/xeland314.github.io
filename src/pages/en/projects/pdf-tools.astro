@@ -40,6 +40,7 @@ const imageAlt = "Offline PDF tools";
     <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">Delete, extract, rotate and crop pages with a view of every sheet. Also:</p>
     <ul class="space-y-3 text-gray-700 dark:text-gray-300 leading-relaxed list-disc pl-6 marker:text-blue-500">
       <li><strong>Auto-crop</strong> of the sidebar in PDFs exported from Moodle, using classic computer vision on the canvas <code>ImageData</code> (no AI). It recognises the sidebar by its shape, so it works with tilted photos of any tint. Whatever is cropped out is deleted from the file, not just hidden.</li>
+      <li><strong>Cover faces</strong> (optional): it finds them with YuNet, a 230 KB model that runs in the browser on ONNX Runtime Web, and covers them with boxes you can adjust by hand. No image leaves the device.</li>
       <li><strong>Perspective correction</strong> for phone photos of documents: you mark the four corners of the paper, and it computes a homography and straightens the page with bilinear interpolation.</li>
       <li><strong>Saved sessions</strong> in IndexedDB, stored as chunked binary, to resume work on large files.</li>
     </ul>

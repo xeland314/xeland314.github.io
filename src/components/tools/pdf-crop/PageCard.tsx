@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, memo } from "react";
 import type { NormalizedRect } from "./pdfOperations";
 import { isFullRect } from "./pdfOperations";
+import MaskLayer from "./MaskLayer";
 import type { PageRotation, Quad } from "./storage";
 
 interface Props {
@@ -9,6 +10,7 @@ interface Props {
   rect: NormalizedRect;
   quad?: Quad | null;
   rotation?: PageRotation;
+  masks?: NormalizedRect[];
   isSelected: boolean;
   previewCrop: boolean;
   watermarkUrl?: string | null;
@@ -24,7 +26,7 @@ interface Props {
   onPreview: (idx: number) => void;
 }
 
-const PageCard = memo(({ pageIndex, thumbnailSrc, rect, quad = null, rotation = 0, isSelected, previewCrop, watermarkUrl=null, watermarkOpacity=0.18, watermarkScale=0.35, watermarkPosition="center", onSelect, onDelete, onRotate, onQuadToggle, onQuadPoint, onRectChange, onPreview }: Props) => {
+const PageCard = memo(({ pageIndex, thumbnailSrc, rect, quad = null, rotation = 0, masks, isSelected, previewCrop, watermarkUrl=null, watermarkOpacity=0.18, watermarkScale=0.35, watermarkPosition="center", onSelect, onDelete, onRotate, onQuadToggle, onQuadPoint, onRectChange, onPreview }: Props) => {
   const wrapRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -156,6 +158,7 @@ const PageCard = memo(({ pageIndex, thumbnailSrc, rect, quad = null, rotation = 
               onDoubleClick={() => onPreview(pageIndex)}
             />
           )}
+          {visible && masks && <MaskLayer masks={masks} rotation={rotation} />}
           {/* marca de agua preview */}
           {visible && watermarkUrl && (
             watermarkPosition==="tile" ? (
@@ -275,7 +278,7 @@ const PageCard = memo(({ pageIndex, thumbnailSrc, rect, quad = null, rotation = 
       </div>
       <div className="px-3 py-3 sm:py-2 flex flex-col gap-2 sm:gap-1.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-mono text-gray-600 dark:text-gray-400">Pág. {pageIndex + 1}{deg ? ` · ${deg}°` : ""}{quad ? " · ◫" : ""}</span>
+          <span className="text-xs font-mono text-gray-600 dark:text-gray-400">Pág. {pageIndex + 1}{deg ? ` · ${deg}°` : ""}{quad ? " · ◫" : ""}{masks ? ` · ⬛${masks.length}` : ""}</span>
           <div className="flex items-center gap-2 sm:gap-1">
             <button title="Rotar 90° antihorario" onClick={(e)=>{ e.stopPropagation(); onRotate(pageIndex, -90); }} className="w-9 h-9 sm:w-7 sm:h-7 rounded-full border bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 flex items-center justify-center text-sm sm:text-[11px] active:scale-95 touch-manipulation">↺</button>
             <button title="Rotar 90° horario" onClick={(e)=>{ e.stopPropagation(); onRotate(pageIndex, 90); }} className="w-9 h-9 sm:w-7 sm:h-7 rounded-full border bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 flex items-center justify-center text-sm sm:text-[11px] active:scale-95 touch-manipulation">↻</button>

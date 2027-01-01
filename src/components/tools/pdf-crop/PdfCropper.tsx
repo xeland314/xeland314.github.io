@@ -10,10 +10,11 @@ import PreviewModal from "./PreviewModal";
 import { generateThumbnails, thumbKey } from "./thumbnail";
 import { detectSidebarCuts } from "./autoCrop";
 import { exportPdf } from "./exportPdf";
+import { addMasks, type Masks } from "./masks";
 import { moveQuadCorner } from "./warp";
 import type { Point } from "./warp";
 
-type UndoState = { bytes: Uint8Array; rects: Map<number, NormalizedRect>; rotations: Map<number, PageRotation>; quads: Map<number, Quad>; thumbs: string[] };
+type UndoState = { bytes: Uint8Array; rects: Map<number, NormalizedRect>; rotations: Map<number, PageRotation>; quads: Map<number, Quad>; masks: Masks; thumbs: string[] };
 
 const UNDO_LIMIT = 8;
 const PERSIST_DEBOUNCE_MS = 1500;
@@ -61,6 +62,7 @@ export default function PdfCropper() {
   const [cropRects, setCropRects] = useState<Map<number, NormalizedRect>>(new Map());
   const [rotations, setRotations] = useState<Map<number, PageRotation>>(new Map());
   const [quads, setQuads] = useState<Map<number, Quad>>(new Map());
+  const [masks, setMasks] = useState<Masks>(new Map()); // nunca se modifica en sitio: no hace falta clonarlo
   const [previewCrop, setPreviewCrop] = useState(true);
   const [undoStack, setUndoStack] = useState<UndoState[]>([]);
   const [redoStack, setRedoStack] = useState<UndoState[]>([]);
@@ -74,33 +76,35 @@ export default function PdfCropper() {
   const [previewIdx, setPreviewIdx] = useState<number|null>(null);
   const [autoProgress, setAutoProgress] = useState<{done:number,total:number}|null>(null);
   const autoAbort = useRef<AbortController|null>(null);
+  const [faceProgress, setFaceProgress] = useState<{done:number,total:number}|null>(null);
+  const faceAbort = useRef<AbortController|null>(null);
   const [dragFrom, setDragFrom] = useState<number|null>(null);
   const [dragOver, setDragOver] = useState<number|null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
   const dropRef = useRef<HTMLDivElement>(null);
 
-  const persist = useCallback(async (bytes: Uint8Array|null, name: string, rects: Map<number, NormalizedRect>, rots: Map<number, PageRotation>, qds: Map<number, Quad>, sel: Set<number>, count: number, force=false) => {
+  const persist = useCallback(async (bytes: Uint8Array|null, name: string, rects: Map<number, NormalizedRect>, rots: Map<number, PageRotation>, qds: Map<number, Quad>, msk: Masks, sel: Set<number>, count: number, force=false) => {
     if (!bytes) return;
     if (!force && bytes.length > MAX_AUTOSAVE_BYTES) return;
-    try { await saveSession({ pdfBytes: bytes, pdfName: name, rects, rotations: rots, quads: qds, selected: sel, pageCount: count }); } catch {}
+    try { await saveSession({ pdfBytes: bytes, pdfName: name, rects, rotations: rots, quads: qds, masks: msk, selected: sel, pageCount: count }); } catch {}
   }, []);
   const manualSave = useCallback(async ()=>{
     if(!pdfBytes) return;
     const wasPaused = pdfBytes.length > MAX_AUTOSAVE_BYTES;
     if(wasPaused && !confirm(`PDF de ${(pdfBytes.length/1024/1024).toFixed(1)} MB supera autosave 25MB. ¿Guardar manualmente de todas formas? Puede tardar.`)) return;
-    await persist(pdfBytes, pdfName, cropRects, rotations, quads, selected, pageCount, true);
+    await persist(pdfBytes, pdfName, cropRects, rotations, quads, masks, selected, pageCount, true);
     // feedback breve
     const el=document.createElement("div"); el.textContent="✓ Guardado"; el.className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs px-3 py-1.5 rounded-full shadow z-[90]"; document.body.appendChild(el); setTimeout(()=>el.remove(),1500);
-  }, [pdfBytes, pdfName, cropRects, rotations, quads, selected, pageCount, persist]);
+  }, [pdfBytes, pdfName, cropRects, rotations, quads, masks, selected, pageCount, persist]);
 
   const pushUndo = useCallback((bytes: Uint8Array, rects: Map<number, NormalizedRect>, rots: Map<number, PageRotation>, qds: Map<number, Quad>, thumbs: string[]) => {
     setUndoStack(s => {
-      const next = [...s, { bytes: cloneBytes(bytes), rects: cloneRects(rects), rotations: cloneRots(rots), quads: cloneQuads(qds), thumbs: [...thumbs] }];
+      const next = [...s, { bytes: cloneBytes(bytes), rects: cloneRects(rects), rotations: cloneRots(rots), quads: cloneQuads(qds), masks, thumbs: [...thumbs] }];
       return next.length > UNDO_LIMIT ? next.slice(next.length - UNDO_LIMIT) : next;
     });
     setRedoStack([]);
-  }, []);
+  }, [masks]);
 
   const refreshProjects = useCallback(async () => {
     try { const list = await listProjects(); setProjects(list); } catch { setProjects([]); }
@@ -155,6 +159,7 @@ export default function PdfCropper() {
           setCropRects(new Map(sess.rects as any));
           setRotations(new Map((sess as any).rotations as any ?? []));
           setQuads(new Map((sess as any).quads as any ?? []));
+          setMasks(sess.masks);
           setSelected(new Set(sess.selected));
           setPageCount(sess.pageCount);
           // genera thumbnails desde bytes restaurados (cache)
@@ -167,9 +172,9 @@ export default function PdfCropper() {
   // persist
   useEffect(() => {
     if (!pdfBytes) return;
-    const t = setTimeout(()=> persist(pdfBytes, pdfName, cropRects, rotations, quads, selected, pageCount), PERSIST_DEBOUNCE_MS);
+    const t = setTimeout(()=> persist(pdfBytes, pdfName, cropRects, rotations, quads, masks, selected, pageCount), PERSIST_DEBOUNCE_MS);
     return ()=> clearTimeout(t);
-  }, [pdfBytes, pdfName, cropRects, rotations, quads, selected, pageCount, persist]);
+  }, [pdfBytes, pdfName, cropRects, rotations, quads, masks, selected, pageCount, persist]);
 
   const handleFile = useCallback(async (file: File) => {
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) { alert("Solo PDF"); return; }
@@ -188,6 +193,7 @@ export default function PdfCropper() {
     setCropRects(new Map());
     setRotations(new Map());
     setQuads(new Map());
+    setMasks(new Map());
     setUndoStack([]); setRedoStack([]);
     ensureThumbnails(bytes, file.name);
   }, [ensureThumbnails]);
@@ -236,10 +242,11 @@ export default function PdfCropper() {
       setCropRects(newRects);
       setRotations(newRots);
       setQuads(newQuads);
+      setMasks(reindexMapAfterReorder(masks, kept));
       setSelected(new Set());
     } catch(e){ console.error(e); alert("Error al borrar"); }
     setIsProcessing(false);
-  }, [pdfBytes, selected, pageCount, cropRects, rotations, quads, pushUndo, thumbnails, pdfName]);
+  }, [pdfBytes, selected, pageCount, cropRects, rotations, quads, masks, pushUndo, thumbnails, pdfName]);
 
   const extractSelected = useCallback(async () => {
     if (!pdfBytes || selected.size===0) return;
@@ -268,10 +275,11 @@ export default function PdfCropper() {
       setCropRects(newRects);
       setRotations(newRots);
       setQuads(newQuads);
+      setMasks(reindexMapAfterReorder(masks, indices));
       setSelected(new Set());
     } catch(e){ console.error(e); alert("Error al extraer"); }
     setIsProcessing(false);
-  }, [pdfBytes, selected, cropRects, rotations, quads, pushUndo, thumbnails, pdfName]);
+  }, [pdfBytes, selected, cropRects, rotations, quads, masks, pushUndo, thumbnails, pdfName]);
 
   const clearCropVisual = useCallback(() => {
     if (cropRects.size === 0 && quads.size === 0) return;
@@ -395,6 +403,42 @@ export default function PdfCropper() {
     autoAbort.current = null;
   }, [pdfBytes, pageCount, autoProgress, quads]);
 
+  const handleMasksChange = useCallback((idx: number, list: NormalizedRect[]) => {
+    setMasks(prev => {
+      const next = new Map(prev);
+      if (list.length) next.set(idx, list); else next.delete(idx);
+      return next;
+    });
+  }, []);
+  const handleFaces = useCallback(async () => {
+    if (!pdfBytes || pageCount===0) return;
+    if (faceProgress) { faceAbort.current?.abort(); return; }
+    const pages = selected.size > 0 ? [...selected].sort((a,b)=>a-b) : Array.from({length: pageCount}, (_,i)=>i);
+    const ac = new AbortController();
+    faceAbort.current = ac;
+    setFaceProgress({done:0,total:pages.length});
+    setIsProcessing(true);
+    try {
+      // el detector pesa varios MB: solo se descarga si se usa
+      const { detectFaces } = await import("./detectFaces");
+      const found = await detectFaces(pdfBytes, pages, (done,total)=> setFaceProgress({done,total}), ac.signal);
+      setMasks(prev => {
+        const next = new Map(prev);
+        for (const [idx, list] of found) next.set(idx, addMasks(next.get(idx) ?? [], list));
+        return next;
+      });
+      if (found.size===0) alert("No se encontró ninguna cara. Revísalo: también puedes tapar zonas a mano desde la vista ampliada (⛶).");
+    } catch(e:any) {
+      if (e?.name !== "AbortError") { console.error(e); alert("No se pudo buscar caras. La primera vez hace falta conexión para descargar el detector."); }
+    }
+    setIsProcessing(false);
+    setFaceProgress(null);
+    faceAbort.current = null;
+  }, [pdfBytes, pageCount, faceProgress, selected]);
+  const clearMasks = useCallback(() => {
+    setMasks(prev => selected.size > 0 ? new Map([...prev].filter(([idx]) => !selected.has(idx))) : new Map());
+  }, [selected]);
+
   const handleDeleteOne = useCallback(async (idx:number)=>{
     if(!pdfBytes) return;
     setIsProcessing(true);
@@ -419,10 +463,11 @@ export default function PdfCropper() {
       setCropRects(newRects);
       setRotations(newRots);
       setQuads(newQuads);
+      setMasks(reindexMapAfterReorder(masks, kept));
       setSelected(new Set());
     }catch(e){ console.error(e); }
     setIsProcessing(false);
-  }, [pdfBytes, pageCount, cropRects, rotations, quads, pushUndo, thumbnails, pdfName]);
+  }, [pdfBytes, pageCount, cropRects, rotations, quads, masks, pushUndo, thumbnails, pdfName]);
 
   const handleReorder = useCallback(async (from:number, to:number)=>{
     if (!pdfBytes || from===to) return;
@@ -449,6 +494,7 @@ export default function PdfCropper() {
       setCropRects(newRects);
       setRotations(newRots);
       setQuads(newQuads);
+      setMasks(reindexMapAfterReorder(masks, newOrder));
       setSelected(newSelected);
       // ajusta preview si estaba abierto
       if (previewIdx !== null) {
@@ -459,7 +505,7 @@ export default function PdfCropper() {
     }catch(e){ console.error(e); alert("Error al reordenar"); }
     setIsProcessing(false);
     setDragFrom(null); setDragOver(null);
-  }, [pdfBytes, pageCount, thumbnails, cropRects, rotations, quads, selected, pushUndo, pdfName, previewIdx]);
+  }, [pdfBytes, pageCount, thumbnails, cropRects, rotations, quads, masks, selected, pushUndo, pdfName, previewIdx]);
 
   // usado por PreviewModal (eliminar con sí/no)
   const handlePreviewDelete = useCallback(async (idx:number)=>{
@@ -476,29 +522,31 @@ export default function PdfCropper() {
     if(undoStack.length===0) return;
     const prev = undoStack[undoStack.length-1];
     setUndoStack(s=>s.slice(0,-1));
-    if(pdfBytes) setRedoStack(r=>[...r, {bytes: cloneBytes(pdfBytes), rects: cloneRects(cropRects), rotations: cloneRots(rotations), quads: cloneQuads(quads), thumbs: [...thumbnails]}].slice(-UNDO_LIMIT));
+    if(pdfBytes) setRedoStack(r=>[...r, {bytes: cloneBytes(pdfBytes), rects: cloneRects(cropRects), rotations: cloneRots(rotations), quads: cloneQuads(quads), masks, thumbs: [...thumbnails]}].slice(-UNDO_LIMIT));
     setPdfBytes(cloneBytes(prev.bytes));
     setThumbnails([...prev.thumbs]);
     setPageCount(prev.thumbs.length);
     setCropRects(cloneRects(prev.rects));
     setRotations(cloneRots(prev.rotations));
     setQuads(cloneQuads(prev.quads));
+    setMasks(prev.masks);
     setSelected(new Set());
-  }, [undoStack, pdfBytes, cropRects, rotations, quads, thumbnails]);
+  }, [undoStack, pdfBytes, cropRects, rotations, quads, masks, thumbnails]);
 
   const redo = useCallback(async ()=>{
     if(redoStack.length===0) return;
     const nxt = redoStack[redoStack.length-1];
     setRedoStack(r=>r.slice(0,-1));
-    if(pdfBytes) setUndoStack(s=>[...s, {bytes: cloneBytes(pdfBytes), rects: cloneRects(cropRects), rotations: cloneRots(rotations), quads: cloneQuads(quads), thumbs: [...thumbnails]}].slice(-UNDO_LIMIT));
+    if(pdfBytes) setUndoStack(s=>[...s, {bytes: cloneBytes(pdfBytes), rects: cloneRects(cropRects), rotations: cloneRots(rotations), quads: cloneQuads(quads), masks, thumbs: [...thumbnails]}].slice(-UNDO_LIMIT));
     setPdfBytes(cloneBytes(nxt.bytes));
     setThumbnails([...nxt.thumbs]);
     setPageCount(nxt.thumbs.length);
     setCropRects(cloneRects(nxt.rects));
     setRotations(cloneRots(nxt.rotations));
     setQuads(cloneQuads(nxt.quads));
+    setMasks(nxt.masks);
     setSelected(new Set());
-  }, [redoStack, pdfBytes, cropRects, rotations, quads, thumbnails]);
+  }, [redoStack, pdfBytes, cropRects, rotations, quads, masks, thumbnails]);
 
   useEffect(()=>{
     const handler = (e: KeyboardEvent)=>{
@@ -518,7 +566,7 @@ export default function PdfCropper() {
     if(!pdfBytes) return;
     setIsProcessing(true);
     try {
-      const outBytes = await exportPdf(pdfBytes, { rects: cropRects, quads, rotations }, (done,total)=> setExportProgress({done,total}));
+      const outBytes = await exportPdf(pdfBytes, { rects: cropRects, quads, rotations, masks }, (done,total)=> setExportProgress({done,total}));
       const blob = new Blob([outBytes.slice(0) as any], {type:"application/pdf"});
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -527,13 +575,13 @@ export default function PdfCropper() {
     } catch(e){ console.error(e); alert("Error al generar PDF recortado"); }
     setExportProgress(null);
     setIsProcessing(false);
-  }, [pdfBytes, pdfName, cropRects, rotations, quads]);
+  }, [pdfBytes, pdfName, cropRects, rotations, quads, masks]);
 
   const handleSaveProject = async ()=>{
     const name = projectNameInput.trim();
     if(!name){ alert("Nombre requerido"); return; }
     if(!pdfBytes){ alert("Carga PDF primero"); return; }
-    const id = await saveProject({ name, pdfBytes, pdfName, rects: cropRects, rotations, quads, selected, pageCount, id: currentProjectId??undefined });
+    const id = await saveProject({ name, pdfBytes, pdfName, rects: cropRects, rotations, quads, masks, selected, pageCount, id: currentProjectId??undefined });
     setCurrentProjectId(id);
     setProjectNameInput("");
     refreshProjects();
@@ -550,7 +598,7 @@ export default function PdfCropper() {
     }
     if (!bytes) return;
     setPdfBytes(bytes); setOriginalBytes(cloneBytes(bytes)); setPdfName(proj.pdfName);
-    setCropRects(new Map(proj.rects as any)); setRotations(new Map((proj as any).rotations as any ?? [])); setQuads(new Map((proj as any).quads as any ?? [])); setSelected(new Set(proj.selected));
+    setCropRects(new Map(proj.rects as any)); setRotations(new Map((proj as any).rotations as any ?? [])); setQuads(new Map((proj as any).quads as any ?? [])); setMasks(new Map(proj.masks ?? [])); setSelected(new Set(proj.selected));
     setCurrentProjectId(id);
     setShowProjects(false);
     thumbAbort.current?.abort();
@@ -577,7 +625,7 @@ export default function PdfCropper() {
           </button>
           <button onClick={()=>{
             if(pdfBytes && !confirm("¿Nuevo proyecto? Se limpiará selección.")) return;
-            setCurrentProjectId(null); setSelected(new Set()); setCropRects(new Map()); setRotations(new Map()); setQuads(new Map());
+            setCurrentProjectId(null); setSelected(new Set()); setCropRects(new Map()); setRotations(new Map()); setQuads(new Map()); setMasks(new Map());
           }} className="p-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl shadow-lg shadow-emerald-500/20 transition-all active:scale-95" title="Nuevo">＋</button>
         </div>
         {showProjects && (
@@ -598,7 +646,7 @@ export default function PdfCropper() {
                         let bytes: Uint8Array | null = null;
                         if (proj.pdfBytes instanceof Uint8Array) bytes = proj.pdfBytes;
                         else if (proj.pdfBase64) bytes = base64ToBytes(proj.pdfBase64);
-                        if(bytes){ setPdfBytes(bytes); setOriginalBytes(cloneBytes(bytes)); setPdfName(proj.pdfName); setCropRects(new Map(proj.rects as any)); setRotations(new Map((proj as any).rotations as any ?? [])); setQuads(new Map((proj as any).quads as any ?? [])); setSelected(new Set(proj.selected)); ensureThumbnails(bytes, proj.pdfName); }
+                        if(bytes){ setPdfBytes(bytes); setOriginalBytes(cloneBytes(bytes)); setPdfName(proj.pdfName); setCropRects(new Map(proj.rects as any)); setRotations(new Map((proj as any).rotations as any ?? [])); setQuads(new Map((proj as any).quads as any ?? [])); setMasks(new Map(proj.masks ?? [])); setSelected(new Set(proj.selected)); ensureThumbnails(bytes, proj.pdfName); }
                       } }
                     }catch(err){ alert("JSON inválido"); }
                     if(importInputRef.current) importInputRef.current.value="";
@@ -654,8 +702,8 @@ export default function PdfCropper() {
               {thumbProgress && thumbProgress.total>0 && <span className="text-xs text-emerald-600 animate-pulse">Miniaturas {thumbProgress.done}/{thumbProgress.total}</span>}
             </div>
             <div className="flex flex-wrap gap-2">
-              <button onClick={()=>{ if(undoStack.length) { const prev=undoStack[undoStack.length-1]; setUndoStack(s=>s.slice(0,-1)); setRedoStack(r=>[...r, {bytes: cloneBytes(pdfBytes!), rects: cloneRects(cropRects), rotations: cloneRots(rotations), quads: cloneQuads(quads), thumbs:[...thumbnails]}].slice(-UNDO_LIMIT)); setPdfBytes(cloneBytes(prev.bytes)); setThumbnails([...prev.thumbs]); setPageCount(prev.thumbs.length); setCropRects(cloneRects(prev.rects)); setRotations(cloneRots(prev.rotations)); setQuads(cloneQuads(prev.quads)); setSelected(new Set()); } }} disabled={undoStack.length===0} className="px-4 py-3 sm:px-3 sm:py-2 rounded-xl border bg-white dark:bg-gray-800 text-sm sm:text-xs font-semibold disabled:opacity-40 min-h-[44px] sm:min-h-0 touch-manipulation dark:border-gray-600">↩ Deshacer</button>
-              <button onClick={()=>{ if(redoStack.length===0) return; const nxt=redoStack[redoStack.length-1]; setRedoStack(r=>r.slice(0,-1)); setUndoStack(s=>[...s, {bytes: cloneBytes(pdfBytes!), rects: cloneRects(cropRects), rotations: cloneRots(rotations), quads: cloneQuads(quads), thumbs:[...thumbnails]}].slice(-UNDO_LIMIT)); setPdfBytes(cloneBytes(nxt.bytes)); setThumbnails([...nxt.thumbs]); setPageCount(nxt.thumbs.length); setCropRects(cloneRects(nxt.rects)); setRotations(cloneRots(nxt.rotations)); setQuads(cloneQuads(nxt.quads)); setSelected(new Set()); }} disabled={redoStack.length===0} className="px-4 py-3 sm:px-3 sm:py-2 rounded-xl border bg-white dark:bg-gray-800 text-sm sm:text-xs font-semibold disabled:opacity-40 min-h-[44px] sm:min-h-0 touch-manipulation dark:border-gray-600">↪ Rehacer</button>
+              <button onClick={undo} disabled={undoStack.length===0} className="px-4 py-3 sm:px-3 sm:py-2 rounded-xl border bg-white dark:bg-gray-800 text-sm sm:text-xs font-semibold disabled:opacity-40 min-h-[44px] sm:min-h-0 touch-manipulation dark:border-gray-600">↩ Deshacer</button>
+              <button onClick={redo} disabled={redoStack.length===0} className="px-4 py-3 sm:px-3 sm:py-2 rounded-xl border bg-white dark:bg-gray-800 text-sm sm:text-xs font-semibold disabled:opacity-40 min-h-[44px] sm:min-h-0 touch-manipulation dark:border-gray-600">↪ Rehacer</button>
               <button onClick={download} disabled={isProcessing} className="disabled:opacity-40 px-6 py-3 sm:px-4 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm sm:text-xs font-bold min-h-[44px] sm:min-h-0 touch-manipulation">Descargar PDF</button>
             </div>
           </div>
@@ -676,7 +724,7 @@ export default function PdfCropper() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <button onClick={deleteSelected} disabled={selected.size===0 || isProcessing} className="px-4 py-3 rounded-xl border border-red-200 bg-red-50 text-red-600 text-sm font-bold disabled:opacity-40 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">🗑 Borrar seleccionadas</button>
             <button onClick={extractSelected} disabled={selected.size===0 || isProcessing} className="px-4 py-3 rounded-xl border border-blue-200 bg-blue-50 text-blue-700 text-sm font-bold disabled:opacity-40 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300">📄 Conservar solo seleccionadas</button>
-            <button onClick={async()=>{ if(!originalBytes) return; const b=cloneBytes(originalBytes); setPdfBytes(b); setCropRects(new Map()); setRotations(new Map()); setQuads(new Map()); setSelected(new Set()); setUndoStack([]); setRedoStack([]); thumbAbort.current?.abort(); setThumbnails([]); ensureThumbnails(b, pdfName); }} className="px-4 py-3 rounded-xl border bg-white text-sm font-semibold dark:bg-gray-800 dark:border-gray-600">↺ Volver al original</button>
+            <button onClick={async()=>{ if(!originalBytes) return; const b=cloneBytes(originalBytes); setPdfBytes(b); setCropRects(new Map()); setRotations(new Map()); setQuads(new Map()); setMasks(new Map()); setSelected(new Set()); setUndoStack([]); setRedoStack([]); thumbAbort.current?.abort(); setThumbnails([]); ensureThumbnails(b, pdfName); }} className="px-4 py-3 rounded-xl border bg-white text-sm font-semibold dark:bg-gray-800 dark:border-gray-600">↺ Volver al original</button>
           </div>
           {selected.size>0 && (
             <div className="flex flex-wrap gap-2 p-3 bg-gray-50 dark:bg-gray-800/40 border border-gray-200 dark:border-gray-700/50 rounded-2xl">
@@ -701,6 +749,22 @@ export default function PdfCropper() {
                 <>
                   <button onClick={clearCropVisual} className="px-5 py-3 sm:px-4 sm:py-2 rounded-xl border bg-white text-sm sm:text-xs font-semibold min-h-[44px] sm:min-h-0 touch-manipulation dark:bg-gray-800 dark:border-gray-600">↺ Quitar recorte {selected.size>0 ? "de seleccionadas" : "de todas"}</button>
                   <span className="text-[11px] text-amber-800/60 self-center dark:text-amber-300">{new Set([...cropRects.keys(), ...quads.keys()]).size} pág con recorte ({cropRects.size} rect · {quads.size} ◫)</span>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="p-4 sm:p-5 bg-gray-50 dark:bg-gray-800/40 border border-gray-200 dark:border-gray-700 rounded-2xl">
+            <h3 className="text-xs font-bold tracking-widest uppercase text-gray-700 dark:text-gray-200 mb-2">Tapar caras <span className="font-semibold normal-case tracking-normal text-gray-500 dark:text-gray-400">(opcional)</span></h3>
+            <p className="text-xs text-gray-600 dark:text-gray-300">Busca caras en {selected.size>0 ? "las páginas seleccionadas" : "todas las páginas"} y las cubre con un recuadro negro, sin subir nada. Puede fallar: <b>revisa el resultado</b> y usa ⛶ en una página para mover, quitar o añadir recuadros. Al descargar, esas páginas se guardan como imagen y lo tapado se borra del archivo.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button onClick={handleFaces} disabled={isProcessing && !faceProgress} className="px-5 py-3 sm:px-4 sm:py-2 rounded-xl bg-gray-900 hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200 disabled:opacity-40 text-white text-sm sm:text-xs font-bold min-h-[44px] sm:min-h-0 touch-manipulation">
+                {faceProgress ? `⏳ ${faceProgress.done}/${faceProgress.total} — Cancelar` : `⬛ Tapar caras${selected.size>0 ? " de seleccionadas" : ""}`}
+              </button>
+              {masks.size > 0 && (
+                <>
+                  <button onClick={clearMasks} className="px-5 py-3 sm:px-4 sm:py-2 rounded-xl border bg-white text-sm sm:text-xs font-semibold min-h-[44px] sm:min-h-0 touch-manipulation dark:bg-gray-800 dark:border-gray-600">↺ Destapar {selected.size>0 ? "seleccionadas" : "todo"}</button>
+                  <span className="text-[11px] text-gray-500 self-center dark:text-gray-400">{[...masks.values()].reduce((n,l)=>n+l.length,0)} zonas tapadas en {masks.size} pág</span>
                 </>
               )}
             </div>
@@ -738,6 +802,7 @@ export default function PdfCropper() {
                         rect={cropRects.get(idx) ?? FULL_RECT}
                         quad={quads.get(idx) ?? null}
                         rotation={rotations.get(idx) ?? 0}
+                        masks={masks.get(idx)}
                         isSelected={selected.has(idx)}
                         previewCrop={previewCrop}
                         onSelect={handleSelect}
@@ -760,6 +825,8 @@ export default function PdfCropper() {
                     rect={cropRects.get(previewIdx) ?? FULL_RECT}
                     quad={quads.get(previewIdx) ?? null}
                     rotation={rotations.get(previewIdx) ?? 0}
+                    masks={masks.get(previewIdx)}
+                    onMasksChange={handleMasksChange}
                     onRectChange={handleRectChange}
                     onQuadPoint={handleQuadPoint}
                     onDelete={handlePreviewDelete}

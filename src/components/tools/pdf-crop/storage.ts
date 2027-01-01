@@ -1,3 +1,4 @@
+import type { Masks } from "./masks";
 import type { NormalizedRect } from "./pdfOperations";
 
 export type PageRotation = 0 | 90 | 180 | 270;
@@ -13,6 +14,7 @@ export interface PdfCropSession {
   rects: [number, NormalizedRect][];
   rotations?: [number, PageRotation][]; // v4 — rotación por página (0|90|180|270), omitido =0
   quads?: [number, Quad][]; // v5 trapezoidal
+  masks?: [number, NormalizedRect[]][]; // zonas tapadas
   selected: number[];
   pageCount: number;
   updatedAt: number;
@@ -27,6 +29,7 @@ export interface PdfCropProject {
   rects: [number, NormalizedRect][];
   rotations?: [number, PageRotation][]; // v4
   quads?: [number, Quad][]; // v5
+  masks?: [number, NormalizedRect[]][]; // zonas tapadas
   selected: number[];
   pageCount: number;
   createdAt: number;
@@ -92,6 +95,7 @@ export async function saveSession(opts: {
   rects: Map<number, NormalizedRect>;
   rotations?: Map<number, PageRotation>;
   quads?: Map<number, Quad>;
+  masks?: Masks;
   selected: Set<number>;
   pageCount: number;
 }): Promise<void> {
@@ -105,6 +109,7 @@ export async function saveSession(opts: {
     rects: Array.from(opts.rects.entries()),
     rotations: opts.rotations ? Array.from(opts.rotations.entries()) : [],
     quads: opts.quads ? Array.from(opts.quads.entries()) : [],
+    masks: [...(opts.masks ?? [])],
     selected: Array.from(opts.selected),
     pageCount: opts.pageCount,
     updatedAt: Date.now(),
@@ -125,6 +130,7 @@ export async function loadSession(): Promise<{
   rects: Map<number, NormalizedRect>;
   rotations: Map<number, PageRotation>;
   quads: Map<number, Quad>;
+  masks: Masks;
   selected: Set<number>;
   pageCount: number;
 } | null> {
@@ -147,6 +153,7 @@ export async function loadSession(): Promise<{
       rects: new Map(session.rects),
       rotations: new Map((session.rotations ?? []) as [number, PageRotation][]),
       quads: new Map((session.quads ?? []) as [number, Quad][]),
+      masks: new Map(session.masks ?? []),
       selected: new Set(session.selected),
       pageCount: session.pageCount,
     };
@@ -204,6 +211,7 @@ export async function saveProject(opts: {
   rects: Map<number, NormalizedRect>;
   rotations?: Map<number, PageRotation>;
   quads?: Map<number, Quad>;
+  masks?: Masks;
   selected: Set<number>;
   pageCount: number;
   id?: string;
@@ -221,6 +229,7 @@ export async function saveProject(opts: {
     rects: Array.from(opts.rects.entries()),
     rotations: opts.rotations ? Array.from(opts.rotations.entries()) : (existing?.rotations ?? []),
     quads: opts.quads ? Array.from(opts.quads.entries()) : (existing?.quads ?? []),
+    masks: [...(opts.masks ?? existing?.masks ?? [])],
     selected: Array.from(opts.selected),
     pageCount: opts.pageCount,
     createdAt: existing?.createdAt ?? now,
@@ -261,6 +270,7 @@ export async function duplicateProject(id: string): Promise<string | null> {
     rects: new Map(p.rects),
     rotations: new Map((p.rotations ?? []) as [number, PageRotation][]),
     quads: new Map((p.quads ?? []) as [number, Quad][]),
+    masks: new Map(p.masks ?? []),
     selected: new Set(p.selected),
     pageCount: p.pageCount,
   });
@@ -308,6 +318,7 @@ export async function importProjectJson(file: File): Promise<string | null> {
     rects: parsed.rects || [],
     rotations: parsed.rotations || [],
     quads: parsed.quads || [],
+    masks: parsed.masks || [],
     selected: parsed.selected || [],
     pageCount: parsed.pageCount || 0,
     createdAt: Date.now(),

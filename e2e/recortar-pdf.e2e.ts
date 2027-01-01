@@ -15,6 +15,7 @@ describe("/recortar-pdf con un escaneo girado", () => {
     sesion = await abrir("/recortar-pdf/");
     pagina = sesion.pagina;
     await pagina.locator('input[accept*="pdf"]').first().setInputFiles(ESCANEO);
+    await hoja(4).scrollIntoViewIfNeeded(); // las miniaturas se dibujan al acercarse a la pantalla
     await hoja(4).locator("img").first().waitFor();
   });
   afterEach(() => sesion.navegador.close());
@@ -95,6 +96,7 @@ it("recorte inteligente: quita la plancha y la cámara, y deja enteras las hojas
   try {
     await pagina.locator('input[accept*="pdf"]').first()
       .setInputFiles({ name: "cuestionario.pdf", mimeType: "application/pdf", buffer: Buffer.from(bytes) });
+    await pagina.locator('[data-page-idx="3"]').scrollIntoViewIfNeeded();
     await pagina.locator('[data-page-idx="3"] img').first().waitFor();
     await pagina.getByRole("button", { name: /Recorte inteligente/ }).click();
     await pagina.getByText(/2 pág con recorte/).waitFor();

@@ -9,6 +9,8 @@ if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 }
 
+import MaskLayer from "./MaskLayer";
+import { maskFromView } from "./masks";
 import type { PageRotation, Quad } from "./storage";
 interface Props {
   pdfBytes: Uint8Array;
@@ -18,6 +20,8 @@ interface Props {
   rect: NormalizedRect;
   quad?: Quad | null;
   rotation?: PageRotation;
+  masks?: NormalizedRect[];
+  onMasksChange: (idx: number, masks: NormalizedRect[]) => void;
   watermarkUrl?: string | null;
   watermarkOpacity?: number;
   watermarkScale?: number;
@@ -29,7 +33,7 @@ interface Props {
   onClose: () => void;
 }
 
-export default function PreviewModal({ pdfBytes, pageIndex, pageCount, thumbnailSrc, rect, quad = null, rotation = 0, watermarkUrl=null, watermarkOpacity=0.18, watermarkScale=0.35, watermarkPosition="center", onRectChange, onQuadPoint, onDelete, onNavigate, onClose }: Props) {
+export default function PreviewModal({ pdfBytes, pageIndex, pageCount, thumbnailSrc, rect, quad = null, rotation = 0, masks = [], onMasksChange, watermarkUrl=null, watermarkOpacity=0.18, watermarkScale=0.35, watermarkPosition="center", onRectChange, onQuadPoint, onDelete, onNavigate, onClose }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [highResReady, setHighResReady] = useState(false);
@@ -286,11 +290,16 @@ export default function PreviewModal({ pdfBytes, pageIndex, pageCount, thumbnail
                 <span className="absolute -top-7 left-1/2 -translate-x-1/2 bg-amber-500 text-white text-[10px] font-bold tracking-widest uppercase px-2.5 py-1 rounded-full shadow pointer-events-none">Conservar</span>
               </div>
             )}
+            {highResReady && <MaskLayer masks={masks} rotation={rotation} onChange={(m) => onMasksChange(pageIndex, m)} />}
           </div>
         </div>
 
         <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-800 flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-gray-900">
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => onMasksChange(pageIndex, [...masks, maskFromView({ x: 0.42, y: 0.42, w: 0.16, h: 0.16 }, rotation)])}
+              className="px-3.5 py-1.5 rounded-full border border-gray-300 dark:border-gray-600 text-xs font-bold text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800"
+            >⬛ Tapar zona</button>
             <span className="text-[11px] text-gray-500 hidden sm:inline">Solo esta imagen en alta resolución · original intacto para Descargar</span>
             {onDelete && (
               confirmDelete ? (

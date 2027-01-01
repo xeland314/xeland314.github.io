@@ -40,6 +40,7 @@ const imageAlt = "Herramientas PDF offline";
     <p class="text-lg mb-4 leading-relaxed text-gray-700 dark:text-gray-300">Borra, extrae, rota y recorta páginas con una vista de cada hoja. Además:</p>
     <ul class="space-y-3 text-gray-700 dark:text-gray-300 leading-relaxed list-disc pl-6 marker:text-blue-500">
       <li><strong>Recorte automático</strong> de la barra lateral de los PDF exportados de Moodle, con visión por computador clásica sobre el <code>ImageData</code> del canvas (sin IA). La reconoce por su forma, así que funciona con fotos inclinadas o de cualquier tono. Lo recortado se borra del archivo, no solo se oculta.</li>
+      <li><strong>Tapar caras</strong> (opcional): las busca con YuNet, un modelo de 230 KB que corre en el navegador con ONNX Runtime Web, y las cubre con recuadros que se pueden ajustar a mano. Ninguna imagen sale del dispositivo.</li>
       <li><strong>Corrección de perspectiva</strong> para fotos de documentos hechas con el celular: marcas las cuatro esquinas del papel, calcula una homografía y endereza la hoja con interpolación bilineal.</li>
       <li><strong>Sesiones guardadas</strong> en IndexedDB, en binario y por partes, para retomar el trabajo con archivos grandes.</li>
     </ul>
