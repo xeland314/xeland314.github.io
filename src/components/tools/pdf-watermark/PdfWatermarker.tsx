@@ -4,6 +4,7 @@ import * as pdfjsLib from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
 if (!pdfjsLib.GlobalWorkerOptions.workerSrc) pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 import { PDFDocument } from "pdf-lib";
+import { renderPdfPage, showOnCanvas } from "../shared/renderPdfPage";
 import { isZipBytes, extractPdfsFromZip, createZipFromPdfs } from "../shared/zipPdf";
 import type { ZipPdfEntry } from "../shared/zipPdf";
 import { processWatermarkImage, applyWatermarkToCanvas } from "./watermark";
@@ -27,6 +28,7 @@ export default function PdfWatermarker() {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const renderId = useRef(0); // solo se muestra el último dibujo pedido
   const fileInputRef = useRef<HTMLInputElement>(null);
   const wmInputRef = useRef<HTMLInputElement>(null);
 
@@ -41,26 +43,14 @@ export default function PdfWatermarker() {
   }, [watermarkDataUrl]);
 
   const renderPage = useCallback(async (entry: ZipPdfEntry, page: number, wmCanvas: HTMLCanvasElement | null, opts: { opacity: number; scale: number; position: WatermarkPosition }) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const task = pdfjsLib.getDocument({ data: entry.bytes.slice(0), wasmUrl: PDFJS_WASM_URL });
-    const doc = await task.promise;
-    setPageCount(doc.numPages);
-    const p = await doc.getPage(page + 1);
-    const vp1 = p.getViewport({ scale: 1 });
-    const targetW = 900;
-    const sc = targetW / vp1.width;
-    const vp = p.getViewport({ scale: sc });
-    canvas.width = Math.ceil(vp.width);
-    canvas.height = Math.ceil(vp.height);
-    const ctx = canvas.getContext("2d", { alpha: false }) as any;
-    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    await p.render({ canvasContext: ctx as any, viewport: vp, canvas } as any).promise;
-    try { p.cleanup(); } catch {}
-    try { await doc.loadingTask.destroy(); } catch {}
+    const id = ++renderId.current;
+    const { canvas, pageCount } = await renderPdfPage(entry.bytes, page, 900);
+    if (id !== renderId.current || !canvasRef.current) return;
+    setPageCount(pageCount);
     if (wmCanvas) {
       applyWatermarkToCanvas(canvas, wmCanvas, { opacity: opts.opacity, scale: opts.scale, position: opts.position });
     }
+    showOnCanvas(canvasRef.current, canvas);
   }, []);
 
   useEffect(() => {

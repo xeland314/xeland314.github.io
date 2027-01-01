@@ -1,9 +1,6 @@
-import { PDFJS_WASM_URL } from "../../../utils/pdfjsWasm";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import * as pdfjsLib from "pdfjs-dist";
-import workerUrl from "pdfjs-dist/build/pdf.worker.mjs?url";
-if (!pdfjsLib.GlobalWorkerOptions.workerSrc) pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
-import { compressPdf, COMPRESSION_PRESETS, formatSaved } from "../pdf-crop/pdfCompress";
+import { renderPdfPage, showOnCanvas } from "../shared/renderPdfPage";
+import { compressPdf, COMPRESSION_PRESETS, formatSaved, toGrayscale } from "../pdf-crop/pdfCompress";
 import type { CompressionLevel, CompressStats } from "../pdf-crop/pdfCompress";
 import { isZipBytes, extractPdfsFromZip, createZipFromPdfs } from "../shared/zipPdf";
 import type { ZipPdfEntry } from "../shared/zipPdf";
@@ -24,35 +21,21 @@ export default function PdfCompressor() {
   const [zipStats, setZipStats] = useState<{ original: number; compressed: number }[] | null>(null);
   const [previewMode, setPreviewMode] = useState<"original" | "compressed">("original");
   const [previewCompressedUrl, setPreviewCompressedUrl] = useState<string | null>(null);
-  const [previewSize, setPreviewSize] = useState<{ origKB: string; compKB: string } | null>(null);
+  const [previewSize, setPreviewSize] = useState<{ level: CompressionLevel; origKB: string; compKB: string } | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const renderId = useRef(0); // solo se muestra el último dibujo pedido
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const currentEntry = entries[fileIdx] ?? null;
 
   // render página actual sin miniaturas
   const renderPage = useCallback(async (entry: ZipPdfEntry, page: number) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const task = pdfjsLib.getDocument({ data: entry.bytes.slice(0), wasmUrl: PDFJS_WASM_URL });
-    const doc = await task.promise;
-    setPageCount(doc.numPages);
-    const p = await doc.getPage(page + 1);
-    const vp1 = p.getViewport({ scale: 1 });
-    const targetW = 900;
-    const scale = targetW / vp1.width;
-    const vp = p.getViewport({ scale });
-    canvas.width = Math.ceil(vp.width);
-    canvas.height = Math.ceil(vp.height);
-    const ctx = canvas.getContext("2d", { alpha: false }) as any;
-    if (ctx) {
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      await p.render({ canvasContext: ctx as any, viewport: vp, canvas } as any).promise;
-    }
-    try { p.cleanup(); } catch {}
-    try { await doc.loadingTask.destroy(); } catch {}
+    const id = ++renderId.current;
+    const { canvas, pageCount } = await renderPdfPage(entry.bytes, page, 900);
+    if (id !== renderId.current || !canvasRef.current) return;
+    setPageCount(pageCount);
+    showOnCanvas(canvasRef.current, canvas);
   }, []);
 
   useEffect(() => {
@@ -71,47 +54,35 @@ export default function PdfCompressor() {
 
   // preview comprimido de la hoja actual (estima JPEG) sin generar PDF completo
   const previewCompressed = useCallback(async () => {
-    const canvas = canvasRef.current;
-    if (!canvas || !currentEntry) return;
-    // re-render original to canvas already done; encode with preset quality
+    if (!currentEntry) return;
+    const id = ++renderId.current;
     const preset = COMPRESSION_PRESETS[compressionLevel];
-    // necesita re-render a escala del preset para preview fiel
-    const task = pdfjsLib.getDocument({ data: currentEntry.bytes.slice(0), wasmUrl: PDFJS_WASM_URL });
-    const doc = await task.promise;
-    const p = await doc.getPage(pageIdx + 1);
-    const vp1 = p.getViewport({ scale: 1 });
-    const scale = preset.scale / vp1.width;
-    const vp = p.getViewport({ scale });
-    const tmp = document.createElement("canvas");
-    tmp.width = Math.ceil(vp.width);
-    tmp.height = Math.ceil(vp.height);
-    const ctx = tmp.getContext("2d", { alpha: false }) as any;
-    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, tmp.width, tmp.height);
-    await p.render({ canvasContext: ctx as any, viewport: vp, canvas: tmp } as any).promise;
-    try { p.cleanup(); } catch {}
-    try { await doc.loadingTask.destroy(); } catch {}
-    if (preset.grayscale) {
-      try {
-        const id = ctx.getImageData(0, 0, tmp.width, tmp.height);
-        const d = id.data;
-        for (let i = 0; i < d.length; i += 4) { const l = 0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]; const v=Math.round(l); d[i]=v; d[i+1]=v; d[i+2]=v; }
-        ctx.putImageData(id, 0, 0);
-      } catch {}
+    const { canvas: orig } = await renderPdfPage(currentEntry.bytes, pageIdx, 900);
+    const origUrl = orig.toDataURL("image/jpeg", 0.92);
+    let shown: HTMLCanvasElement | HTMLImageElement = orig;
+    let compUrl = origUrl;
+    // el nivel sin raster no toca las imágenes: la hoja se ve igual que la original
+    if (preset.requiresRaster) {
+      const { canvas } = await renderPdfPage(currentEntry.bytes, pageIdx, preset.scale);
+      if (preset.grayscale) {
+        const ctx = canvas.getContext("2d")!;
+        const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        toGrayscale(img);
+        ctx.putImageData(img, 0, 0);
+      }
+      // muestra el JPEG ya codificado, con su pérdida de calidad
+      compUrl = canvas.toDataURL("image/jpeg", preset.quality);
+      shown = new Image();
+      shown.src = compUrl;
+      await shown.decode();
     }
-    const origUrl = canvas.toDataURL("image/jpeg", 0.92);
-    const compUrl = tmp.toDataURL("image/jpeg", preset.quality);
+    if (id !== renderId.current || !canvasRef.current) return;
+    showOnCanvas(canvasRef.current, shown);
     // estima KB via base64 length
     const kb = (u: string) => ((u.split(",")[1]?.length ?? 0) * 0.75 / 1024).toFixed(1);
-    setPreviewSize({ origKB: kb(origUrl), compKB: kb(compUrl) });
+    setPreviewSize({ level: compressionLevel, origKB: kb(origUrl), compKB: kb(compUrl) });
     setPreviewCompressedUrl(compUrl);
     setPreviewMode("compressed");
-    // actualiza canvas visible a versión comprimida para comparar
-    const c = canvasRef.current;
-    if (c) {
-      const ctx2 = c.getContext("2d")!;
-      c.width = tmp.width; c.height = tmp.height;
-      ctx2.drawImage(tmp, 0, 0);
-    }
   }, [compressionLevel, currentEntry, pageIdx]);
 
   const handleFile = useCallback(async (file: File) => {
@@ -245,7 +216,7 @@ export default function PdfCompressor() {
             <div className="p-4 flex justify-center bg-white dark:bg-gray-950 min-h-[400px] overflow-auto">
               <canvas ref={canvasRef} className="max-w-full h-auto shadow border" />
             </div>
-            {previewSize && previewMode==="compressed" && <div className="p-2 text-center text-xs font-mono text-gray-600 border-t bg-amber-50 dark:text-gray-300 dark:bg-amber-950/30">Estimación JPEG hoja: {previewSize.origKB} KB → {previewSize.compKB} KB · nivel {compressionLevel}{previewCompressedUrl?" · previsualización raster":""}</div>}
+            {previewSize && previewMode==="compressed" && <div className="p-2 text-center text-xs font-mono text-gray-600 border-t bg-amber-50 dark:text-gray-300 dark:bg-amber-950/30">{COMPRESSION_PRESETS[previewSize.level].requiresRaster ? `Estimación JPEG hoja: ${previewSize.origKB} KB → ${previewSize.compKB} KB · nivel ${previewSize.level} · previsualización raster` : `Nivel ${previewSize.level}: la hoja se ve igual que la original, solo se reorganiza el archivo`}</div>}
             {!previewCompressedUrl && <div className="p-2 text-center text-xs text-gray-500 dark:text-gray-400 border-t">Pulsa “Previsualizar esta hoja comprimida” para ver cómo quedaría sin generar el PDF final. Sin miniaturas.</div>}
           </div>
         </div>
