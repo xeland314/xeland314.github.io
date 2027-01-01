@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import CatsplashEngineering from "../../../components/projects/CatsplashEngineering.astro";
 import ProjectLayout from "../../../layouts/ProjectLayout.astro";
 
 const title = "Catsplash - Wi-Fi Captive Portal for Linux";
@@ -22,7 +23,7 @@ const features = [
   },
   {
     title: "Dynamic iptables Firewall",
-    desc: "Rules injected and cleaned atomically per authenticated client, never leaving dangling traffic after sessions close.",
+    desc: "Each authenticated client gets its own rules, removed when the session ends.",
   },
   {
     title: "SQLite-Backed Sessions",
@@ -41,7 +42,7 @@ const flows = [
     title: "Network Namespaces Lab",
     points: [
       "Full topology inside the kernel: ns_router (AP + WAN), ns_wan (simulated internet) and up to ns_client[1..100] each with its own IP and MAC.",
-      "Bursts of 100 concurrent clients: 100% successful requests, 13.6% peak CPU and under 24 MB RSS on a Core 2 Duo.",
+      "Bursts of 100 concurrent clients: 100% successful requests, 13.6% peak CPU and under 25 MB RSS on a Core 2 Duo.",
       "Automated test suite: multi-client soak tests, resource monitoring and CSV results kept in version control.",
     ],
   },
@@ -52,7 +53,7 @@ const flows = [
     points: [
       "Explicit consent before connecting: backend-validated checkbox with acceptance timestamp.",
       "ARCO+ rights implemented: access/portability (/data-request) and deletion (/data-deletion) endpoints.",
-      "Documented DPIA, data inventory and retention plan; access audit trail and truncated SHA-256 MAC anonymization.",
+      "Documented DPIA, data inventory and retention plan; access audit trail and pseudonymized MACs in the logs.",
     ],
   },
   {
@@ -145,6 +146,8 @@ const flows = [
       }
     </div>
   </section>
+
+  <CatsplashEngineering lang="en" />
 
   <section class="mb-12 grid grid-cols-1 md:grid-cols-2 gap-8">
     <div class="relative group">

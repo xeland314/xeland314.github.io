@@ -1,0 +1,153 @@
+---
+import { Image } from "astro:assets";
+
+interface Props {
+  lang: "es" | "en";
+}
+const { lang } = Astro.props;
+
+const repo = "https://github.com/xeland314/catsplash";
+const ci = `${repo}/actions/workflows/ci.yml`;
+
+const content = {
+  es: {
+    title: "Decisiones, fallos y límites",
+    sections: [
+      {
+        title: "Cien clientes sin cien teléfonos",
+        text: [
+          "Un portal cautivo toca el firewall de la máquina, así que probarlo mal puede dejarte sin red. Por eso el laboratorio crea dentro del kernel un router, una falsa Internet y hasta 100 clientes, cada uno con su IP y su MAC, separados de la red real.",
+          "Las 200 autenticaciones de estas dos ráfagas terminaron bien, pero la espera creció. La causa más probable son los comandos de iptables, que se lanzan uno a uno por cliente, y las escrituras en SQLite. En una prueba aparte de una hora, la memoria no pasó de 25 MB y, al expirar las sesiones, el firewall volvió a sus reglas iniciales.",
+        ],
+        table: true,
+      },
+      {
+        title: "SQLite sin compilador de C",
+        text: [
+          "SQLite evita instalar un servidor de base de datos en un equipo modesto. Pero el primer driver dependía de un compilador de C, lo que complicaba compilar para otros equipos Linux. De hecho, los binarios publicados se compilaban sin C y no podían abrir la base de datos.",
+          "Cambié a un driver escrito en Go puro para ganar portabilidad: desde un mismo equipo salen binarios para PC de 32 y 64 bits y para placas ARM. No medí si es más lento que el anterior, porque la velocidad no era el motivo.",
+        ],
+      },
+      {
+        title: "El análisis en verde y el portal roto",
+        text: [
+          "Revisé la seguridad con ayuda de IA y aparecieron cinco problemas. El más grave: el panel de administración aceptaba una contraseña por defecto que el instalador no cambiaba. Ahora el instalador genera una aleatoria, y el panel no se activa con contraseñas de menos de 12 caracteres.",
+          "Pero también me equivoqué al corregir. Para resolver avisos del analizador de seguridad limité los comandos que el programa puede ejecutar, y dejé fuera dos que necesitaba. También marqué las cookies como exclusivas de HTTPS en un portal que funciona por HTTP, así que los navegadores las descartaban y nadie podía aceptar los términos.",
+          "Las pruebas no lo vieron: simulaban los comandos y añadían las cookies a mano. Los fallos salieron al revisar el código, otra vez con ayuda de IA, y al probar con el firewall real. Ahora las pruebas usan la lista de comandos de producción y envían los formularios como lo haría un navegador.",
+        ],
+      },
+    ],
+    tableCaption:
+      "100 autenticaciones simultáneas en un Core 2 Duo E7400 de 2 núcleos, en julio de 2026, antes de los cambios de la auditoría",
+    headers: ["Ráfaga", "Correctas", "Espera mediana", "Espera máxima"],
+    rows: [
+      ["Primera", "100 de 100", "1,3 s", "2,3 s"],
+      ["Segunda, repetida", "100 de 100", "4,7 s", "5,7 s"],
+    ],
+    ci: "GitHub ejecuta las pruebas y un análisis de seguridad con cada cambio. Las pruebas automáticas simulan iptables: el firewall real solo se ejercita en el laboratorio, a mano.",
+    ciAlt: "Estado actual de las comprobaciones en GitHub",
+    limitsTitle: "Límites",
+    limits: [
+      "Reconoce a cada cliente por su MAC y su IP, y en una Wi-Fi abierta ambas se pueden falsificar.",
+      "Expulsar no es vetar: quien acepte de nuevo los términos vuelve a entrar.",
+      "Solo puede redirigir páginas HTTP. Con HTTPS, el navegador muestra un error hasta que se aceptan los términos.",
+      "El panel de administración no usa HTTPS y la base de datos no está cifrada.",
+    ],
+  },
+  en: {
+    title: "Decisions, failures and limits",
+    sections: [
+      {
+        title: "A hundred clients without a hundred phones",
+        text: [
+          "A captive portal changes the machine's firewall, so a bad test can leave you without a network. The lab therefore creates a router, a fake Internet and up to 100 clients inside the kernel, each with its own IP and MAC, apart from the real network.",
+          "All 200 logins in these two bursts succeeded, but the wait grew. The most likely cause is the iptables commands, launched one by one for each client, and the writes to SQLite. In a separate one-hour test, memory stayed under 25 MB and, once the sessions expired, the firewall went back to its initial rules.",
+        ],
+        table: true,
+      },
+      {
+        title: "SQLite without a C compiler",
+        text: [
+          "SQLite avoids installing a database server on a modest machine. But the first driver depended on a C compiler, which made it harder to build for other Linux machines. In fact, the released binaries were compiled without C and could not open the database.",
+          "I switched to a driver written in pure Go for portability: one machine can build binaries for 32 and 64-bit PCs and for ARM boards. I did not measure whether it is slower than the previous one, because speed was not the reason.",
+        ],
+      },
+      {
+        title: "A green scan and a broken portal",
+        text: [
+          "I reviewed the security with help from AI and five problems came up. The most serious: the admin panel accepted a default password that the installer did not change. Now the installer generates a random one, and the panel stays off with passwords under 12 characters.",
+          "But I also made mistakes while fixing things. To resolve warnings from the security scanner I limited the commands the program can run, and left out two that it needed. I also marked the cookies as HTTPS-only in a portal that works over HTTP, so browsers discarded them and nobody could accept the terms.",
+          "The tests did not notice: they simulated the commands and added the cookies by hand. The failures came out when reviewing the code, again with help from AI, and testing with the real firewall. Now the tests use the production command list and submit the forms as a browser would.",
+        ],
+      },
+    ],
+    tableCaption:
+      "100 simultaneous logins on a 2-core Core 2 Duo E7400, in July 2026, before the changes from the audit",
+    headers: ["Burst", "Successful", "Median wait", "Longest wait"],
+    rows: [
+      ["First", "100 of 100", "1.3 s", "2.3 s"],
+      ["Second, repeated", "100 of 100", "4.7 s", "5.7 s"],
+    ],
+    ci: "GitHub runs the tests and a security scan on every change. The automated tests simulate iptables: the real firewall is only exercised in the lab, by hand.",
+    ciAlt: "Current status of the checks on GitHub",
+    limitsTitle: "Limits",
+    limits: [
+      "It recognises each client by its MAC and IP, and both can be faked on an open Wi-Fi.",
+      "Kicking someone out is not banning them: whoever accepts the terms again gets back in.",
+      "It can only redirect HTTP pages. With HTTPS, the browser shows an error until the terms are accepted.",
+      "The admin panel does not use HTTPS and the database is not encrypted.",
+    ],
+  },
+}[lang];
+
+const heading = "text-xl font-bold mb-4 text-gray-900 dark:text-white";
+const text = "text-gray-600 dark:text-gray-300 leading-relaxed";
+---
+
+<section class="mb-16 max-w-3xl space-y-12">
+  <h2 class="text-3xl font-bold">{content.title}</h2>
+
+  {content.sections.map((section) => (
+    <div>
+      <h3 class={heading}>{section.title}</h3>
+      <div class="space-y-4">
+        {section.text.map((p) => <p class={text}>{p}</p>)}
+      </div>
+      {section.table && (
+        <table class="w-full mt-6 text-left text-xs sm:text-base">
+          <caption class="caption-bottom pt-3 text-left text-sm text-gray-600 dark:text-gray-400">
+            {content.tableCaption}
+          </caption>
+          <thead>
+            <tr class="border-b border-gray-300 dark:border-gray-600 align-bottom">
+              {content.headers.map((h) => (
+                <th scope="col" class="py-3 pr-2 sm:pr-4 last:pr-0 font-semibold text-gray-900 dark:text-white">{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {content.rows.map(([name, ...cells]) => (
+              <tr class="border-b border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300">
+                <th scope="row" class="py-3 pr-2 sm:pr-4 last:pr-0 font-semibold">{name}</th>
+                {cells.map((c) => <td class="py-3 pr-2 sm:pr-4 last:pr-0 tabular-nums">{c}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  ))}
+
+  <div>
+    <h3 class={heading}>{content.limitsTitle}</h3>
+    <ul class="list-disc pl-5 space-y-3">
+      {content.limits.map((l) => <li class={text}>{l}</li>)}
+    </ul>
+    <div class="mt-8 flex flex-col sm:flex-row sm:items-start gap-x-4 gap-y-2">
+      <a href={ci} target="_blank" rel="noopener noreferrer" class="shrink-0 sm:mt-1">
+        <Image src={`${ci}/badge.svg?branch=main`} alt={content.ciAlt} width={90} height={20} />
+      </a>
+      <p class={text}>{content.ci}</p>
+    </div>
+  </div>
+</section>

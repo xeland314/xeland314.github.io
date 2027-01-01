@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import CatsplashEngineering from "../../../components/projects/CatsplashEngineering.astro";
 import ProjectLayout from "../../../layouts/ProjectLayout.astro";
 
 const title = "Catsplash - Portal Cautivo Wi-Fi para Linux";
@@ -22,7 +23,7 @@ const features = [
   },
   {
     title: "Firewall Dinámico con iptables",
-    desc: "Reglas inyectadas y limpiadas de forma atómica por cliente autenticado, sin dejar tráfico colgado al cerrar sesiones.",
+    desc: "Reglas propias para cada cliente autenticado, que se retiran cuando su sesión termina.",
   },
   {
     title: "Sesiones en SQLite",
@@ -41,7 +42,7 @@ const flows = [
     title: "Laboratorio con Network Namespaces",
     points: [
       "Topología completa dentro del kernel: ns_router (AP + WAN), ns_wan (internet simulado) y hasta ns_client[1..100] con IP y MAC propias.",
-      "Ráfagas de 100 clientes concurrentes: 100% de peticiones exitosas, pico de 13.6% CPU y menos de 24 MB RSS en un Core 2 Duo.",
+      "Ráfagas de 100 clientes concurrentes: 100% de peticiones exitosas, pico de 13.6% CPU y menos de 25 MB RSS en un Core 2 Duo.",
       "Suite de pruebas automatizadas: soak tests multi-cliente, monitoreo de recursos y resultados versionados en CSV.",
     ],
   },
@@ -52,7 +53,7 @@ const flows = [
     points: [
       "Consentimiento explícito antes de conectar: checkbox validado en backend con timestamp de aceptación.",
       "Derechos ARCO+ implementados: endpoints de acceso/portabilidad (/data-request) y eliminación (/data-deletion).",
-      "DPIA, inventario y plan de retención documentados; auditoría de accesos y anonimización de MACs con SHA-256 truncado.",
+      "DPIA, inventario y plan de retención documentados; auditoría de accesos y MACs seudonimizadas en los registros.",
     ],
   },
   {
@@ -145,6 +146,8 @@ const flows = [
       }
     </div>
   </section>
+
+  <CatsplashEngineering lang="es" />
 
   <section class="mb-12 grid grid-cols-1 md:grid-cols-2 gap-8">
     <div class="relative group">
