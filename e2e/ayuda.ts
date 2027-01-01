@@ -1,6 +1,7 @@
 import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import JSZip from "jszip";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import { chromium, type Page } from "playwright-core";
 import { inject } from "vitest";
@@ -82,8 +83,8 @@ export function diferencia(salida: Imagen, original: Imagen, region: Region = TO
   return a.reduce((s, v, k) => s + Math.abs(v - b[k]), 0) / a.length;
 }
 
-/** Centro de lo rojo, de 0 a 1, o null si no hay. */
-export function centroRojo({ ancho, alto, rgba }: Imagen): { x: number; y: number } | null {
+/** Centro de lo rojo y parte de la hoja que ocupa, de 0 a 1, o null si no hay. */
+export function centroRojo({ ancho, alto, rgba }: Imagen): { x: number; y: number; area: number } | null {
   let sx = 0, sy = 0, n = 0;
   for (let p = 0; p < rgba.length; p += 4) {
     if (rgba[p] - rgba[p + 1] < 25) continue;
@@ -91,7 +92,22 @@ export function centroRojo({ ancho, alto, rgba }: Imagen): { x: number; y: numbe
     sy += Math.floor(p / 4 / ancho);
     n++;
   }
-  return n ? { x: sx / n / ancho, y: sy / n / alto } : null;
+  return n ? { x: sx / n / ancho, y: sy / n / alto, area: n / ancho / alto } : null;
+}
+
+/** Un ZIP con el escaneo dos veces, una en una carpeta, y un archivo que no es PDF. */
+export async function zipDeEscaneos() {
+  const zip = new JSZip();
+  const pdf = await readFile(ESCANEO);
+  zip.file("uno.pdf", pdf).file("carpeta/dos.pdf", pdf).file("notas.txt", "no es un PDF");
+  return { name: "escaneos.zip", mimeType: "application/zip", buffer: await zip.generateAsync({ type: "nodebuffer" }) };
+}
+
+/** Nombre y contenido de cada archivo de un ZIP, en orden alfabético. */
+export async function abrirZip(bytes: Uint8Array): Promise<[string, Uint8Array][]> {
+  const archivos = Object.values((await JSZip.loadAsync(bytes)).files).filter((f) => !f.dir);
+  archivos.sort((a, b) => a.name.localeCompare(b.name));
+  return Promise.all(archivos.map(async (f) => [f.name, await f.async("uint8array")] as [string, Uint8Array]));
 }
 
 /** Contenido del lienzo de la vista previa. */
