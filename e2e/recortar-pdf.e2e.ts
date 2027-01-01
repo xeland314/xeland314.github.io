@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
+import { PDFDocument } from "pdf-lib";
 import type { Locator, Page } from "playwright-core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { dibujarCuestionario } from "../src/components/tools/pdf-crop/cuestionario.fixture";
 import { abrir, descargar, diferencia, dibujar, ESCANEO, TOLERANCIA, type Region } from "./ayuda";
 
 describe("/recortar-pdf con un escaneo girado", () => {
@@ -73,4 +75,43 @@ describe("/recortar-pdf con un escaneo girado", () => {
       expect((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])).toBeGreaterThan(0);
     }
   });
+});
+
+it("recorte inteligente: quita la plancha y la cámara, y deja enteras las hojas sin ellas", async () => {
+  const hojas = [
+    { plancha: 0.78 },
+    {},
+    { plancha: 0.8, giro: -4, fondo: "#8fb0c4" },
+    { foto: 0.93, fondo: "#8fb0c4" },
+  ];
+  const doc = await PDFDocument.create();
+  for (const h of hojas) {
+    const png = await doc.embedPng(await dibujarCuestionario(h).png().toBuffer());
+    doc.addPage([png.width, png.height]).drawImage(png);
+  }
+  const bytes = await doc.save();
+  const { navegador, pagina, errores } = await abrir("/recortar-pdf/");
+  try {
+    await pagina.locator('input[accept*="pdf"]').first()
+      .setInputFiles({ name: "cuestionario.pdf", mimeType: "application/pdf", buffer: Buffer.from(bytes) });
+    await pagina.locator('[data-page-idx="3"] img').first().waitFor();
+    await pagina.getByRole("button", { name: /Recorte inteligente/ }).click();
+    await pagina.getByText(/2 pág con recorte/).waitFor();
+    const original = await dibujar(bytes);
+    const salida = await dibujar(await descargar(pagina, /Descargar PDF/));
+    expect(salida).toHaveLength(4);
+    // todas las hojas se dibujan con el mismo ancho: la proporción dice cuánto se conservó
+    const ancho = salida.map((s, i) => original[i].alto / original[i].ancho / (s.alto / s.ancho));
+    expect(ancho[0]).toBeGreaterThan(0.73);
+    expect(ancho[0]).toBeLessThan(0.785);
+    expect(ancho[2]).toBeGreaterThan(0.68);
+    expect(ancho[2]).toBeLessThan(0.79);
+    expect(ancho[1]).toBeCloseTo(1, 2);
+    expect(ancho[3]).toBeCloseTo(1, 2);
+    salida.forEach((s, i) =>
+      expect(diferencia(s, original[i], { x: 0, y: 0, w: ancho[i], h: 1 })).toBeLessThan(TOLERANCIA));
+    expect(errores).toEqual([]);
+  } finally {
+    await navegador.close();
+  }
 });
