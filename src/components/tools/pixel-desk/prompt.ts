@@ -276,5 +276,6 @@ export function toDesign(parsed: ParsedCat, base?: CatDesign): CatDesign {
     palette,
     extra: base ? base.extra : [],
     ov: base ? base.ov : {},
+    skin: base?.skin,
   };
 }

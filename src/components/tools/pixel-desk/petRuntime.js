@@ -103,6 +103,7 @@
           var o2 = i2 * 4;
           if (px[2] === 0) { dd[o2 + 3] = 0; continue; }   // 0 = borrar
           var c2 = pal[px[2] - 1] || pal[0];               // v = índice de paleta + 1
+          if (px[3] && g.role[i2] !== 255) c2 = shade(c2, g.fac[i2 * 3], g.fac[i2 * 3 + 1], g.fac[i2 * 3 + 2]);   // pintado en el modelo
           dd[o2] = c2[0]; dd[o2 + 1] = c2[1]; dd[o2 + 2] = c2[2]; dd[o2 + 3] = 255;
         }
       }

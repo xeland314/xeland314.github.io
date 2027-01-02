@@ -12,8 +12,13 @@ export interface CatDesign {
   palette: string[]; // 6 hex #rrggbb
   extra: string[]; // colores adicionales pintados a mano (índices 6+)
   /** frame → lista de píxeles [x, y, valor]; valor 0 = borrar, 1-6 zonas, 7+ extra */
-  ov: Record<number, [number, number, number][]>;
+  ov: Record<number, Px[]>;
+  /** Lo pintado en el modelo 3D (ver skin.ts): celda → valor, como en ov. */
+  skin?: Record<number, number>;
 }
+
+/** x, y, valor y, si viene de la piel, un 1: lleva la sombra de su sitio. */
+export type Px = [number, number, number, 1?];
 
 let uid = 0;
 export function newId(): string {
@@ -127,8 +132,8 @@ export function designFrom(preset: Preset, name?: string): CatDesign {
 
 export function cloneDesign(d: CatDesign, name?: string): CatDesign {
   const ov: CatDesign["ov"] = {};
-  for (const k of Object.keys(d.ov)) ov[+k] = d.ov[+k].map((p) => p.slice() as [number, number, number]);
-  return { id: newId(), name: name || d.name, palette: d.palette.slice(), extra: d.extra.slice(), ov };
+  for (const k of Object.keys(d.ov)) ov[+k] = d.ov[+k].map((p) => p.slice() as Px);
+  return { id: newId(), name: name || d.name, palette: d.palette.slice(), extra: d.extra.slice(), ov, skin: d.skin };
 }
 
 /** Versión del formato. En la 1, el sexto color era una sombra y no la nariz. */
@@ -138,7 +143,14 @@ const isHex = (h: unknown): h is string => typeof h === "string" && /^#[0-9a-f]{
 
 /** El gato tal como se guarda en un archivo. */
 export function packDesign(d: CatDesign) {
-  return { v: FORMAT, id: d.id, name: d.name, palette: d.palette.slice(), extra: d.extra.slice(), ov: d.ov };
+  return { v: FORMAT, id: d.id, name: d.name, palette: d.palette.slice(), extra: d.extra.slice(), ov: d.ov, skin: d.skin };
+}
+
+/** Celdas pintadas de un archivo, sin lo que no tenga sentido. */
+function readSkin(raw: unknown, colors: number): Record<number, number> | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const ok = Object.entries(raw).filter(([k, v]) => /^\d{1,5}$/.test(k) && Number.isInteger(v) && v >= 1 && v <= colors);
+  return ok.length ? Object.fromEntries(ok) : undefined;
 }
 
 /** Lee un gato guardado; null si no lo es. */
@@ -149,13 +161,16 @@ export function readDesign(raw: unknown): CatDesign | null {
   if (!Array.isArray(extra) || extra.length > MAX_EXTRA || !extra.every(isHex)) return null;
   const palette = d.palette.map(normalizeHex);
   if (!(Number(d.v) >= 2)) palette[5] = palette[1];
+  const skin = readSkin(d.skin, 6 + extra.length);
   const ov: CatDesign["ov"] = {};
   for (const [k, list] of Object.entries(d.ov ?? {})) {
     if (!/^\d+$/.test(k) || !Array.isArray(list)) continue;
-    const px = list.filter((p) => Array.isArray(p) && p.length >= 3 && p.slice(0, 3).every(Number.isInteger) && p[2] >= 0 && p[2] <= 6 + extra.length);
+    const px = list.filter((p) => Array.isArray(p) && p.length >= 3 && p.slice(0, 3).every(Number.isInteger) && p[2] >= 0 && p[2] <= 6 + extra.length
+      // Estos salen de la piel: se vuelven a calcular.
+      && !(skin && p[3] === 1));
     if (px.length) ov[+k] = px.map((p) => [p[0], p[1], p[2]]);
   }
-  return { id: String(d.id || newId()), name: String(d.name || "Michi").slice(0, 40), palette, extra: extra.map(normalizeHex), ov };
+  return { id: String(d.id || newId()), name: String(d.name || "Michi").slice(0, 40), palette, extra: extra.map(normalizeHex), ov, skin };
 }
 
 /** Los gatos de un .json (uno o varios) o de un .html hecho aquí. */
