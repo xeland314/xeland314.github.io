@@ -7,15 +7,21 @@ Lee android/app/src/main/assets y escribe:
   public/assets/images/pixel-desk/cat.png   atlas y, debajo, a qué zona pertenece cada píxel
   src/components/tools/pixel-desk/catData.js   cuadros, animaciones y paleta de origen
   src/components/tools/pixel-desk/presets.json los gatos de serie
+y copia de android/tools/export/creator:
+  public/assets/images/pixel-desk/cat-skin.png      qué celda del modelo 3D se ve en cada píxel
+  src/components/tools/pixel-desk/cat-model.json    el modelo: cajas y poses
 """
 import json
+import shutil
 import sys
 from pathlib import Path
 
 from PIL import Image
 
 repo = Path(__file__).resolve().parent.parent
-src = Path(sys.argv[1]).resolve() / "android/app/src/main/assets"
+desk = Path(sys.argv[1]).resolve()
+src = desk / "android/app/src/main/assets"
+creator = desk / "android/tools/export/creator"
 tool = repo / "src/components/tools/pixel-desk"
 
 spec = json.loads((src / "dark/scene.json").read_text())
@@ -29,6 +35,9 @@ sheet.paste(roles, (0, cat.height))
 out = repo / "public/assets/images/pixel-desk/cat.png"
 out.parent.mkdir(parents=True, exist_ok=True)
 sheet.quantize(256).save(out, optimize=True) if len(sheet.getcolors(1 << 20)) <= 256 else sheet.save(out, optimize=True)
+
+shutil.copyfile(creator / "cat-skin.png", out.parent / "cat-skin.png")
+shutil.copyfile(creator / "cat-model.json", tool / "cat-model.json")
 
 names = ["sit", "blink", "napIn", "sleep", "napOut", "peek", "bellyIn", "bellyLoop", "bellyOut"]
 data = {

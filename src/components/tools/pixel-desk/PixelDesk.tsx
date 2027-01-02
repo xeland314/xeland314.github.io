@@ -1,11 +1,12 @@
 // Pixel Desk · creador de gatos pixel-art para la pantalla.
 //
-// Tres caminos para diseñar tu gato: presets, editor de píxeles cuadro a
-// cuadro (los sprites horneados de pixel-desk) o describiéndolo con palabras.
+// Cuatro caminos para diseñar tu gato: presets, pintarlo sobre el modelo 3D
+// (una vez para todos los cuadros), retocar un cuadro suelto de los sprites
+// horneados de pixel-desk o describiéndolo con palabras.
 // Al final, un botón arma un único archivo .html que camina por cualquier
 // pantalla — sin three.js, pensado para compus viejas y celulares.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { CatDesign, Preset } from "./design";
+import type { CatDesign, Preset, Px } from "./design";
 import {
   PRESETS,
   cloneDesign,
@@ -20,6 +21,11 @@ import {
 import type { ParsedCat } from "./prompt";
 import { parsePrompt, randomCat, toDesign } from "./prompt";
 import { ATLAS_URL, buildPetFile, copyText, downloadText } from "./generate";
+import { ROLE_NAMES, PixelBtn, Swatches } from "./ui";
+import type { CatModel } from "./skin";
+import { Cells, SKIN_URL, readSkinMap, spreadSkin } from "./skin";
+import SkinEditor from "./SkinEditor";
+import catModel from "./cat-model.json";
 import "./catData.js";
 import "./petRuntime.js";
 
@@ -30,6 +36,8 @@ interface Grid {
 }
 interface Atlas {
   grids: Grid[];
+  /** Por cuadro, qué celda del modelo se ve en cada píxel. */
+  skin: Int32Array[];
   frames: { x: number; y: number; w: number; h: number; ox: number; oy: number }[];
   utils: {
     parseData: (d: unknown) => unknown;
@@ -46,7 +54,26 @@ type PetApi = {
   destroy: () => void;
 };
 
-const ROLE_NAMES = ["Cuerpo", "Rayas y manchas", "Pecho y patas", "Orejas", "Ojos", "Nariz"];
+const CELLS = new Cells(catModel as CatModel);
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((ok, fail) => {
+    const img = new Image();
+    img.onload = () => ok(img);
+    img.onerror = () => fail(new Error("No pude cargar " + src));
+    img.src = src;
+  });
+}
+
+function pixelsOf(img: HTMLImageElement): ImageData {
+  const cv = document.createElement("canvas");
+  cv.width = img.naturalWidth;
+  cv.height = img.naturalHeight;
+  const cx = cv.getContext("2d")!;
+  cx.drawImage(img, 0, 0);
+  return cx.getImageData(0, 0, cv.width, cv.height);
+}
+
 const FRAME_GROUPS: { name: string; frames: number[] }[] = [
   { name: "Sentado", frames: range(0, 13) },
   { name: "Se acuesta", frames: range(14, 59) },
@@ -54,6 +81,9 @@ const FRAME_GROUPS: { name: string; frames: number[] }[] = [
   { name: "Se estira y pasea", frames: range(62, 113) },
   { name: "Panza arriba", frames: range(118, 151) },
 ];
+
+/** Cuadros de muestra: sentado, de perfil, dormido, estirándose, paseando y panza arriba. */
+const SAMPLES = [0, 20, 60, 75, 91, 130];
 
 function range(a: number, b: number): number[] {
   const out: number[] = [];
@@ -77,17 +107,18 @@ function paintFrame(
   if (!cx) return;
   const pal = at.utils.resolvePalette(design);
   const ovList = design.ov[fi];
-  const ov = new Map<number, number>();
-  if (ovList) for (const p of ovList) ov.set(p[1] * f.w + p[0], p[2]);
+  const ov = new Map<number, Px>();
+  if (ovList) for (const p of ovList) ov.set(p[1] * f.w + p[0], p);
   const id = cx.createImageData(f.w, f.h);
   const dd = id.data;
   for (let i = 0; i < f.w * f.h; i++) {
     const r = g.role[i];
     const o = i * 4;
-    const v = ov.get(i);
-    if (v !== undefined) {
-      if (v === 0) continue; // borrado: transparente
-      const c = pal[v - 1] || pal[0]; // v = índice de paleta + 1
+    const px = ov.get(i);
+    if (px) {
+      if (px[2] === 0) continue; // borrado: transparente
+      let c = pal[px[2] - 1] || pal[0]; // valor = índice de paleta + 1
+      if (px[3] && r !== 255) c = at.utils.shade(c, g.fac[i * 3], g.fac[i * 3 + 1], g.fac[i * 3 + 2]);
       dd[o] = c[0]; dd[o + 1] = c[1]; dd[o + 2] = c[2]; dd[o + 3] = 255;
       continue;
     }
@@ -116,51 +147,19 @@ function FrameThumb({ at, design, fi, px = 2 }: { at: Atlas; design: CatDesign; 
   );
 }
 
-function PixelBtn({
-  children,
-  onClick,
-  primary,
-  disabled,
-  title,
-  active,
-}: {
-  children: React.ReactNode;
-  onClick?: () => void;
-  primary?: boolean;
-  disabled?: boolean;
-  title?: string;
-  active?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      title={title}
-      disabled={disabled}
-      onClick={onClick}
-      className={
-        "px-3 py-2 text-[11px] tracking-wide border-2 transition-colors " +
-        (primary
-          ? "bg-[#f1a449] text-[#0b0b0b] border-[#c66624] font-bold hover:bg-[#ffb85f]"
-          : "bg-[#161616] text-[#f9e6c6] hover:border-[#f1a449] " +
-            (active ? "border-[#f1a449] text-[#f1a449]" : "border-[#2e2e2e]")) +
-        (disabled ? " opacity-40 cursor-not-allowed " : " cursor-pointer ")
-      }
-    >
-      {children}
-    </button>
-  );
-}
-
 // ── editor de píxeles ──────────────────────────────────────────────────────
 type Tool = "pen" | "eraser" | "fill" | "pick";
 
 function PixelEditor({
   at,
   design,
+  full,
   onOv,
 }: {
   at: Atlas;
   design: CatDesign;
+  /** El mismo gato, con la pintura del modelo en cada cuadro. */
+  full: CatDesign;
   onOv: (fi: number, entries: [number, number, number][]) => void;
 }) {
   const [groupIx, setGroupIx] = useState(0);
@@ -182,14 +181,19 @@ function PixelEditor({
     undoStack.current = [];
   }, [fi, design.id, f.w]);
 
+  const fromSkin = useMemo(
+    () => new Map((full.ov[fi] ?? []).filter((p) => p[3]).map((p) => [p[1] * f.w + p[0], p[2]])),
+    [full, fi, f.w]
+  );
+
   const composed = useCallback(
     (i: number): number => {
       const v = ovMap.current.get(i);
       if (v !== undefined) return v;
       const r = at.grids[fi].role[i];
-      return r === 255 ? 0 : r + 1;
+      return r === 255 ? 0 : fromSkin.get(i) ?? r + 1;
     },
-    [at, fi]
+    [at, fi, fromSkin]
   );
 
   // repinta el editor (rejilla + celdas)
@@ -371,7 +375,7 @@ function PixelEditor({
             }
           >
             <div className="flex items-end h-full">
-              <FrameThumb at={at} design={design} fi={n} px={1.5} />
+              <FrameThumb at={at} design={full} fi={n} px={1.5} />
             </div>
             {design.ov[n]?.length ? (
               <div className="text-[8px] text-[#f1a449] leading-none mt-0.5">editado</div>
@@ -400,35 +404,14 @@ function PixelEditor({
             <PixelBtn active={tool === "pick"} onClick={() => setTool("pick")}>Cuentagotas</PixelBtn>
           </div>
           <div className="text-[10px] text-[#9c9e8f]">PINTAR CON</div>
-          <div className="grid grid-cols-6 lg:grid-cols-4 gap-1">
-            {ROLE_NAMES.map((n, ix) => (
-              <button
-                key={n}
-                type="button"
-                title={n}
-                onClick={() => { setSlot(ix + 1); setTool("pen"); }}
-                className={"h-9 border-2 cursor-pointer " + (slot === ix + 1 ? "border-[#f9e6c6]" : "border-[#2e2e2e]")}
-                style={{ background: design.palette[ix] }}
-              />
-            ))}
-            {design.extra.map((hex, ix) => (
-              <button
-                key={"x" + ix}
-                type="button"
-                title={"Extra " + (ix + 1)}
-                onClick={() => { setSlot(7 + ix); setTool("pen"); }}
-                className={"h-9 border-2 cursor-pointer " + (slot === 7 + ix ? "border-[#f9e6c6]" : "border-[#2e2e2e]")}
-                style={{ background: hex }}
-              />
-            ))}
-          </div>
+          <Swatches design={design} slot={slot} onPick={(v) => { setSlot(v); setTool("pen"); }} />
           <div className="flex flex-wrap gap-1">
             <PixelBtn onClick={undo}>↩ Deshacer</PixelBtn>
             <PixelBtn onClick={resetFrame}>Restaurar cuadro</PixelBtn>
           </div>
           <p className="text-[10px] text-[#9c9e8f] leading-relaxed">
-            Cada cuadro es un fotograma del gato de pixel-desk. Lo que pintes
-            aquí va con tu gato al archivo generado.
+            Retoca un fotograma suelto: lo que pintes aquí solo sale en él, por
+            encima de lo pintado en «Pintar».
           </p>
         </div>
       </div>
@@ -492,7 +475,7 @@ function PaletteEditor({
       </div>
       <div>
         <div className="text-[10px] text-[#9c9e8f] mb-2">
-          COLORES EXTRA (para pintar en «Píxeles»)
+          COLORES EXTRA (para pintar en «Pintar» y «Cuadros»)
         </div>
         <div className="flex flex-wrap gap-2 items-center">
           {design.extra.map((hex, ix) => (
@@ -652,14 +635,28 @@ export default function PixelDesk() {
     return [designFrom(PRESETS[0]), designFrom(PRESETS[1])];
   });
   const [sel, setSel] = useState(0);
-  const [tab, setTab] = useState<"colores" | "pixeles" | "ia">("colores");
+  const [tab, setTab] = useState<"colores" | "pintar" | "cuadros" | "ia">("colores");
   const [atlas, setAtlas] = useState<Atlas | null>(null);
   const [gen, setGen] = useState<{ src: string; kb: string } | null>(null);
   const [genMsg, setGenMsg] = useState("");
   const [showCode, setShowCode] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   const current = designs[Math.min(sel, designs.length - 1)];
+
+  // Lo pintado en el modelo, llevado a los cuadros. Por gato, para no repetir los que no cambian.
+  const spread = useRef(new WeakMap<CatDesign, CatDesign>());
+  const full = useMemo(() => {
+    if (!atlas) return designs;
+    const roles = atlas.grids.map((g) => g.role);
+    return designs.map((d) => {
+      let f = spread.current.get(d);
+      if (!f) spread.current.set(d, (f = spreadSkin(d, atlas.skin, atlas.frames, roles)));
+      return f;
+    });
+  }, [designs, atlas]);
+  const fullCurrent = full[Math.min(sel, full.length - 1)];
 
   useEffect(() => {
     saveDesigns(designs);
@@ -668,15 +665,14 @@ export default function PixelDesk() {
   // decodifica el atlas una sola vez
   useEffect(() => {
     let dead = false;
-    const img = new Image();
-    img.onload = () => {
+    Promise.all([loadImage(ATLAS_URL), loadImage(SKIN_URL)]).then(([img, map]) => {
       if (dead) return;
       const u = W().PixelDeskPet.utils;
       const P = u.parseData(W().PixelDeskData);
-      const grids = u.decode(img, P);
-      setAtlas({ grids, frames: (P as Atlas & { frames: Atlas["frames"] }).frames, utils: u });
-    };
-    img.src = ATLAS_URL;
+      const { frames } = P as Atlas;
+      const { data, width } = pixelsOf(map);
+      setAtlas({ grids: u.decode(img, P), skin: readSkinMap(data, width, frames, CELLS), frames, utils: u });
+    }, (e: Error) => { if (!dead) setLoadError(e.message); });
     return () => {
       dead = true;
     };
@@ -723,7 +719,7 @@ export default function PixelDesk() {
   const [fileMsg, setFileMsg] = useState("");
   const exportCat = () => {
     const slug = current.name.normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "").toLowerCase() || "gato";
-    downloadText(JSON.stringify(packDesign(current)), slug + ".json", "application/json");
+    downloadText(JSON.stringify(packDesign(fullCurrent)), slug + ".json", "application/json");
     setFileMsg(`«${current.name}» va en ${slug}.json. Ahora ábrelo desde Pixel Desk.`);
   };
   const importCats = async (file: File | undefined) => {
@@ -742,7 +738,7 @@ export default function PixelDesk() {
     setBusy(true);
     setGenMsg("");
     try {
-      const src = await buildPetFile(designs);
+      const src = await buildPetFile(full);
       setGen({ src, kb: (src.length / 1024).toFixed(0) });
       setShowCode(false);
     } catch (e) {
@@ -781,7 +777,7 @@ export default function PixelDesk() {
 
       <div className="border-y-2 border-[#2e2e2e]">
         <div className="max-w-4xl mx-auto">
-          <Preview designs={designs} />
+          <Preview designs={full} />
         </div>
       </div>
 
@@ -792,7 +788,7 @@ export default function PixelDesk() {
             TUS GATOS
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-            {designs.map((d, ix) => (
+            {full.map((d, ix) => (
               <div
                 key={d.id}
                 onClick={() => setSel(ix)}
@@ -851,9 +847,9 @@ export default function PixelDesk() {
               DISEÑA A «{(current.name || "michi").toUpperCase()}»
             </h2>
             <div className="flex gap-1 ml-auto">
-              {(["colores", "pixeles", "ia"] as const).map((t) => (
+              {(["colores", "pintar", "cuadros", "ia"] as const).map((t) => (
                 <PixelBtn key={t} active={tab === t} onClick={() => setTab(t)}>
-                  {t === "colores" ? "Colores" : t === "pixeles" ? "Píxeles" : "IA"}
+                  {{ colores: "Colores", pintar: "Pintar", cuadros: "Cuadros", ia: "IA" }[t]}
                 </PixelBtn>
               ))}
             </div>
@@ -868,11 +864,27 @@ export default function PixelDesk() {
                 onExtra={(extra) => update(sel, { extra })}
               />
             ) : null}
-            {tab === "pixeles" ? (
+            {tab === "pintar" ? (
+              <>
+                <SkinEditor
+                  key={current.id}
+                  cells={CELLS}
+                  design={current}
+                  onSkin={(skin) => update(sel, { skin })}
+                  onExtra={(extra) => update(sel, { extra })}
+                />
+                {atlas ? (
+                  <div className="flex flex-wrap items-end gap-4 mt-4 pt-4 border-t-2 border-[#2e2e2e]">
+                    {SAMPLES.map((n) => <FrameThumb key={n} at={atlas} design={fullCurrent} fi={n} px={2} />)}
+                  </div>
+                ) : null}
+              </>
+            ) : null}
+            {tab === "cuadros" ? (
               atlas ? (
-                <PixelEditor at={atlas} design={current} onOv={setOv} />
+                <PixelEditor at={atlas} design={current} full={fullCurrent} onOv={setOv} />
               ) : (
-                <p className="text-xs text-[#9c9e8f]">Cargando los sprites del gato…</p>
+                <p className="text-xs text-[#9c9e8f]">{loadError || "Cargando los sprites del gato…"}</p>
               )
             ) : null}
             {tab === "ia" ? (
