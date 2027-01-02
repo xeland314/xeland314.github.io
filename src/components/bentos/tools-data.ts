@@ -165,3 +165,7 @@ export const TOOLS: ToolCard[] = [
     external: true,
   },
 ];
+
+const isPdf = (t: ToolCard) => t.badge.en === "PDF";
+export const PDF_TOOLS = TOOLS.filter(isPdf);
+export const OTHER_TOOLS = TOOLS.filter((t) => !isPdf(t));

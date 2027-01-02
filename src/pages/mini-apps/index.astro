@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { TOOLS } from "../../components/bentos/tools-data";
+import { OTHER_TOOLS, PDF_TOOLS } from "../../components/bentos/tools-data";
 
 const siteTitle = "Mini Apps | Christopher Villamarín";
 const siteDescription =
@@ -10,6 +10,24 @@ const siteKeywords =
 const siteAuthor = "Christopher Alexander Villamarín Pila";
 const siteUrl = "https://xeland314.github.io/mini-apps/";
 const siteImage = "https://xeland314.github.io/assets/images/logo_v3.png";
+
+// `start`: la numeración de las tarjetas sigue de una sección a otra
+const GROUPS = [
+  {
+    id: "pdf",
+    title: "Herramientas PDF",
+    text: "Recorta, comprime y marca tus documentos sin subirlos a ningún servidor.",
+    tools: PDF_TOOLS,
+    start: 0,
+  },
+  {
+    id: "mas-apps",
+    title: "Más mini apps",
+    text: "Imágenes, código, mapas y juegos de lógica.",
+    tools: OTHER_TOOLS,
+    start: PDF_TOOLS.length,
+  },
+];
 ---
 
 <BaseLayout
@@ -61,92 +79,105 @@ const siteImage = "https://xeland314.github.io/assets/images/logo_v3.png";
         </p>
       </header>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {
-          TOOLS.map((tool, idx) => (
-            <a
-              href={tool.href}
-              aria-label={`${tool.title.es} — ${tool.description.es}`}
-              target={tool.external ? "_blank" : undefined}
-              rel={tool.external ? "noopener noreferrer" : undefined}
-              class="group relative flex flex-col gap-4 p-6 rounded-3xl border border-gray-200 bg-white shadow-sm hover:border-gray-300 hover:shadow-md dark:border-white/10 dark:bg-white/[0.03] dark:shadow-none dark:hover:border-white/25 dark:hover:bg-white/[0.06] transition-all duration-300 hover:-translate-y-1 overflow-hidden"
+      {
+        GROUPS.map((group) => (
+          <section id={group.id} aria-labelledby={`${group.id}-titulo`} class="mb-14 last:mb-0 scroll-mt-24">
+            <h2
+              id={`${group.id}-titulo`}
+              class="text-2xl md:text-3xl font-black text-gray-900 dark:text-white tracking-tight"
             >
-              <span
-                class="absolute top-4 right-5 font-mono text-xs text-gray-400 dark:text-white/30 font-bold"
-                aria-hidden="true"
-              >
-                {String(idx + 1).padStart(2, "0")}
-              </span>
-
-              {tool.external && (
-                <span
-                  class="absolute top-4 left-5 text-gray-400 dark:text-white/40 group-hover:text-fuchsia-700 dark:group-hover:text-fuchsia-300 transition-colors"
-                  aria-label="Enlace externo"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    ><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path
-                    ><path
-                      d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
-                    ></path></svg
+              {group.title}
+            </h2>
+            <p class="mt-2 mb-6 text-gray-600 dark:text-gray-400">{group.text}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {
+                group.tools.map((tool, idx) => (
+                  <a
+                    href={tool.href}
+                    aria-label={`${tool.title.es} — ${tool.description.es}`}
+                    target={tool.external ? "_blank" : undefined}
+                    rel={tool.external ? "noopener noreferrer" : undefined}
+                    class="group relative flex flex-col gap-4 p-6 rounded-3xl border border-gray-200 bg-white shadow-sm hover:border-gray-300 hover:shadow-md dark:border-white/10 dark:bg-white/[0.03] dark:shadow-none dark:hover:border-white/25 dark:hover:bg-white/[0.06] transition-all duration-300 hover:-translate-y-1 overflow-hidden"
                   >
-                </span>
-              )}
+                    <span
+                      class="absolute top-4 right-5 font-mono text-xs text-gray-400 dark:text-white/30 font-bold"
+                      aria-hidden="true"
+                    >
+                      {String(group.start + idx + 1).padStart(2, "0")}
+                    </span>
 
-              <div
-                aria-hidden="true"
-                class={`w-14 h-14 rounded-2xl bg-gradient-to-br ${tool.gradient} flex items-center justify-center shadow-lg`}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="26"
-                  height="26"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="white"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <Fragment set:html={tool.icon} />
-                </svg>
-              </div>
+                    {tool.external && (
+                      <span
+                        class="absolute top-4 left-5 text-gray-400 dark:text-white/40 group-hover:text-fuchsia-700 dark:group-hover:text-fuchsia-300 transition-colors"
+                        aria-label="Enlace externo"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          ><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path
+                          ><path
+                            d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                          ></path></svg
+                        >
+                      </span>
+                    )}
 
-              <div class="flex-1">
-                <h2
-                  class="text-lg font-black text-gray-900 dark:text-white group-hover:text-fuchsia-700 dark:group-hover:text-fuchsia-300 transition-colors tracking-tight"
-                >
-                  {tool.title.es}
-                </h2>
-                <p class="mt-2 text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-                  {tool.description.es}
-                </p>
-              </div>
+                    <div
+                      aria-hidden="true"
+                      class={`w-14 h-14 rounded-2xl bg-gradient-to-br ${tool.gradient} flex items-center justify-center shadow-lg`}
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="26"
+                        height="26"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="white"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <Fragment set:html={tool.icon} />
+                      </svg>
+                    </div>
 
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-mono font-bold text-gray-600 dark:text-white/60 uppercase tracking-wider bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 px-2 py-0.5 rounded">
-                  {tool.badge.es}
-                </span>
-                <span
-                  class="text-xs font-bold text-fuchsia-700 dark:text-fuchsia-300 opacity-0 group-hover:opacity-100 transition-opacity"
-                >
-                  Abrir app →
-                </span>
-              </div>
-            </a>
-          ))
-        }
-      </div>
+                    <div class="flex-1">
+                      <h3
+                        class="text-lg font-black text-gray-900 dark:text-white group-hover:text-fuchsia-700 dark:group-hover:text-fuchsia-300 transition-colors tracking-tight"
+                      >
+                        {tool.title.es}
+                      </h3>
+                      <p class="mt-2 text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                        {tool.description.es}
+                      </p>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] font-mono font-bold text-gray-600 dark:text-white/60 uppercase tracking-wider bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 px-2 py-0.5 rounded">
+                        {tool.badge.es}
+                      </span>
+                      <span
+                        class="text-xs font-bold text-fuchsia-700 dark:text-fuchsia-300 opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        Abrir app →
+                      </span>
+                    </div>
+                  </a>
+                ))
+              }
+            </div>
+          </section>
+        ))
+      }
     </div>
   </main>
 </BaseLayout>

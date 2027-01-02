@@ -10,7 +10,7 @@ import { SPRITE_COLORS, SPRITE_H, SPRITE_W, spritePaths } from "../../data/logo-
 import { PROFILE } from "../../data/profile";
 import { postCover } from "../../utils/postCover";
 import { projectHref } from "../../utils/projectLink";
-import { TOOLS } from "../bentos/tools-data";
+import { OTHER_TOOLS, PDF_TOOLS, type ToolCard } from "../bentos/tools-data";
 import { ANIMATIONS } from "../bentos/animations-data";
 import { STUDY_CASES } from "../study-cases/study-cases-data";
 
@@ -29,6 +29,7 @@ const T = {
     projects: ["Proyectos", "Ver todos los proyectos"],
     caseList: "Ver los casos de estudio",
     apps: ["Laboratorio de mini apps", "Ver la lista de mini apps"],
+    pdfTools: "Herramientas PDF", moreApps: "Más mini apps",
     blog: ["Blog y guías visuales", "Ver la lista de guías"],
     guides: "Guías visuales", articles: "Artículos", allArticles: (n: number) => `Ver los ${n} artículos`,
     animations: ["Animaciones", "Ver la lista de animaciones"],
@@ -62,6 +63,7 @@ const T = {
     projects: ["Projects", "See all projects"],
     caseList: "See the case studies",
     apps: ["Mini apps lab", "See the mini app list"],
+    pdfTools: "PDF tools", moreApps: "More mini apps",
     blog: ["Blog and visual guides", "See the guide list"],
     guides: "Visual guides", articles: "Articles", allArticles: (n: number) => `See all ${n} articles`,
     animations: ["Animations", "See the animation list"],
@@ -107,17 +109,16 @@ const LAB_ICONS = {
   [ADVENT]: `<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v9H5v-9"/><path d="M12 8S10 3 7.5 3a2.5 2.5 0 0 0 0 5"/><path d="M12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>`,
   "git-evolution": `<path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>`,
 };
-const tool = (t: (typeof TOOLS)[number]): Item => ({ href: t.href, title: t.title[lang], text: t.description[lang], icon: t.icon });
-const isPdf = (t: (typeof TOOLS)[number]) => t.badge.en === "PDF";
+const tool = (t: ToolCard): Item => ({ href: t.href, title: t.title[lang], text: t.description[lang], icon: t.icon });
 const LAST = "/code-to-video/";
+// Las de PDF son las más usadas: van en su propio bloque, siempre a la vista, encima del carrusel
+const pdfItems = PDF_TOOLS.map(tool);
 const labItems: Item[] = [
-  // primero las más usadas
-  ...TOOLS.filter(isPdf).map(tool),
   ...Object.entries(LAB_ICONS).flatMap(([slug, icon]) =>
     getProjects(lang).filter((p) => p.slug === slug)
       .map((p) => ({ advent: slug === ADVENT, href: projectHref(lang, slug), title: p.title.split(/:| - /)[0], text: p.shortDescription, icon }))),
-  ...TOOLS.filter((t) => !isPdf(t) && t.href !== LAST).map(tool),
-  ...TOOLS.filter((t) => t.href === LAST).map(tool),
+  ...OTHER_TOOLS.filter((t) => t.href !== LAST).map(tool),
+  ...OTHER_TOOLS.filter((t) => t.href === LAST).map(tool),
 ];
 
 const shelves: { id: string; title: string; all: string; allText: string; small?: boolean; items: Item[] }[] = [
@@ -207,7 +208,21 @@ const certTotal = getCertificates(lang).length;
       <h2>{s.title}</h2>
       <div class="panel">
         {s.id === "blog" && <h3>{T.guides}</h3>}
-        <ul class:list={["tira", { small: s.small }]} tabindex="0" aria-label={s.id === "blog" ? T.guides : s.title}>
+        {s.id === "mini-apps" && (
+          <h3>{T.pdfTools}</h3>
+          <ul class="tira small fija" aria-label={T.pdfTools}>
+            {pdfItems.map((t) => (
+              <li>
+                <a href={t.href}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><Fragment set:html={t.icon} /></svg>
+                  <span class="txt"><b>{t.title}</b><span>{t.text}</span></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <h3>{T.moreApps}</h3>
+        )}
+        <ul class:list={["tira", { small: s.small }]} tabindex="0" aria-label={s.id === "blog" ? T.guides : s.id === "mini-apps" ? T.moreApps : s.title}>
           {s.items.map((t) => t.tags ? (
             <li class="ficha">
               <h3 data-vt-title={t.href}><a href={t.href}>{t.title}</a></h3>
@@ -330,6 +345,8 @@ const certTotal = getCertificates(lang).length;
   .txt b { display: -webkit-box; line-height: 1.3; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .txt span { display: -webkit-box; margin-top: .25rem; font-size: .8rem; line-height: 1.45; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .tira.small { grid-template-rows: repeat(var(--filas, 3), auto); }
+  /* bloque sin carrusel: todo a la vista */
+  .tira.fija { grid-auto-flow: row; grid-template: none / repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); grid-auto-columns: auto; margin-bottom: 1.25rem; overflow: visible; }
   .small a { flex-direction: row; align-items: flex-start; padding: .8rem; gap: .7rem; min-height: 6.4rem; }
   .small svg { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--acento); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .small .txt { padding: 0; min-width: 0; }
@@ -437,7 +454,7 @@ const certTotal = getCertificates(lang).length;
     }
 
     document.querySelectorAll<HTMLElement>(".estante").forEach((shelf) => {
-      const strip = shelf.querySelector<HTMLElement>(".tira")!;
+      const strip = shelf.querySelector<HTMLElement>(".tira:not(.fija)")!;
       const pos = shelf.querySelector<HTMLElement>(".pos")!;
       const [prev, next] = shelf.querySelectorAll<HTMLButtonElement>("button");
       const items = [...strip.children] as HTMLElement[];
