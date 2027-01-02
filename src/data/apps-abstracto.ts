@@ -74,7 +74,7 @@ const unaCara = (c: string) => svg("-2 -2 44 44", "h-12 w-12", cara(c));
 const texto = (t: string) => ({ html: t, texto: t });
 
 /** Datos comunes de las cinco apps que comparten repositorio de descargas. */
-const publicada = (slug: string, archivo: string, version = "1.0.0") => ({
+const publicada = (slug: string, archivo: string, version = "1.1.0") => ({
   slug,
   version,
   icono: `/images/apps/${slug}/icono.svg`,
@@ -117,6 +117,7 @@ export const APPS_ABSTRACTO: AppAbstracto[] = [
       { nombre: "Cinco tableros", texto: "Fila, matriz, círculo, cascada y cruz." },
       { nombre: "Opciones A–E", texto: "Si las agregas, señala cuál es la correcta." },
       { nombre: "Guía", texto: "Una ficha por regla, con su ejemplo resuelto." },
+      { nombre: "Exportar", texto: "Uno o varios ejercicios, con su explicación, en PNG, PDF o ZIP." },
     ],
     sinRespuesta: "Si varias fichas cumplen una regla igual de simple, lo dice en lugar de elegir una.",
   },
@@ -142,6 +143,7 @@ export const APPS_ABSTRACTO: AppAbstracto[] = [
       { nombre: "Números y letras", texto: "Sumas, productos, saltos que crecen, cuadrados, series intercaladas y más." },
       { nombre: "Con Ñ o sin Ñ", texto: "Avisa cuando la respuesta depende del abecedario que use tu examen." },
       { nombre: "Guía", texto: "Una ficha por regla y el orden en que conviene probarlas." },
+      { nombre: "Exportar", texto: "Uno o varios ejercicios, con su explicación, en PNG, PDF o ZIP." },
     ],
     sinRespuesta: "Si dos reglas igual de simples dan respuestas distintas, lo dice en lugar de elegir una.",
   },
@@ -168,6 +170,7 @@ export const APPS_ABSTRACTO: AppAbstracto[] = [
       { nombre: "Días", texto: "El ayer del anteayer del mañana, sin perderse." },
       { nombre: "Parentesco", texto: "Qué es de mí la hija de la esposa de…" },
       { nombre: "Orden", texto: "Pisos, filas y llegadas a partir de pistas." },
+      { nombre: "Exportar", texto: "Uno o varios ejercicios, con su explicación, en PNG, PDF o ZIP." },
     ],
     sinRespuesta: "Si faltan datos, muestra todas las respuestas posibles y qué falta saber. Si se contradicen, también lo dice.",
   },
@@ -199,6 +202,7 @@ export const APPS_ABSTRACTO: AppAbstracto[] = [
       { nombre: "Plantillas", texto: "Qué cubo se forma y qué cara queda enfrente." },
       { nombre: "Posiciones", texto: "El mismo cubo visto varias veces: qué hay detrás." },
       { nombre: "Vistas", texto: "Superior, frontal y laterales, y cuántos cubos hay." },
+      { nombre: "Exportar", texto: "Uno o varios ejercicios, con su explicación, en PNG, PDF o ZIP." },
     ],
     sinRespuesta: "Si las posiciones admiten varios cubos, muestra solo lo que es seguro en todos.",
   },
@@ -231,6 +235,7 @@ export const APPS_ABSTRACTO: AppAbstracto[] = [
       { nombre: "Analogías", texto: "A es a B como C es a…" },
       { nombre: "Matrices", texto: "De 3 × 3, 2 × 3 y 2 × 4." },
       { nombre: "Figura excluida", texto: "Cuál no pertenece al grupo." },
+      { nombre: "Exportar", texto: "Uno o varios ejercicios, con su explicación, en PNG, PDF o ZIP." },
     ],
     sinRespuesta: "Si más de una figura puede completar el ejercicio, lo dice en lugar de elegir una.",
   },
