@@ -1,0 +1,194 @@
+---
+// Página de una app de razonamiento abstracto: ejercicio para probar, capturas y descargas.
+import { Image } from "astro:assets";
+import { Download, Monitor, Smartphone } from "lucide-react";
+import { APPS_ABSTRACTO, appAbstracto } from "../../data/apps-abstracto";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Footer from "../common/Footer.astro";
+
+interface Props {
+  slug: string;
+}
+const app = appAbstracto(Astro.props.slug);
+const url = `https://xeland314.github.io/es/projects/${app.slug}/`;
+const img = (n: string) => `/images/apps/${app.slug}/${n}.webp`;
+const otras = APPS_ABSTRACTO.filter((a) => a.slug !== app.slug);
+const LETRAS = "ABCD";
+const { prueba } = app;
+---
+
+<BaseLayout
+  title={`${app.nombre}: razonamiento abstracto para Android y Linux`}
+  description={`${app.promesa}. ${app.resumen} Descarga gratuita para Android y Linux.`}
+  keywords={`${app.nombre}, razonamiento abstracto, examen de admisión, ${app.temas.map((t) => t.nombre.toLowerCase()).join(", ")}, Android, Linux`}
+  applicationName={app.nombre}
+  url={url}
+  canonical={url}
+  image={`https://xeland314.github.io/images/optimized/projects/${app.slug}/card.avif`}
+  imageAlt={app.nombre}
+  lang="es"
+>
+  <main class="landing text-gray-900 dark:text-white" style={`--claro:${app.color};--oscuro:${app.colorOscuro}`}>
+    <div class="mx-auto max-w-6xl px-5 sm:px-6">
+      <a href="/es/projects/" class="acento inline-block py-5 hover:underline">← Volver a todos los proyectos</a>
+
+      <header class="grid items-center gap-10 pb-16 md:grid-cols-[1.25fr_1fr] md:pb-24">
+        <div>
+          <div class="flex items-center gap-3">
+            <Image src={app.icono} alt="" width={56} height={56} loading="eager" class="h-14 w-14 rounded-2xl" />
+            <h1 class="text-xl font-bold">{app.nombre}</h1>
+          </div>
+          <p class="mt-6 text-4xl font-black leading-[1.05] tracking-tighter text-balance sm:text-5xl lg:text-6xl">{app.promesa}</p>
+          <p class="mt-5 max-w-xl text-lg leading-relaxed text-gray-700 dark:text-gray-300">{app.resumen}</p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            {app.descargas.map((d, i) => (
+              <a href={d.url} class:list={["boton", i ? "borde" : "lleno"]}>
+                <Download className="h-5 w-5" aria-hidden="true" />Descargar para {d.sistema}
+              </a>
+            ))}
+            {app.web && <a href={app.web.href} class="acento inline-flex items-center px-3 py-3 font-semibold hover:underline">{app.web.texto}</a>}
+          </div>
+          <p class="mt-4 text-sm text-gray-600 dark:text-gray-400">Gratis. Funciona sin conexión.</p>
+        </div>
+        <Image src={img("resuelto")} alt={app.capturas.find((c) => c.archivo === "resuelto")!.alt} width={600} height={1231} loading="eager" fetchpriority="high" class="telefono mx-auto w-60 sm:w-64" />
+      </header>
+    </div>
+
+    <section class="banda" aria-labelledby="prueba">
+      <div class="mx-auto max-w-4xl px-5 py-14 sm:px-6 md:py-20">
+        <h2 id="prueba" class="text-2xl font-bold tracking-tight sm:text-3xl">{prueba.pregunta}</h2>
+        {prueba.dibujo && <div class="mt-7 flex flex-wrap items-center gap-3" set:html={prueba.dibujo} />}
+        <form class="prueba mt-8">
+          <fieldset>
+            <legend class="sr-only">{prueba.pregunta}</legend>
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {prueba.opciones.map((o, i) => (
+                <label class:list={["opcion", i === prueba.correcta && "correcta"]}>
+                  <input type="radio" name="respuesta" value={LETRAS[i]} class="sr-only" aria-label={`${LETRAS[i]}: ${o.texto}`} />
+                  <span class="text-sm font-bold text-gray-600">{LETRAS[i]}</span>
+                  <span class="text-xl font-bold text-gray-900" set:html={o.html} />
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div class="mt-6 min-h-28" aria-live="polite">
+            <p class="espera text-gray-700 dark:text-gray-300">Elige una opción para ver la explicación.</p>
+            <div class="porque">
+              <p class="font-bold"><span class="bien">Correcto.</span><span class="mal">No es esa: la respuesta es la {LETRAS[prueba.correcta]}.</span></p>
+              <p class="mt-1 max-w-2xl leading-relaxed">{prueba.porque}</p>
+              <button type="reset" class="acento mt-3 cursor-pointer font-semibold hover:underline">Intentar de nuevo</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <div class="mx-auto max-w-6xl px-5 sm:px-6">
+      <section class="py-16 md:py-24" aria-label="Cómo funciona">
+        <div class="grid gap-12 md:grid-cols-3 md:gap-8">
+          {app.capturas.map((c) => (
+            <figure class="flex flex-col">
+              <figcaption class="mb-5">
+                <h2 class="text-2xl font-bold tracking-tight">{c.titulo}</h2>
+                <p class="mt-1 text-gray-700 dark:text-gray-300 md:min-h-12">{c.texto}</p>
+              </figcaption>
+              <Image src={img(c.archivo)} alt={c.alt} width={600} height={1231} loading="lazy" decoding="async" class="telefono w-64 max-w-full" />
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section class="grid gap-10 border-t border-gray-200 py-16 dark:border-gray-700 md:grid-cols-[1fr_1.6fr]">
+        <h2 class="text-3xl font-bold tracking-tight">Qué incluye</h2>
+        <div>
+          <dl class="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+            {app.temas.map((t) => (
+              <div>
+                <dt class="font-bold">{t.nombre}</dt>
+                <dd class="mt-1 text-gray-700 dark:text-gray-300">{t.texto}</dd>
+              </div>
+            ))}
+          </dl>
+          {app.sinRespuesta && <p class="mt-10 text-xl font-semibold leading-snug text-balance">{app.sinRespuesta}</p>}
+        </div>
+      </section>
+
+      <section id="descargar" class="grid gap-10 border-t border-gray-200 py-16 dark:border-gray-700 md:grid-cols-[1fr_1.6fr]">
+        <div>
+          <h2 class="text-3xl font-bold tracking-tight">Descargar</h2>
+          <p class="mt-2 text-gray-700 dark:text-gray-300">Versión {app.version}</p>
+        </div>
+        <div>
+          <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+            {app.descargas.map((d) => {
+              const Icono = d.sistema === "Android" ? Smartphone : Monitor;
+              return (
+                <li class="flex flex-wrap items-center gap-x-4 gap-y-3 py-5 first:pt-0">
+                  <Icono className="h-6 w-6 shrink-0" aria-hidden="true" />
+                  <div class="min-w-0 flex-1 basis-52">
+                    <h3 class="font-bold">{d.sistema}</h3>
+                    <p class="text-sm text-gray-700 dark:text-gray-300">{d.detalle}</p>
+                    <p class="mt-1 break-all font-mono text-xs text-gray-600 dark:text-gray-400">{d.archivo}</p>
+                  </div>
+                  <a href={d.url} class="boton lleno" aria-label={`Descargar para ${d.sistema}`}>Descargar</a>
+                </li>
+              );
+            })}
+          </ul>
+          <div class="mt-5 space-y-2 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+            <p><strong>Android:</strong> al abrir el archivo, el teléfono pedirá permiso para instalar apps desde el navegador.</p>
+            {app.descargas[1].archivo.endsWith(".AppImage")
+              ? <p><strong>Linux:</strong> dale permiso de ejecución con <code>chmod +x</code> y ábrelo.</p>
+              : <p><strong>Linux:</strong> descomprime el archivo y abre <code>{app.slug}</code> dentro de la carpeta. También se maneja con el teclado.</p>}
+            <p><a href={app.sumas} class="acento hover:underline">Sumas SHA-256</a> para comprobar los archivos.</p>
+          </div>
+        </div>
+      </section>
+
+      <slot />
+
+      <section class="border-t border-gray-200 py-16 dark:border-gray-700" aria-labelledby="otras">
+        <h2 id="otras" class="text-3xl font-bold tracking-tight">Otras apps de razonamiento abstracto</h2>
+        <ul class="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+          {otras.map((a) => (
+            <li>
+              <a href={`/es/projects/${a.slug}/`} class="group flex items-start gap-4">
+                <Image src={a.icono} alt="" width={48} height={48} loading="lazy" class="h-12 w-12 shrink-0 rounded-xl" />
+                <span>
+                  <span class="block font-bold group-hover:underline">{a.nombre}</span>
+                  <span class="text-sm text-gray-700 dark:text-gray-300">{a.promesa}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .landing { --c: var(--claro); --sobre: #fff; }
+  :global(.dark) .landing { --c: var(--oscuro); --sobre: #111827; }
+  .acento { color: var(--c); }
+  .banda { background: color-mix(in srgb, var(--c) 12%, transparent); }
+  .boton { display: inline-flex; align-items: center; gap: 0.6rem; border-radius: 0.75rem; border: 2px solid var(--c); padding: 0.7rem 1.25rem; font-weight: 700; color: var(--c); }
+  .boton.lleno { background: var(--c); color: var(--sobre); }
+  .boton:hover { filter: brightness(1.1); }
+  .boton:focus-visible, .acento:focus-visible { outline: 3px solid var(--c); outline-offset: 3px; }
+  .telefono { height: auto; border-radius: 1.75rem; border: 7px solid #1c1917; box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.5); }
+  :global(.dark) .telefono { border-color: #4b5563; }
+  /* Las opciones van siempre sobre blanco: los dibujos son negros, como en el examen. */
+  .opcion { display: flex; cursor: pointer; align-items: center; gap: 0.75rem; min-height: 4.5rem; border-radius: 0.75rem; border: 2px solid #d6d3d1; background: #fff; padding: 0.75rem 1rem; }
+  .opcion:hover { border-color: var(--claro); }
+  .opcion:has(:focus-visible) { outline: 3px solid var(--c); outline-offset: 2px; }
+  .porque, .mal { display: none; }
+  .prueba:has(:checked) .porque { display: block; }
+  .prueba:has(:checked) .espera { display: none; }
+  .prueba:has(:checked) .opcion { pointer-events: none; }
+  .opcion:has(:checked) { border-color: #b91c1c; background: #fee2e2; }
+  .prueba:has(:checked) .opcion.correcta { border-color: #15803d; background: #dcfce7; }
+  .prueba:has(.opcion:not(.correcta) :checked) .mal { display: inline; }
+  .prueba:has(.opcion:not(.correcta) :checked) .bien { display: none; }
+</style>

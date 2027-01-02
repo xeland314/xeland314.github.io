@@ -351,6 +351,56 @@ export const projectData = [
     image: "/images/optimized/projects/bg-remover/card.avif",
   },
   {
+    title: "Dominós: Series de Fichas Resueltas Paso a Paso",
+    slug: "dominos",
+    description:
+      "App para Android y Linux que resuelve, explica y genera ejercicios de dominós de los exámenes de admisión: filas, matrices, círculos, cascadas y cruces. Muestra la regla de cada mitad y la cuenta módulo 7.",
+    shortDescription:
+      "Escribe las fichas del examen y mira qué regla siguen.",
+    tags: ["Flutter", "Dart", "Dominó", "Razonamiento abstracto", "Educación"],
+    image: "/images/optimized/projects/dominos/card.avif",
+  },
+  {
+    title: "Series: Números y Letras con su Regla Explicada",
+    slug: "series",
+    description:
+      "App para Android y Linux que encuentra el término que falta en series de números y letras, separa cada parte, explica los saltos y avisa si la respuesta depende de la Ñ.",
+    shortDescription:
+      "Encuentra el número o la letra que falta y entiende por qué.",
+    tags: ["Flutter", "Dart", "Series numéricas", "Razonamiento abstracto", "Educación"],
+    image: "/images/optimized/projects/series/card.avif",
+  },
+  {
+    title: "Certezas: Días, Parentesco y Orden Paso a Paso",
+    slug: "certezas",
+    description:
+      "App para Android y Linux para los problemas de certezas, días, parentesco y ordenamiento de los exámenes de admisión. Si los datos admiten varias respuestas, las muestra todas.",
+    shortDescription:
+      "Problemas de certezas, días, parentesco y orden explicados paso a paso.",
+    tags: ["Flutter", "Dart", "Lógica", "Razonamiento abstracto", "Educación"],
+    image: "/images/optimized/projects/certezas/card.avif",
+  },
+  {
+    title: "Cubos y Vistas: Plantillas que se Pliegan en 3D",
+    slug: "cubos",
+    description:
+      "App para Android y Linux que resuelve plantillas de cubos, posiciones y vistas. La plantilla se pliega con una barra y el cubo se gira con el dedo.",
+    shortDescription:
+      "Pliega la plantilla del examen y gira el cubo con el dedo.",
+    tags: ["Flutter", "Dart", "3D", "Razonamiento abstracto", "Educación"],
+    image: "/images/optimized/projects/cubos/card.avif",
+  },
+  {
+    title: "Figuras: Series, Analogías y Matrices",
+    slug: "figuras",
+    description:
+      "App para Android y Linux que resuelve series de figuras, analogías, matrices y figura excluida. Sigue por separado la forma, el relleno, el giro y el lugar, y dibuja el recuadro que falta.",
+    shortDescription:
+      "Descubre qué cambia de un recuadro al siguiente.",
+    tags: ["Flutter", "Dart", "Patrones", "Razonamiento abstracto", "Educación"],
+    image: "/images/optimized/projects/figuras/card.avif",
+  },
+  {
     title: "Rotador de Imágenes: Rotaciones Animadas con Trazado",
     slug: "image-rotator",
     description:
